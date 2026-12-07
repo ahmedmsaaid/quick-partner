@@ -1,0 +1,711 @@
+/**
+ * Restaurant Dashboard — Menu Customizer Module
+ * Manages restaurant dishes/menu items CRUD, search/category filtering, availability toggle, and discounts.
+ */
+
+export function createMenuModule({
+    apiFetch,
+    uploadImage,
+    getImageUrl,
+    parseProductDescription,
+    ui,
+    getLanguage,
+    t,
+    getOwnerId,
+    getMenu,
+    setMenu,
+    getCategories,
+    getDiscounts,
+    getActiveTab,
+    renderActiveTab
+}) {
+    async function refreshMenu() {
+        const myRestaurantId = getOwnerId();
+        if (!myRestaurantId) return;
+        try {
+            const data = await apiFetch('/api/v1/products/paginate', {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    pageNumber: 1,
+                    pageSize: 1000,
+                    enablePagination: false,
+                    filters: {
+                        creatorId: myRestaurantId
+                    }
+                })
+            });
+            if (data && data.result) {
+                const categories = getCategories();
+                setMenu(data.result.map(p => {
+                    const parsed = parseProductDescription(p.description);
+                    const matchedCategory = categories.find(c => c.id === p.categoryId);
+                    const categoryName = matchedCategory ? matchedCategory.name : (parsed.category || 'Burgers');
+                    return {
+                        id: p.id.toString(),
+                        name: p.name,
+                        price: p.price,
+                        category: categoryName,
+                        description: parsed.desc,
+                        isOutOfStock: !p.isAvailable,
+                        image: p.photo || '',
+                        modifiers: [],
+                        rawProduct: p
+                    };
+                }));
+            }
+        } catch (e) {
+            console.error('Failed to load menu products:', e);
+        }
+    }
+
+    function renderMenuTab(parent) {
+        const categories = getCategories();
+        const toolbar = ui.createElement('div', ['filter-bar'], { style: 'margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; width: 100%;' });
+
+        const searchInput = ui.createElement('input', ['search-input'], {
+            id: 'rest-menu-search',
+            placeholder: t('rest_menu_search_placeholder'),
+            type: 'text'
+        });
+
+        const catFilter = ui.createElement('select', ['select-input'], { id: 'rest-menu-cat-filter' });
+        catFilter.appendChild(ui.createElementWithText('option', t('rest_menu_cat_all'), [], { value: 'all' }));
+        if (categories.length === 0) {
+            const nocat = ui.createElementWithText('option',
+                getLanguage() === 'ar' ? '— أضف أقساماً من تبويب الأقسام أولاً —' : '— Add categories from the Categories tab first —',
+                [], { value: '', disabled: 'disabled' });
+            catFilter.appendChild(nocat);
+        } else {
+            categories.forEach(c => {
+                catFilter.appendChild(ui.createElementWithText('option', c.name, [], { value: c.name }));
+            });
+        }
+
+        const addBtn = ui.createElementWithText('button', t('rest_menu_btn_add'), ['btn', 'btn-success']);
+        addBtn.addEventListener('click', showAddRestaurantMenuModal);
+
+        toolbar.appendChild(searchInput);
+        toolbar.appendChild(catFilter);
+        toolbar.appendChild(addBtn);
+        parent.appendChild(toolbar);
+
+        const grid = ui.createElement('div', ['analytics-grid']);
+        parent.appendChild(grid);
+
+        const runFilter = () => {
+            grid.replaceChildren();
+            const query = searchInput.value.toLowerCase();
+            const selectedCat = catFilter.value;
+            const restaurantMenu = getMenu();
+
+            const filtered = restaurantMenu.filter(item => {
+                const matchesQuery = item.name.toLowerCase().includes(query) ||
+                    (item.description && item.description.toLowerCase().includes(query));
+                const matchesCat = selectedCat === 'all' || item.category === selectedCat;
+                return matchesQuery && matchesCat;
+            });
+
+            if (filtered.length === 0) {
+                grid.appendChild(ui.createElementWithText('p', getLanguage() === 'ar' ? 'لا توجد وجبات مطابقة للبحث.' : 'No menu items match your query.', [], {
+                    style: 'text-align: center; padding: 2rem; color: var(--text-muted); grid-column: 1 / -1;'
+                }));
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = ui.createElement('div', ['summary-card'], { style: item.isOutOfStock ? 'opacity: 0.65;' : '' });
+
+                if (item.image) {
+                    const img = ui.createElement('img', [], {
+                        src: getImageUrl(item.image),
+                        style: 'width: 100%; height: 100px; object-fit: cover; border-radius: 6px; margin-bottom: 1rem; border: 1px solid var(--border-color);'
+                    });
+                    card.appendChild(img);
+                } else {
+                    const imgMock = ui.createElement('div', [], { style: 'height: 100px; background: linear-gradient(135deg, #e74c3c, #f39c12); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1rem;' });
+                    imgMock.textContent = item.category === 'Burgers' ? '🍔' : (item.category === 'Sides' ? '🍟' : '🥤');
+                    card.appendChild(imgMock);
+                }
+
+                card.appendChild(ui.createElementWithText('strong', item.name, [], { style: 'font-size: 1.05rem; display: block; margin-bottom: 0.25rem;' }));
+                card.appendChild(ui.createElementWithText('div', `$${item.price.toFixed(2)}`, [], { style: 'font-weight: 800; color: var(--color-success); margin-bottom: 0.5rem;' }));
+                card.appendChild(ui.createElementWithText('p', item.description || '', ['text-muted'], { style: 'font-size: 0.8rem; margin-bottom: 0.75rem; line-height: 1.4;' }));
+
+                const actions = ui.createElement('div', [], { style: 'display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.75rem;' });
+
+                const switchLabel = ui.createElement('label', ['switch-container']);
+                const switchInput = ui.createElement('input', ['switch-input'], {
+                    type: 'checkbox',
+                    checked: !item.isOutOfStock ? 'checked' : ''
+                });
+                switchInput.addEventListener('change', async (e) => {
+                    const isChecked = e.target.checked;
+                    try {
+                        const matchedCategory = getCategories().find(c => c.name === item.category);
+                        const categoryId = matchedCategory ? matchedCategory.id : 3;
+                        await apiFetch('/api/v1/products', {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                id: parseInt(item.id),
+                                name: item.name,
+                                photo: item.image,
+                                description: item.description,
+                                quantity: isChecked ? 999 : 0,
+                                limit: false,
+                                price: item.price,
+                                size: null,
+                                type: 0,
+                                categoryId: categoryId,
+                                discountIds: []
+                            })
+                        });
+                        item.isOutOfStock = !isChecked;
+                        renderActiveTab();
+                    } catch (err) {
+                        console.error('Failed to toggle product availability:', err);
+                        ui.showToast(t('error_generic') + ': ' + err.message, 'error');
+                        e.target.checked = !isChecked;
+                    }
+                });
+                const slider = ui.createElement('span', ['switch-slider']);
+                switchLabel.appendChild(switchInput);
+                switchLabel.appendChild(slider);
+                switchLabel.appendChild(ui.createElementWithText('span', !item.isOutOfStock ? t('rest_menu_in_stock') : t('rest_menu_stock_out'), [], { style: 'font-size: 0.75rem;' }));
+
+                const editBtn = ui.createElementWithText('button', t('rest_menu_btn_edit'), ['btn', 'btn-secondary', 'btn-sm']);
+                editBtn.addEventListener('click', () => showEditItemModal(item));
+
+                actions.appendChild(switchLabel);
+                actions.appendChild(editBtn);
+                card.appendChild(actions);
+
+                grid.appendChild(card);
+            });
+        };
+
+        searchInput.addEventListener('input', runFilter);
+        catFilter.addEventListener('change', runFilter);
+        runFilter();
+    }
+
+    function buildProductDiscountControl(currentDiscountIds, currentDiscountPct) {
+        const isAr = getLanguage() === 'ar';
+        const discounts = getDiscounts();
+        const wrap = ui.createElement('div', [], {
+            style: 'background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;'
+        });
+
+        const header = ui.createElementWithText('label', isAr ? '🏷️ الخصم / العرض (اختياري)' : '🏷️ Discount & Offer (Optional)', [], {
+            style: 'font-weight: 600; font-size: 0.85rem; color: var(--text-primary);'
+        });
+        wrap.appendChild(header);
+
+        const select = ui.createElement('select', ['select-input'], { style: 'width: 100%; font-size: 0.85rem;' });
+        select.appendChild(ui.createElementWithText('option', isAr ? '-- بدون خصم --' : '-- No Discount --', [], { value: '' }));
+
+        let activeId = '';
+        if (currentDiscountIds && currentDiscountIds.length > 0) {
+            activeId = currentDiscountIds[0].toString();
+        } else if (currentDiscountPct && discounts.length > 0) {
+            const found = discounts.find(d => d.percentage === currentDiscountPct);
+            if (found) activeId = found.id.toString();
+        }
+
+        discounts.forEach(d => {
+            const opt = ui.createElementWithText('option', `${d.name} (${d.percentage}%)`, [], { value: d.id.toString() });
+            if (d.id.toString() === activeId) opt.selected = true;
+            select.appendChild(opt);
+        });
+        wrap.appendChild(select);
+
+        const previewEl = ui.createElement('div', [], {
+            style: 'font-size: 0.8rem; color: var(--brand-teal); font-weight: 600; display: none; margin-top: 0.25rem;'
+        });
+        wrap.appendChild(previewEl);
+
+        function updatePreview(price) {
+            let pct = 0;
+            if (select.value) {
+                const found = getDiscounts().find(d => d.id.toString() === select.value);
+                if (found) pct = found.percentage;
+            }
+
+            const basePrice = parseFloat(price) || 0;
+            if (pct > 0 && basePrice > 0) {
+                const finalPrice = (basePrice * (1 - pct / 100)).toFixed(2);
+                previewEl.textContent = isAr
+                    ? `⚡ السعر بعد الخصم: ${finalPrice} (${pct}% خصم)`
+                    : `⚡ Price after discount: ${finalPrice} (${pct}% OFF)`;
+                previewEl.style.display = 'block';
+            } else {
+                previewEl.style.display = 'none';
+            }
+        }
+
+        async function resolveDiscountIds() {
+            if (select.value) {
+                return [parseInt(select.value)];
+            }
+            return [];
+        }
+
+        return {
+            element: wrap,
+            updatePreview,
+            resolveDiscountIds
+        };
+    }
+
+    function showEditItemModal(item) {
+        const categories = getCategories();
+        const modalBody = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.75rem;' });
+
+        modalBody.appendChild(ui.createElementWithText('label', t('rest_menu_modal_name'), [], { style: 'font-size: 0.85rem;' }));
+        const nameIn = ui.createElement('input', ['search-input'], { value: item.name, type: 'text', style: 'width: 100%' });
+        modalBody.appendChild(nameIn);
+
+        modalBody.appendChild(ui.createElementWithText('label', getLanguage() === 'ar' ? 'الاسم بالإنجليزية (English Name)' : 'English Name', [], { style: 'font-size: 0.85rem;' }));
+        const engNameIn = ui.createElement('input', ['search-input'], { value: item.rawProduct?.englishName || '', type: 'text', placeholder: 'e.g. Double Cheese Burger', style: 'width: 100%' });
+        modalBody.appendChild(engNameIn);
+
+        modalBody.appendChild(ui.createElementWithText('label', t('rest_menu_modal_price'), [], { style: 'font-size: 0.85rem;' }));
+        const priceIn = ui.createElement('input', ['search-input'], { value: item.price, type: 'number', style: 'width: 100%' });
+        modalBody.appendChild(priceIn);
+
+        modalBody.appendChild(ui.createElementWithText('label', t('rest_menu_modal_desc'), [], { style: 'font-size: 0.85rem;' }));
+        const descIn = ui.createElement('input', ['search-input'], { value: item.description || '', type: 'text', style: 'width: 100%' });
+        modalBody.appendChild(descIn);
+
+        modalBody.appendChild(ui.createElementWithText('label', getLanguage() === 'ar' ? 'الوصف بالإنجليزية (English Description)' : 'English Description', [], { style: 'font-size: 0.85rem;' }));
+        const engDescIn = ui.createElement('input', ['search-input'], { value: item.rawProduct?.englishDescription || '', type: 'text', placeholder: 'Dish description in English...', style: 'width: 100%' });
+        modalBody.appendChild(engDescIn);
+
+        const currentQty = item.rawProduct && item.rawProduct.quantity !== undefined ? item.rawProduct.quantity : 999;
+        modalBody.appendChild(ui.createElementWithText('label', t('rest_add_modal_quantity'), [], { style: 'font-size: 0.85rem;' }));
+        const qtyIn = ui.createElement('input', ['search-input'], { value: currentQty, type: 'number', style: 'width: 100%', min: '0', step: '1' });
+        modalBody.appendChild(qtyIn);
+
+        const currentDiscountIds = item.rawProduct ? item.rawProduct.discountIds : [];
+        const currentDiscountPct = item.rawProduct ? item.rawProduct.discountPercentage : 0;
+        const discountCtrl = buildProductDiscountControl(currentDiscountIds, currentDiscountPct);
+        modalBody.appendChild(discountCtrl.element);
+
+        priceIn.addEventListener('input', () => discountCtrl.updatePreview(priceIn.value));
+        discountCtrl.element.addEventListener('change', () => discountCtrl.updatePreview(priceIn.value));
+        discountCtrl.element.addEventListener('input', () => discountCtrl.updatePreview(priceIn.value));
+        discountCtrl.updatePreview(priceIn.value);
+
+        modalBody.appendChild(ui.createElementWithText('label', t('rest_add_modal_category'), [], { style: 'font-size: 0.85rem;' }));
+        const catSel = ui.createElement('select', ['select-input'], { style: 'width: 100%' });
+        if (categories.length === 0) {
+            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_burgers'), [], { value: 'Burgers' }));
+            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_sides'), [], { value: 'Sides' }));
+            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_beverages'), [], { value: 'Beverages' }));
+        } else {
+            categories.forEach(c => {
+                catSel.appendChild(ui.createElementWithText('option', c.name, [], { value: c.name }));
+            });
+        }
+        catSel.value = item.category || 'Burgers';
+        modalBody.appendChild(catSel);
+
+        modalBody.appendChild(ui.createElementWithText('label', t('rest_add_modal_image'), [], { style: 'font-size: 0.85rem;' }));
+        const imgRow = ui.createElement('div', [], { style: 'display: flex; gap: 1rem; align-items: center;' });
+        const imgInput = ui.createElement('input', [], { type: 'file', accept: 'image/*', style: 'display: none;' });
+        const uploadImgBtn = ui.createElementWithText('button', getLanguage() === 'ar' ? 'اختر صورة' : 'Choose Image', ['btn', 'btn-secondary']);
+        uploadImgBtn.addEventListener('click', () => imgInput.click());
+
+        const previewImg = ui.createElement('img', [], {
+            src: getImageUrl(item.image || ''),
+            style: 'width: 50px; height: 50px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); object-fit: cover;'
+        });
+        if (!item.image) {
+            previewImg.style.display = 'none';
+        }
+
+        let uploadedPhotoKey = item.image || '';
+        imgInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                previewImg.src = URL.createObjectURL(file);
+                previewImg.style.display = 'block';
+                try {
+                    const result = await uploadImage(file);
+                    if (result) {
+                        uploadedPhotoKey = result;
+                        previewImg.src = getImageUrl(uploadedPhotoKey);
+                    }
+                } catch (err) {
+                    console.error('Failed to upload image:', err);
+                    ui.showToast(getLanguage() === 'ar' ? 'فشل رفع الصورة' : 'Failed to upload image', 'error');
+                }
+            }
+        });
+
+        imgRow.appendChild(uploadImgBtn);
+        imgRow.appendChild(imgInput);
+        imgRow.appendChild(previewImg);
+        modalBody.appendChild(imgRow);
+        const imgHint = ui.createElementWithText('span', getLanguage() === 'ar' ? 'الأبعاد الموصى بها: 600 × 600 بكسل (نسبة 1:1)' : 'Recommended dimensions: 600 × 600 px (1:1)', [], { style: 'font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.25rem;' });
+        modalBody.appendChild(imgHint);
+
+        ui.showModal(t('rest_menu_modal_title'), modalBody, [
+            {
+                text: t('rest_menu_modal_save_btn'),
+                type: 'success',
+                closeOnClick: false,
+                onClick: async () => {
+                    const newName = nameIn.value.trim();
+                    const newEnglishName = engNameIn.value.trim() || null;
+                    const priceVal = priceIn.value.trim();
+                    const qtyVal = qtyIn.value.trim();
+                    const newDescText = descIn.value.trim();
+                    const newEnglishDesc = engDescIn.value.trim() || null;
+
+                    let isValid = true;
+                    if (!newName) {
+                        ui.setInputInvalid(nameIn, getLanguage() === 'ar' ? 'الاسم مطلوب' : 'Name is required');
+                        isValid = false;
+                    }
+                    if (!priceVal || parseFloat(priceVal) <= 0) {
+                        ui.setInputInvalid(priceIn, getLanguage() === 'ar' ? 'السعر يجب أن يكون أكبر من 0' : 'Price must be greater than 0');
+                        isValid = false;
+                    }
+                    if (!newDescText) {
+                        ui.setInputInvalid(descIn, getLanguage() === 'ar' ? 'الوصف مطلوب' : 'Description is required');
+                        isValid = false;
+                    }
+                    if (!qtyVal || parseInt(qtyVal) < 0) {
+                        ui.setInputInvalid(qtyIn, getLanguage() === 'ar' ? 'الكمية يجب أن تكون 0 أو أكثر' : 'Quantity must be 0 or more');
+                        isValid = false;
+                    }
+
+                    if (!isValid) return;
+
+                    const newPrice = parseFloat(priceVal);
+                    const quantity = parseInt(qtyVal);
+                    const newPhoto = uploadedPhotoKey;
+                    const selectedCatName = catSel.value;
+                    const matchedCategory = getCategories().find(c => c.name === selectedCatName);
+                    const categoryId = matchedCategory ? matchedCategory.id : 3;
+                    const resolvedDiscountIds = await discountCtrl.resolveDiscountIds();
+                    const myRestaurantId = getOwnerId();
+
+                    const originalMenu = [...getMenu()];
+                    const current = getMenu();
+                    const index = current.findIndex(p => p.id === item.id);
+                    if (index !== -1) {
+                        current[index] = {
+                            ...current[index],
+                            name: newName,
+                            price: newPrice,
+                            category: selectedCatName,
+                            description: newDescText,
+                            image: newPhoto,
+                            modifiers: [],
+                            isOutOfStock: quantity === 0,
+                            rawProduct: {
+                                ...current[index].rawProduct,
+                                quantity: quantity,
+                                discountIds: resolvedDiscountIds
+                            }
+                        };
+                        renderActiveTab();
+                    }
+                    ui.closeModal();
+
+                    try {
+                        await apiFetch('/api/v1/products', {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                id: parseInt(item.id),
+                                name: newName,
+                                englishName: newEnglishName,
+                                photo: newPhoto,
+                                description: newDescText,
+                                englishDescription: newEnglishDesc,
+                                quantity: quantity,
+                                limit: false,
+                                price: newPrice,
+                                size: null,
+                                type: 0,
+                                categoryId: categoryId,
+                                creatorId: item.rawProduct ? item.rawProduct.creatorId : (myRestaurantId || 0),
+                                discountIds: resolvedDiscountIds
+                            })
+                        });
+                        ui.showToast(getLanguage() === 'ar' ? 'تم تحديث المنتج بنجاح' : 'Product updated successfully', 'success');
+                        await refreshMenu();
+                        if (getActiveTab() === 'menu') renderActiveTab();
+                    } catch (err) {
+                        console.error('Failed to update product:', err);
+                        setMenu(originalMenu);
+                        renderActiveTab();
+                        ui.showToast((getLanguage() === 'ar' ? 'فشل تحديث المنتج: ' : 'Failed to update product: ') + err.message, 'error');
+                    }
+                }
+            },
+            {
+                text: getLanguage() === 'ar' ? '🗑️ حذف الطبق' : '🗑️ Delete Dish',
+                type: 'danger',
+                onClick: async () => {
+                    if (confirm(getLanguage() === 'ar' ? 'هل أنت متأكد من حذف هذا الطبق؟' : 'Are you sure you want to delete this dish?')) {
+                        const originalMenu = [...getMenu()];
+                        setMenu(getMenu().filter(p => p.id !== item.id));
+                        renderActiveTab();
+                        ui.closeModal();
+
+                        try {
+                            await apiFetch(`/api/v1/products/${item.id}`, {
+                                method: 'DELETE'
+                            });
+                            ui.showToast(getLanguage() === 'ar' ? 'تم حذف المنتج بنجاح' : 'Product deleted successfully', 'success');
+                            await refreshMenu();
+                            if (getActiveTab() === 'menu') renderActiveTab();
+                        } catch (err) {
+                            console.error('Failed to delete product:', err);
+                            setMenu(originalMenu);
+                            renderActiveTab();
+                            ui.showToast((getLanguage() === 'ar' ? 'فشل حذف المنتج: ' : 'Failed to delete product: ') + err.message, 'error');
+                        }
+                    }
+                }
+            },
+            {
+                text: t('cancel'),
+                type: 'secondary',
+                onClick: ui.closeModal
+            }
+        ]);
+    }
+
+    function showAddRestaurantMenuModal() {
+        const categories = getCategories();
+        const form = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 1rem; min-width: 320px; max-width: 500px;' });
+
+        const nameWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
+        nameWrap.appendChild(ui.createElementWithText('label', t('rest_add_modal_name'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
+        const nameIn = ui.createElement('input', ['search-input'], { type: 'text', placeholder: 'e.g. Double Cheese Burger' });
+        nameWrap.appendChild(nameIn);
+
+        const catWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
+        catWrap.appendChild(ui.createElementWithText('label', t('rest_add_modal_category'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
+        const catSel = ui.createElement('select', ['select-input']);
+        if (categories.length === 0) {
+            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_burgers'), [], { value: 'Burgers' }));
+            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_sides'), [], { value: 'Sides' }));
+            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_beverages'), [], { value: 'Beverages' }));
+        } else {
+            categories.forEach(c => {
+                catSel.appendChild(ui.createElementWithText('option', c.name, [], { value: c.name }));
+            });
+        }
+        catWrap.appendChild(catSel);
+
+        const row1 = ui.createElement('div', [], { style: 'display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;' });
+        row1.appendChild(nameWrap);
+        row1.appendChild(catWrap);
+
+        const engNameWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
+        engNameWrap.appendChild(ui.createElementWithText('label', getLanguage() === 'ar' ? 'الاسم بالإنجليزية (English Name)' : 'English Name', [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
+        const engNameIn = ui.createElement('input', ['search-input'], { type: 'text', placeholder: 'e.g. Double Cheese Burger' });
+        engNameWrap.appendChild(engNameIn);
+
+        const descWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
+        descWrap.appendChild(ui.createElementWithText('label', t('rest_add_modal_desc'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
+        const descIn = ui.createElement('textarea', ['search-input'], { rows: 2, placeholder: 'e.g. 200g beef, cheddar cheese, secret sauce' });
+        descWrap.appendChild(descIn);
+
+        const engDescWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
+        engDescWrap.appendChild(ui.createElementWithText('label', getLanguage() === 'ar' ? 'الوصف بالإنجليزية (English Description)' : 'English Description', [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
+        const engDescIn = ui.createElement('textarea', ['search-input'], { rows: 2, placeholder: 'e.g. 200g beef, cheddar cheese, secret sauce' });
+        engDescWrap.appendChild(engDescIn);
+
+        const priceWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
+        priceWrap.appendChild(ui.createElementWithText('label', t('rest_add_modal_price'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
+        const priceIn = ui.createElement('input', ['search-input'], { type: 'number', step: '0.5', placeholder: '0.00' });
+        priceWrap.appendChild(priceIn);
+
+        const qtyWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
+        qtyWrap.appendChild(ui.createElementWithText('label', t('rest_add_modal_quantity'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
+        const qtyIn = ui.createElement('input', ['search-input'], { type: 'number', step: '1', min: '0', value: '999' });
+        qtyWrap.appendChild(qtyIn);
+
+        const row2 = ui.createElement('div', [], { style: 'display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;' });
+        row2.appendChild(priceWrap);
+        row2.appendChild(qtyWrap);
+
+        const discountCtrl = buildProductDiscountControl([], 0);
+        priceIn.addEventListener('input', () => discountCtrl.updatePreview(priceIn.value));
+        discountCtrl.element.addEventListener('change', () => discountCtrl.updatePreview(priceIn.value));
+        discountCtrl.element.addEventListener('input', () => discountCtrl.updatePreview(priceIn.value));
+
+        const imgWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
+        imgWrap.appendChild(ui.createElementWithText('label', t('rest_add_modal_image'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
+
+        const imgRow = ui.createElement('div', [], { style: 'display: flex; gap: 1rem; align-items: center;' });
+        const imgInput = ui.createElement('input', [], { type: 'file', accept: 'image/*', style: 'display: none;' });
+        const uploadImgBtn = ui.createElementWithText('button', getLanguage() === 'ar' ? 'اختر صورة' : 'Choose Image', ['btn', 'btn-secondary']);
+        uploadImgBtn.addEventListener('click', () => imgInput.click());
+
+        const previewImg = ui.createElement('img', [], {
+            style: 'width: 50px; height: 50px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); object-fit: cover; display: none;'
+        });
+
+        let uploadedPhotoKey = '';
+        imgInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                previewImg.src = URL.createObjectURL(file);
+                previewImg.style.display = 'block';
+                try {
+                    const result = await uploadImage(file);
+                    if (result) {
+                        uploadedPhotoKey = result;
+                        previewImg.src = getImageUrl(uploadedPhotoKey);
+                    }
+                } catch (err) {
+                    console.error('Failed to upload image:', err);
+                    ui.showToast(getLanguage() === 'ar' ? 'فشل رفع الصورة' : 'Failed to upload image', 'error');
+                }
+            }
+        });
+        imgRow.appendChild(uploadImgBtn);
+        imgRow.appendChild(imgInput);
+        imgRow.appendChild(previewImg);
+        imgWrap.appendChild(imgRow);
+        const imgHint = ui.createElementWithText('span', getLanguage() === 'ar' ? 'الأبعاد الموصى بها: 600 × 600 بكسل (نسبة 1:1)' : 'Recommended dimensions: 600 × 600 px (1:1)', [], { style: 'font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.25rem;' });
+        imgWrap.appendChild(imgHint);
+
+        const availLabel = ui.createElement('label', ['switch-container'], { style: 'margin-top: 0.5rem;' });
+        const availInput = ui.createElement('input', ['switch-input'], { type: 'checkbox', checked: 'true' });
+        const availSlider = ui.createElement('div', ['switch-slider']);
+        availLabel.appendChild(availInput);
+        availLabel.appendChild(availSlider);
+        availLabel.appendChild(ui.createElementWithText('span', t('rest_add_modal_available'), [], { style: 'font-size: 0.85rem;' }));
+
+        availInput.addEventListener('change', (e) => {
+            qtyIn.disabled = !e.target.checked;
+            if (!e.target.checked) {
+                qtyIn.value = '0';
+            } else if (qtyIn.value === '0') {
+                qtyIn.value = '999';
+            }
+        });
+
+        form.appendChild(row1);
+        form.appendChild(engNameWrap);
+        form.appendChild(descWrap);
+        form.appendChild(engDescWrap);
+        form.appendChild(row2);
+        form.appendChild(discountCtrl.element);
+        form.appendChild(imgWrap);
+        form.appendChild(availLabel);
+
+        ui.showModal(t('rest_add_modal_title'), form, [
+            {
+                text: t('rest_add_modal_save_btn'),
+                type: 'success',
+                closeOnClick: false,
+                onClick: async () => {
+                    const name = nameIn.value.trim();
+                    const englishName = engNameIn.value.trim() || null;
+                    const priceVal = priceIn.value.trim();
+                    const qtyVal = qtyIn.value.trim();
+                    const description = descIn.value.trim();
+                    const englishDescription = engDescIn.value.trim() || null;
+
+                    let isValid = true;
+                    if (!name) {
+                        ui.setInputInvalid(nameIn, getLanguage() === 'ar' ? 'الاسم مطلوب' : 'Name is required');
+                        isValid = false;
+                    }
+                    if (!priceVal || parseFloat(priceVal) <= 0) {
+                        ui.setInputInvalid(priceIn, getLanguage() === 'ar' ? 'السعر يجب أن يكون أكبر من 0' : 'Price must be greater than 0');
+                        isValid = false;
+                    }
+                    if (!description) {
+                        ui.setInputInvalid(descIn, getLanguage() === 'ar' ? 'الوصف مطلوب' : 'Description is required');
+                        isValid = false;
+                    }
+                    if (availInput.checked && (!qtyVal || parseInt(qtyVal) < 0)) {
+                        ui.setInputInvalid(qtyIn, getLanguage() === 'ar' ? 'الكمية يجب أن تكون 0 أو أكثر' : 'Quantity must be 0 or more');
+                        isValid = false;
+                    }
+
+                    if (!isValid) return;
+
+                    const price = parseFloat(priceVal);
+                    const quantity = availInput.checked ? parseInt(qtyVal) : 0;
+
+                    const selectedCatName = catSel.value;
+                    const matchedCategory = getCategories().find(c => c.name === selectedCatName);
+                    const categoryId = matchedCategory ? matchedCategory.id : 3;
+                    const resolvedDiscountIds = await discountCtrl.resolveDiscountIds();
+                    const myRestaurantId = getOwnerId();
+
+                    const newProductObj = {
+                        id: 'temp-' + Date.now(),
+                        name: name,
+                        price: price,
+                        category: selectedCatName,
+                        description: description,
+                        isOutOfStock: !availInput.checked || quantity === 0,
+                        image: uploadedPhotoKey,
+                        modifiers: [],
+                        rawProduct: {
+                            quantity: quantity,
+                            discountIds: resolvedDiscountIds
+                        }
+                    };
+                    getMenu().push(newProductObj);
+                    renderActiveTab();
+                    ui.closeModal();
+
+                    try {
+                        await apiFetch('/api/v1/products', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                id: 0,
+                                name: name,
+                                englishName: englishName,
+                                photo: uploadedPhotoKey,
+                                description: description,
+                                englishDescription: englishDescription,
+                                quantity: quantity,
+                                limit: false,
+                                price: price,
+                                size: null,
+                                type: 0,
+                                categoryId: categoryId,
+                                creatorId: myRestaurantId || 0,
+                                discountIds: resolvedDiscountIds
+                            })
+                        });
+                        ui.showToast(getLanguage() === 'ar' ? 'تمت إضافة الوجبة بنجاح' : 'Dish added successfully', 'success');
+                        await refreshMenu();
+                        if (getActiveTab() === 'menu') renderActiveTab();
+                    } catch (err) {
+                        console.error('Failed to create product:', err);
+                        setMenu(getMenu().filter(p => p.id !== newProductObj.id));
+                        renderActiveTab();
+                        ui.showToast((getLanguage() === 'ar' ? 'فشل إضافة المنتج: ' : 'Failed to add product: ') + err.message, 'error');
+                    }
+                }
+            },
+            {
+                text: t('cancel'),
+                type: 'secondary',
+                onClick: ui.closeModal
+            }
+        ]);
+    }
+
+    return {
+        refreshMenu,
+        renderMenuTab,
+        buildProductDiscountControl,
+        showEditItemModal,
+        showAddRestaurantMenuModal
+    };
+}

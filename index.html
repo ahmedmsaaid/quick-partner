@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="icon" type="image/png" href="assets/images/logo_withoutname.png">
+    <title>Quick Partner Dashboard</title>
+    <script>
+        (function () {
+            const search = window.location.search || '';
+            const token = localStorage.getItem('qs_vendor_token');
+            const userJson = localStorage.getItem('qs_vendor_user');
+
+            if (token && userJson) {
+                try {
+                    const parts = token.split('.');
+                    if (parts.length === 3) {
+                        const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+                        if (payload.exp && (payload.exp * 1000) < Date.now()) {
+                            localStorage.removeItem('qs_vendor_token');
+                            localStorage.removeItem('qs_vendor_user');
+                            window.location.replace('login.html' + search);
+                            return;
+                        }
+                    }
+                    const u = JSON.parse(userJson);
+                    const raw = u.type ?? u.role ?? u.userType;
+                    const s = typeof raw === 'string' ? raw.toLowerCase() : '';
+                    if (raw === 0 || Number(raw) === 0 || s.includes('rest')) {
+                        window.location.replace('restaurant.html' + search);
+                        return;
+                    }
+                    if (raw === 1 || Number(raw) === 1 || s.includes('market')) {
+                        window.location.replace('market.html' + search);
+                        return;
+                    }
+                } catch (_) {}
+                localStorage.removeItem('qs_vendor_token');
+                localStorage.removeItem('qs_vendor_user');
+            }
+            window.location.replace('login.html' + search);
+        })();
+    </script>
+</head>
+<body style="background:#F5F7F6;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#13211E;">
+    <div>جاري التحويل...</div>
+</body>
+</html>
