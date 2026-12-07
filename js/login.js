@@ -130,7 +130,7 @@ export class LoginController {
                 headerTitleEl.removeAttribute('data-i18n');
                 headerTitleEl.textContent = isAr ? 'بوابة الشركاء' : 'Partner Portal';
             }
-            document.title = 'Quick Partner Login — Restaurants & Markets';
+            document.title = isAr ? 'بوابة الشركاء — Quick Partner' : 'Quick Partner Portal — Restaurants & Markets';
         } else if (this.roleParam === 'restaurant') {
             if (titleEl) titleEl.setAttribute('data-i18n', 'rest_login_title');
             if (subtitleEl) subtitleEl.setAttribute('data-i18n', 'rest_login_subtitle');
