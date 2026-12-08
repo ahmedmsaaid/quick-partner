@@ -3,7 +3,7 @@
  * Adheres strictly to SOLID principles and DRY patterns.
  */
 
-import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js';
+import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=48.0';
 
 /**
  * Single Responsibility: Console HTTP Logging

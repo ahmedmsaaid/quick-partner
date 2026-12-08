@@ -8,8 +8,8 @@
  * - Modern Fintech UI with clean Cairo typography
  */
 
-import * as ui from '../ui-utils.js?v=48.0';
-import { t, getLanguage } from '../translations.js?v=46.0';
+import * as ui from '../ui-utils.js?v=51.0';
+import { t, getLanguage } from '../translations.js?v=48.0';
 
 /**
  * Formats a number as currency (EGP / ج.م)

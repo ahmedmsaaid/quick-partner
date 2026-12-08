@@ -3,7 +3,7 @@
  * Follows strict secure coding rules to avoid innerHTML assignments and PII exposure.
  */
 
-import { t, getLanguage } from './translations.js?v=46.0';
+import { t, getLanguage } from './translations.js?v=48.0';
 
 // Global state for Audio Synthesizer Alert
 let audioCtx = null;

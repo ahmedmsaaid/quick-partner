@@ -4,8 +4,8 @@
  * interactive permission request banners, and real-time push notification handling.
  */
 
-import * as ui from './ui-utils.js?v=48.0';
-import { t } from './translations.js';
+import * as ui from './ui-utils.js?v=51.0';
+import { t } from './translations.js?v=48.0';
 
 const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCN_48C-NUsmB3McZAwpt2CIWF390mFtFg",

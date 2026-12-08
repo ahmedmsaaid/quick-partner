@@ -4,12 +4,12 @@
  * menu customizer modifiers, and emergency closure overlays.
  */
 
-import * as ui from './ui-utils.js?v=50.0';
-import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=47.0';
-import { ApiClient, ImageService, Logger } from './core.js?v=43.0';
-import { initFCMNotificationService } from './fcm-helper.js?v=43.0';
-import { initSignalRNotificationService, stopSignalRConnection } from './signalr-helper.js?v=42.0';
-import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=47.0';
+import * as ui from './ui-utils.js?v=51.0';
+import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=48.0';
+import { ApiClient, ImageService, Logger } from './core.js?v=44.0';
+import { initFCMNotificationService } from './fcm-helper.js?v=44.0';
+import { initSignalRNotificationService, stopSignalRConnection } from './signalr-helper.js?v=43.0';
+import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=48.0';
 import { renderSettingsTab } from './modules/restaurant-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/restaurant-schedules.js?v=1.2';
 import { createBranchesModule } from './modules/restaurant-branches.js?v=1.1';

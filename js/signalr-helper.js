@@ -4,8 +4,8 @@
  * authenticated via JWT Bearer token, and handles live incoming events.
  */
 
-import * as ui from './ui-utils.js?v=48.0';
-import { getLanguage, t } from './translations.js';
+import * as ui from './ui-utils.js?v=51.0';
+import { getLanguage, t } from './translations.js?v=48.0';
 
 let hubConnection = null;
 let isStarting = false;

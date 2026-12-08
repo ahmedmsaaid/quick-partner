@@ -5,9 +5,9 @@
  * Refactored to OOP Class-based architecture.
  */
 
-import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js';
-import { ApiClient } from './core.js';
-import { initTheme, setInputInvalid, clearInputInvalid } from './ui-utils.js?v=50.0';
+import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=48.0';
+import { ApiClient } from './core.js?v=44.0';
+import { initTheme, setInputInvalid, clearInputInvalid } from './ui-utils.js?v=51.0';
 
 export class LoginController {
     constructor() {
