@@ -1280,6 +1280,7 @@ export function renderShimmerList(container, count = 4) {
  */
 export function setInputInvalid(inputEl, message) {
     inputEl.classList.add('input-invalid');
+    inputEl.setAttribute('aria-invalid', 'true');
 
     let errorEl = inputEl.nextElementSibling;
     if (errorEl && errorEl.classList.contains('validation-error-msg')) {
@@ -1291,6 +1292,7 @@ export function setInputInvalid(inputEl, message) {
 
     const clearStatus = () => {
         inputEl.classList.remove('input-invalid');
+        inputEl.removeAttribute('aria-invalid');
         if (errorEl) errorEl.remove();
         inputEl.removeEventListener('input', clearStatus);
         inputEl.removeEventListener('change', clearStatus);
@@ -1305,6 +1307,7 @@ export function setInputInvalid(inputEl, message) {
 export function clearInputInvalid(inputEl) {
     if (!inputEl) return;
     inputEl.classList.remove('input-invalid');
+    inputEl.removeAttribute('aria-invalid');
     const errorEl = inputEl.nextElementSibling;
     if (errorEl && errorEl.classList.contains('validation-error-msg')) {
         errorEl.remove();

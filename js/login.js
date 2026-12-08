@@ -7,7 +7,7 @@
 
 import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js';
 import { ApiClient } from './core.js';
-import { initTheme } from './ui-utils.js';
+import { initTheme, setInputInvalid, clearInputInvalid } from './ui-utils.js?v=50.0';
 
 export class LoginController {
     constructor() {
@@ -258,8 +258,20 @@ export class LoginController {
         const password = this.passwordInput.value;
 
         // Local Validation
-        if (!identifier || !password) {
-            this.showAlert(t('error_invalid_credentials'), 'error', 'error_invalid_credentials');
+        clearInputInvalid(this.identifierInput);
+        clearInputInvalid(this.passwordInput);
+        let hasError = false;
+        if (!identifier) {
+            setInputInvalid(this.identifierInput, getLanguage() === 'ar' ? 'يرجى إدخال رقم الجوال أو البريد الإلكتروني' : 'Please enter your phone number or email');
+            hasError = true;
+        }
+        if (!password) {
+            setInputInvalid(this.passwordInput, getLanguage() === 'ar' ? 'يرجى إدخال كلمة المرور' : 'Please enter your password');
+            hasError = true;
+        }
+        if (hasError) {
+            if (!identifier) this.identifierInput.focus();
+            else this.passwordInput.focus();
             return;
         }
 

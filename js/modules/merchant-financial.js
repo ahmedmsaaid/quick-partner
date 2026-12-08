@@ -259,10 +259,15 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             kpiGrid.replaceChildren();
             const d = res?.result || {};
 
+            const totalSalesVal = Number(d.totalSales ?? d.totalRevenue ?? d.totalSalesAmount ?? 0);
+            const appFee = Number(d.quickCommission ?? 0);
+            const duePayoutVal = Number(d.remainingDues ?? d.duePayout ?? 0);
+            const deliveredCount = d.completedOrdersCount ?? d.ordersCount ?? 0;
+
             kpiGrid.appendChild(createKpiCard({
                 icon: '🧾',
                 label: t('merchant_kpi_orders'),
-                value: String(d.ordersCount ?? 0),
+                value: String(deliveredCount),
                 subtext: t('stat_orders_desc'),
                 accentClass: 'accent-blue'
             }));
@@ -270,7 +275,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             kpiGrid.appendChild(createKpiCard({
                 icon: '💰',
                 label: t('merchant_kpi_revenue'),
-                value: formatCurrency(d.totalRevenue ?? d.totalSalesAmount ?? 0),
+                value: formatCurrency(totalSalesVal),
                 subtext: t('stat_gmv_desc'),
                 accentClass: 'accent-green'
             }));
@@ -278,15 +283,13 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             kpiGrid.appendChild(createKpiCard({
                 icon: '📊',
                 label: t('merchant_kpi_commission'),
-                value: formatCurrency(d.quickCommission ?? 0),
+                value: formatCurrency(appFee),
                 subtext: t('stat_commission_desc'),
                 accentClass: 'accent-orange'
             }));
 
             // Net Merchant Earnings
-            const grossSales = Number(d.totalRevenue ?? d.totalSalesAmount ?? 0);
-            const appFee = Number(d.quickCommission ?? 0);
-            const netEarnings = Math.max(0, grossSales - appFee);
+            const netEarnings = Math.max(0, totalSalesVal - appFee);
             kpiGrid.appendChild(createKpiCard({
                 icon: '💎',
                 label: getLanguage() === 'ar' ? 'صافي أرباح المتجر' : 'Net Store Earnings',
@@ -298,7 +301,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             kpiGrid.appendChild(createKpiCard({
                 icon: '⏳',
                 label: t('merchant_kpi_due'),
-                value: formatCurrency(d.duePayout ?? 0),
+                value: formatCurrency(duePayoutVal),
                 subtext: t('stat_due_desc'),
                 accentClass: 'accent-purple'
             }));

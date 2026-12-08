@@ -119,7 +119,7 @@
 /* 1.2 Base Typography & Reset */
 html,
 body {
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -535,8 +535,19 @@ textarea {
     gap: 14px;
 }
 
+input.input-invalid,
+textarea.input-invalid,
+select.input-invalid,
+.search-input.input-invalid,
+.select-input.input-invalid,
+.login-input.input-invalid,
 .input-invalid {
     border-color: var(--color-danger) !important;
+    box-shadow: 0 0 0 2px rgba(180, 35, 24, 0.18) !important;
+}
+
+.txn-desc {
+    unicode-bidi: plaintext;
 }
 
 .validation-error-msg {
@@ -1075,7 +1086,7 @@ body.modal-open {
         inset-inline-end: 0 !important;
         width: 272px !important;
         min-width: 272px !important;
-        z-index: 90 !important;
+        z-index: 100005 !important;
         box-shadow: var(--shadow-lg) !important;
         transition: transform 200ms ease !important;
     }
@@ -1083,6 +1094,17 @@ body.modal-open {
     .sidebar-backdrop {
         background: rgba(9, 24, 20, 0.4) !important;
         top: var(--header-h) !important;
+        z-index: 100000 !important;
+    }
+    input,
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+    .filter-pills,
+    .period-pills {
+        flex-wrap: wrap !important;
+        overflow-x: visible !important;
     }
 }
 
@@ -1223,7 +1245,7 @@ body.modal-open {
 }
 
 /* Touch / Sunmi Handheld POS (480x854 & 720x1280) */
-@media (pointer: coarse), (max-width: 900px) {
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
     .btn,
     .search-input,
     .select-input,
@@ -1235,14 +1257,18 @@ body.modal-open {
     input[type="date"],
     input[type="time"],
     select {
-        min-height: 42px !important;
+        min-height: 44px !important;
     }
     .btn-sm,
-    .icon-btn {
-        min-height: 36px !important;
+    .icon-btn,
+    .portal-header .btn-notification-bell,
+    .portal-header .btn-mobile-menu,
+    .portal-header #btn-mobile-sidebar-toggle {
+        min-height: 44px !important;
+        min-width: 44px !important;
     }
     .btn-xs {
-        min-height: 32px !important;
+        min-height: 36px !important;
     }
     .switch-slider {
         width: 42px !important;

@@ -3,7 +3,7 @@
 <head>
     <link rel="icon" type="image/png" href="assets/images/logo_withoutname.png">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Quick Partner Portal - Sign in to manage your Restaurant or Market dashboard.">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://uzpvlmgqwpxcuvngsayb.supabase.co; connect-src 'self' https://quick-service.runasp.net; media-src 'self';">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=25.0">
-    <link rel="stylesheet" href="css/restyle.css?v=1.0">
+    <link rel="stylesheet" href="css/restyle.css?v=2.0">
     
     <style>
         .login-wrapper {
@@ -241,19 +241,19 @@
 </head>
 <body class="portal-body">
     <!-- Login Header -->
-    <header class="portal-header" style="display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; flex-wrap: nowrap !important; height: 90px !important; padding: 0 16px !important; background: linear-gradient(135deg, #004D40 0%, #00796B 100%) !important; border-bottom: 3px solid #FF9800 !important; position: sticky !important; top: 0 !important; z-index: 99999 !important; width: 100% !important; box-sizing: border-box !important;">
+    <header class="portal-header">
         <!-- Right (اليمين in RTL): Brand Title / Portal Title -->
-        <div class="header-right" style="display: flex !important; align-items: center !important; gap: 6px !important; flex: 1 !important; justify-content: flex-start !important; min-width: 0 !important;">
-            <h1 class="logo-text header-right-text" id="login-header-title" style="font-size: 1.05rem !important; font-weight: 800 !important; color: #ffffff !important; margin: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; font-family: 'Cairo', sans-serif !important;" data-i18n="login_portal_badge">لوحة التحكم السريعة</h1>
+        <div class="header-right">
+            <h1 class="logo-text header-right-text" id="login-header-title">بوابة الشركاء</h1>
         </div>
         <!-- Center (في النص): Quick Logo -->
-        <div class="header-center" style="display: flex !important; align-items: center !important; justify-content: center !important; flex: 3 !important; min-width: 0 !important; padding: 0 10px !important;">
-            <img src="assets/images/home_logo.png" alt="Quick Service Logo" class="brand-logo-wide" style="height: 80px !important; width: 100% !important; max-width: 550px !important; object-fit: contain !important; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5)) !important;">
+        <div class="header-center">
+            <img src="assets/images/home_logo.png" alt="Quick Service Logo" class="brand-logo-wide">
         </div>
-        <!-- Left (الشمال in RTL): Control Buttons (Home, Theme, Language) -->
-        <div class="header-left" style="display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; flex: 1 !important; min-width: 0 !important;">
-            <button class="btn btn-secondary btn-sm btn-theme-toggle" id="btn-theme-toggle" style="width: 38px !important; height: 38px !important; border-radius: 50% !important; font-size: 1.1rem !important; padding: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; color: #ffffff !important; background: rgba(255,255,255,0.2) !important; border: 1.5px solid rgba(255,255,255,0.5) !important; flex-shrink: 0 !important;" title="Toggle Theme">🌙</button>
-            <button id="btn-lang-toggle" class="btn btn-secondary btn-sm" style="border-radius: 8px !important; font-size: 0.85rem !important; font-weight: 700 !important; padding: 0.35rem 0.65rem !important; color: #ffffff !important; background: rgba(255,255,255,0.2) !important; border: 1px solid rgba(255,255,255,0.4) !important; white-space: nowrap !important;">العربية</button>
+        <!-- Left (الشمال in RTL): Control Buttons (Theme, Language) -->
+        <div class="header-left">
+            <button class="btn btn-secondary btn-sm btn-theme-toggle" id="btn-theme-toggle" style="width: 38px; height: 38px; border-radius: 50%; padding: 0; color: #ffffff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);" title="Toggle Theme">🌙</button>
+            <button id="btn-lang-toggle" class="btn btn-secondary btn-sm" style="color: #ffffff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); white-space: nowrap;">العربية</button>
         </div>
     </header>
 
@@ -275,7 +275,7 @@
 
                 <div class="form-group">
                     <label for="identifier" class="form-label" data-i18n="identifier_label">Phone Number / Email</label>
-                    <input type="text" id="identifier" name="identifier" class="login-input" required data-i18n-placeholder="identifier_placeholder" placeholder="e.g. +966501234567 or admin@quick.com" autocomplete="username">
+                    <input type="text" id="identifier" name="identifier" class="login-input" required data-i18n-placeholder="identifier_placeholder" placeholder="01012345678 or partner@quick.com" autocomplete="username">
                 </div>
 
                 <div class="form-group">
@@ -301,21 +301,21 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="otp-phone" class="form-label">Phone Number</label>
+                    <label for="otp-phone" class="form-label" data-i18n="otp_phone_label">رقم الجوال</label>
                     <div style="display: flex; gap: 0.5rem;">
                         <input type="tel" id="otp-phone" name="otp-phone" class="login-input" style="flex: 2;" required placeholder="01012345678">
-                        <button type="button" id="btn-send-otp" class="btn-submit" style="flex: 1; font-size: 0.8rem; margin: 0; box-shadow: none; padding: 0.65rem;">Send OTP</button>
+                        <button type="button" id="btn-send-otp" class="btn-submit" style="flex: 1; font-size: 0.85rem; margin: 0; box-shadow: none; padding: 0.65rem;" data-i18n="otp_send">إرسال الرمز</button>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="otp-code" class="form-label">Verification Code</label>
-                    <input type="text" id="otp-code" name="otp-code" class="login-input" required placeholder="Enter 6-digit code">
+                    <label for="otp-code" class="form-label" data-i18n="otp_code_label">رمز التحقق</label>
+                    <input type="text" id="otp-code" name="otp-code" class="login-input" required data-i18n-placeholder="otp_code_placeholder" placeholder="أدخل الرمز المكون من 6 أرقام">
                 </div>
 
                 <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                    <button type="button" id="btn-otp-back" class="btn-submit" style="background: rgba(255, 255, 255, 0.08); color: var(--text-primary); box-shadow: none; flex: 1; margin: 0; padding: 0.75rem;">Back</button>
-                    <button type="submit" id="btn-otp-submit" class="btn-submit" style="flex: 2; margin: 0; padding: 0.75rem;">Verify & Launch</button>
+                    <button type="button" id="btn-otp-back" class="btn-submit" style="background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border-strong); box-shadow: none; flex: 1; margin: 0; padding: 0.75rem;" data-i18n="otp_back">رجوع</button>
+                    <button type="submit" id="btn-otp-submit" class="btn-submit" style="flex: 2; margin: 0; padding: 0.75rem;" data-i18n="otp_verify">تأكيد ودخول</button>
                 </div>
             </form>
         </div>
@@ -323,11 +323,11 @@
 
     <!-- Footer -->
     <footer class="gateway-footer" style="margin-top: auto;">
-        <p data-i18n="portal_footer">&copy; 2026 Quick Service Saudi Arabia. All rights reserved. Strict Sandbox Session.</p>
+        <p data-i18n="portal_footer">&copy; 2026 Quick Service Egypt. All rights reserved.</p>
     </footer>
 
     <!-- Scripts -->
     <script src="js/pretty-logger.js?v=46.0"></script>
-    <script type="module" src="js/login.js?v=18.0"></script>
+    <script type="module" src="js/login.js?v=19.0"></script>
 </body>
 </html>

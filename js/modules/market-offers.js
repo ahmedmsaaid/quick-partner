@@ -339,7 +339,7 @@ export function createOffersModule({
                             style: 'text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 70%;'
                         }));
                         if (p.price) {
-                            item.appendChild(ui.createElementWithText('span', `$${(parseFloat(p.price) || 0).toFixed(2)}`, ['text-muted'], { style: 'font-size: 0.85rem;' }));
+                            item.appendChild(ui.createElementWithText('span', `${(parseFloat(p.price) || 0).toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['text-muted', 'num'], { style: 'font-size: 0.85rem;' }));
                         }
                         prodList.appendChild(item);
                     });
@@ -348,7 +348,7 @@ export function createOffersModule({
                 }
 
                 const priceEl = ui.createElement('div', [], { style: 'margin-bottom: 0.5rem;' });
-                priceEl.appendChild(ui.createElementWithText('span', `$${(parseFloat(offer.price) || 0).toFixed(2)}`, [], { style: 'font-size: 1.3rem; font-weight: 800; color: var(--color-success);' }));
+                priceEl.appendChild(ui.createElementWithText('span', `${(parseFloat(offer.price) || 0).toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['num'], { style: 'font-size: 1.3rem; font-weight: 800; color: var(--color-success);' }));
                 card.appendChild(priceEl);
 
                 const activeToggleWrap = ui.createElement('div', [], { style: 'display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; padding: 0.4rem 0.6rem; background: rgba(0, 0, 0, 0.03); border-radius: 6px; border: 1px solid var(--border-color);' });
@@ -524,7 +524,7 @@ export function createOffersModule({
                     leftPart.appendChild(img);
                 }
 
-                const nameSpan = ui.createElementWithText('span', `${p.name} ($${(p.price || 0).toFixed(2)})`, [], { style: 'font-size: 0.85rem; color: var(--text-primary);' });
+                const nameSpan = ui.createElementWithText('span', `${p.name} (${(p.price || 0).toFixed(2)} ${isAr ? 'ج.م' : 'EGP'})`, [], { style: 'font-size: 0.85rem; color: var(--text-primary);' });
                 leftPart.appendChild(nameSpan);
                 itemWrap.appendChild(leftPart);
 

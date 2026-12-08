@@ -4,18 +4,18 @@
  * menu customizer modifiers, and emergency closure overlays.
  */
 
-import * as ui from './ui-utils.js?v=49.0';
-import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=46.0';
+import * as ui from './ui-utils.js?v=50.0';
+import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=47.0';
 import { ApiClient, ImageService, Logger } from './core.js?v=43.0';
 import { initFCMNotificationService } from './fcm-helper.js?v=43.0';
 import { initSignalRNotificationService, stopSignalRConnection } from './signalr-helper.js?v=42.0';
-import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=46.0';
-import { renderSettingsTab } from './modules/restaurant-settings.js?v=1.0';
+import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=47.0';
+import { renderSettingsTab } from './modules/restaurant-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/restaurant-schedules.js?v=1.2';
 import { createBranchesModule } from './modules/restaurant-branches.js?v=1.1';
 import { createCategoriesModule } from './modules/restaurant-categories.js?v=1.0';
 import { createDiscountsModule } from './modules/restaurant-discounts.js?v=1.0';
-import { createOffersModule } from './modules/restaurant-offers.js?v=1.0';
+import { createOffersModule } from './modules/restaurant-offers.js?v=1.1';
 import { createProfileModule } from './modules/restaurant-profile.js?v=1.0';
 import { createChatsModule } from './modules/restaurant-chats.js?v=1.0';
 import { createMenuModule } from './modules/restaurant-menu.js?v=1.0';
@@ -63,76 +63,7 @@ let knownOrderIds = null;
 const apiClient = new ApiClient('restaurant');
 const imageService = new ImageService(apiClient);
 
-// Mock Handlers Configuration
-apiClient.registerMockHandler('/api/v1/users', (path, options) => {
-    return { success: true, result: { id: 1, name: 'Mock Restaurant Manager', role: 0 } };
-});
-
-apiClient.registerMockHandler('/api/v1/locations', (path, options) => {
-    const method = options.method || 'GET';
-    const getMockBranches = () => {
-        const stored = localStorage.getItem('qs_mock_branches');
-        if (stored) return JSON.parse(stored);
-        const defaults = [
-            { id: 101, name: 'Main Branch / الفرع الرئيسي', address: 'Olaya St, Riyadh / شارع العليا، الرياض', latitude: 24.7136, longitude: 46.6753, base: true },
-            { id: 102, name: 'North Branch / فرع الشمال', address: 'King Fahd Rd, Riyadh / طريق الملك فهد، الرياض', latitude: 24.7885, longitude: 46.6582, base: false }
-        ];
-        localStorage.setItem('qs_mock_branches', JSON.stringify(defaults));
-        return defaults;
-    };
-    const saveMockBranches = (list) => {
-        localStorage.setItem('qs_mock_branches', JSON.stringify(list));
-    };
-
-    if (method === 'PATCH' || method === 'GET') {
-        return { success: true, result: getMockBranches() };
-    }
-    if (method === 'POST') {
-        const body = JSON.parse(options.body);
-        const list = getMockBranches();
-        const newId = list.length > 0 ? Math.max(...list.map(b => b.id)) + 1 : 101;
-        const newBranch = {
-            id: newId,
-            name: body.name,
-            address: body.address,
-            latitude: body.latitude || 0,
-            longitude: body.longitude || 0,
-            base: body.base || false
-        };
-        if (newBranch.base) {
-            list.forEach(b => b.base = false);
-        }
-        list.push(newBranch);
-        saveMockBranches(list);
-        return { success: true, result: newBranch };
-    }
-    if (method === 'PUT') {
-        const body = JSON.parse(options.body);
-        const list = getMockBranches();
-        const branch = list.find(b => b.id === body.id);
-        if (branch) {
-            branch.name = body.name;
-            branch.address = body.address;
-            branch.latitude = body.latitude;
-            branch.longitude = body.longitude;
-            branch.base = body.base;
-            if (branch.base) {
-                list.forEach(b => { if (b.id !== branch.id) b.base = false; });
-            }
-            saveMockBranches(list);
-            return { success: true, result: branch };
-        }
-        throw new Error('Branch not found');
-    }
-    if (method === 'DELETE') {
-        const parts = path.split('/');
-        const id = parseInt(parts[parts.length - 1]);
-        let list = getMockBranches();
-        list = list.filter(b => b.id !== id);
-        saveMockBranches(list);
-        return { success: true };
-    }
-});
+// Production: all requests go directly to the live backend API (no mock branch/user handlers)
 
 // Delegation helpers maintaining backwards compatibility
 async function apiFetch(path, options = {}) {
@@ -493,6 +424,7 @@ function updateHeaderVendorName() {
 }
 
 export async function initRestaurant() {
+    if (window.__qsAuthBlocked || !localStorage.getItem('qs_vendor_token')) return;
     ui.initTheme();
     initTranslations();
     updateHeaderVendorName();

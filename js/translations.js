@@ -51,7 +51,7 @@ export const translations = {
         "portal_market_desc": "Control product listings and stock level alerts, import catalog updates via CSV sheets, process digital picking baskets, and generate barcodes tags.",
         "portal_market_btn": "Launch Supermarket",
         
-        "portal_footer": "© 2026 Quick Service Saudi Arabia. All rights reserved. Strict Sandbox Session.",
+        "portal_footer": "© 2026 Quick Service Egypt. All rights reserved.",
         
         // Navigation & General
         "nav_home": "← Portal Home",
@@ -649,7 +649,13 @@ export const translations = {
         "mkt_login_title": "Supermarket Logistics Login",
         "mkt_login_subtitle": "Securely authenticate to launch store catalog",
         "identifier_label": "Phone Number / Email",
-        "identifier_placeholder": "e.g. +966501234567 or admin@quick.com",
+        "identifier_placeholder": "e.g. 01012345678 or partner@quick.com",
+        "otp_phone_label": "Phone Number",
+        "otp_send": "Send OTP",
+        "otp_code_label": "Verification Code",
+        "otp_code_placeholder": "Enter 6-digit code",
+        "otp_back": "Back",
+        "otp_verify": "Verify & Launch",
         "password_label": "Password",
         "password_placeholder": "Enter your secure password",
         "login_btn": "Authenticate & Launch",
@@ -907,7 +913,7 @@ export const translations = {
         "portal_market_desc": "التحكم في قوائم المنتجات وتنبيهات مستويات المخزون، واستيراد تحديثات الدليل عبر ملفات CSV، ومعالجة سلال التجميع الرقمية، وإنشاء ملصقات الباركود.",
         "portal_market_btn": "تشغيل السوبر ماركت",
         
-        "portal_footer": "حقوق الطبع والنشر © 2026 كويك سيرفيس المملكة العربية السعودية. جميع الحقوق محفوظة. جلسة ساندبوكس آمنة.",
+        "portal_footer": "حقوق الطبع والنشر © 2026 كويك سيرفيس مصر. جميع الحقوق محفوظة.",
         
         // Navigation & General
         "nav_home": "← الرئيسية",
@@ -1512,7 +1518,13 @@ export const translations = {
         "mkt_login_title": "تسجيل دخول السوبرماركت",
         "mkt_login_subtitle": "سجل الدخول بشكل آمن لتشغيل لوحة تحكم السوبرماركت",
         "identifier_label": "رقم الجوال / البريد الإلكتروني",
-        "identifier_placeholder": "مثال: 966501234567+ أو admin@quick.com",
+        "identifier_placeholder": "مثال: 01012345678 أو البريد الإلكتروني",
+        "otp_phone_label": "رقم الجوال",
+        "otp_send": "إرسال الرمز",
+        "otp_code_label": "رمز التحقق",
+        "otp_code_placeholder": "أدخل الرمز المكون من 6 أرقام",
+        "otp_back": "رجوع",
+        "otp_verify": "تأكيد ودخول",
         "password_label": "كلمة المرور",
         "password_placeholder": "أدخل كلمة المرور الخاصة بك",
         "login_btn": "تحقق وتشغيل النظام",
@@ -1749,7 +1761,7 @@ export function setLanguage(lang) {
     applyLanguageLayout(lang);
     initTranslations();
     notifySubscribers(lang);
-    window.location.reload();
+    // Reload removed to preserve typed form state (subscribers re-render live)
 }
 
 // Translate a given key to the active language
