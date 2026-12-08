@@ -579,7 +579,7 @@ select.input-invalid,
    2.5 KPI & Glass Panels / Cards
    ========================================================================== */
 .glass-panel,
-.card,
+.card:not(.wallet-balance-banner),
 .stat-card,
 .kpi-card,
 .order-card,
@@ -594,6 +594,22 @@ select.input-invalid,
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     transition: border-color 120ms var(--ease-ui), box-shadow 160ms var(--ease-ui) !important;
+}
+
+.card.wallet-balance-banner,
+.wallet-balance-banner {
+    background: linear-gradient(135deg, var(--brand-900) 0%, var(--brand-800) 55%, var(--brand-600) 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--brand-700) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+.wallet-balance-banner .wallet-hero-label,
+.wallet-balance-banner .wallet-sub-label,
+.wallet-balance-banner .wallet-hero-amount,
+.wallet-balance-banner .wallet-hero-timestamp {
+    color: #FFFFFF !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
