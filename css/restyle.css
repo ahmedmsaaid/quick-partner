@@ -406,6 +406,29 @@ textarea:focus-visible {
     box-shadow: none !important;
 }
 
+.nav-label-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.nav-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: color 120ms var(--ease-ui);
+}
+
+.dashboard-sidebar .sidebar-link:hover .nav-icon {
+    color: var(--text-primary);
+}
+
+.dashboard-sidebar .sidebar-link.active .nav-icon {
+    color: var(--brand-600);
+}
+
 [data-theme="dark"] .dashboard-sidebar .sidebar-link.active {
     color: var(--text-primary) !important;
 }
