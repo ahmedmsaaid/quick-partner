@@ -1141,12 +1141,28 @@ body.modal-open {
         position: fixed !important;
         top: var(--header-h) !important;
         bottom: 0 !important;
+        height: calc(100dvh - var(--header-h)) !important;
+        max-height: calc(100dvh - var(--header-h)) !important;
         inset-inline-end: 0 !important;
         width: 272px !important;
         min-width: 272px !important;
         z-index: 100005 !important;
         box-shadow: var(--shadow-lg) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior: contain !important;
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
         transition: transform 200ms ease !important;
+    }
+    .dashboard-sidebar .sidebar-menu {
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+    }
+    .dashboard-sidebar .sidebar-footer {
+        flex-shrink: 0 !important;
+        margin-top: 12px !important;
+        padding-bottom: 12px !important;
     }
     .mobile-sidebar-backdrop,
     .sidebar-backdrop {
