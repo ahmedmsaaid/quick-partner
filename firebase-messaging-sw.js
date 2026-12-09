@@ -17,7 +17,7 @@ const messaging = firebase.messaging();
 
 // Handle Background Push Messages from FCM
 messaging.onBackgroundMessage((payload) => {
-  console.log('🔔 [firebase-messaging-sw.js] Received background message:', payload);
+  console.log(' [firebase-messaging-sw.js] Received background message:', payload);
   
   const title = payload.notification?.title || payload.data?.title || payload.data?.Title || 'طلب جديد في المطعم!';
   const body = payload.notification?.body || payload.data?.body || payload.data?.Body || 'لديك طلب جديد في القائمة!';
@@ -44,7 +44,7 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
       // Focus existing window if open
       for (const client of windowClients) {
-        if ('focus' in client) {
+        if ('focus'in client) {
           client.postMessage({
             type: 'FCM_NOTIFICATION_CLICK',
             data: event.notification.data

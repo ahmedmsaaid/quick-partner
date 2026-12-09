@@ -20,7 +20,7 @@ import { createProfileModule } from './modules/restaurant-profile.js?v=1.0';
 import { createChatsModule } from './modules/restaurant-chats.js?v=1.0';
 import { createMenuModule } from './modules/restaurant-menu.js?v=1.0';
 import { createOrdersModule } from './modules/restaurant-orders.js?v=1.0';
-console.log('🚀 restaurant.js module loaded');
+console.log('restaurant.js module loaded');
 
 function clearInvalid(inputEl) {
     if (!inputEl) return;
@@ -39,8 +39,8 @@ let restaurantMenu = [];
 let orders = [];
 let categories = []; // In-memory categories state
 let discounts = []; // In-memory discounts state
-let offers = [];    // In-memory offers state
-let branches = [];  // In-memory branches state
+let offers = []; // In-memory offers state
+let branches = []; // In-memory branches state
 const { refreshBranches, renderBranchesTab, showAddBranchModal, showEditBranchModal, handleDeleteBranch } = createBranchesModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myRestaurantId, getBranches: () => branches, setBranches: (v) => { branches = v; }, getActiveTab: () => activeTab, renderActiveTab });
 let categoriesLoaded = false;
 let discountsLoaded = false;
@@ -301,13 +301,13 @@ async function loadNotificationsList() {
             const items = res.result;
             list.innerHTML = '';
             if (items.length === 0) {
-                list.innerHTML = `<div class="notifications-empty" data-i18n="notifications_empty">${t('notifications_empty')}</div>`;
+                list.innerHTML = `<div class="notifications-empty"data-i18n="notifications_empty">${t('notifications_empty')}</div>`;
                 return;
             }
 
             items.forEach(item => {
                 const itemEl = document.createElement('div');
-                itemEl.className = 'notification-item' + (!item.read ? ' unread' : '');
+                itemEl.className = 'notification-item' + (!item.read ? 'unread' : '');
                 itemEl.setAttribute('data-id', item.id);
 
                 const msg = (getLanguage() === 'ar' ? (item.recipientMessage?.ar || item.recipientMessage?.en) : (item.recipientMessage?.en || item.recipientMessage?.ar)) || item.content || '';
@@ -398,7 +398,7 @@ async function initNotificationsSystem() {
     setInterval(updateNotificationCount, 15000);
 }
 
-const DEFAULT_STORE_AVATAR = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="%23004D40"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h14v12z"/></svg>`;
+const DEFAULT_STORE_AVATAR = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"width="80"height="80"viewBox="0 0 24 24"fill="%23004D40"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h14v12z"/></svg>`;
 
 function updateHeaderVendorName() {
     const headerEl = document.getElementById('header-vendor-name');

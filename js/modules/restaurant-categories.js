@@ -70,11 +70,11 @@ export function createCategoriesModule({
 
         if (categories.length === 0) {
             const emptyState = ui.createElement('div', ['glass-panel'], { style: 'text-align: center; padding: 3rem 1.5rem; width: 100%; grid-column: 1 / -1;' });
-            emptyState.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? '📂 لا توجد أقسام' : '📂 No Categories', [], { style: 'margin-bottom: 0.5rem; font-size: 1.25rem;' }));
+            emptyState.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? 'لا توجد أقسام' : 'No Categories', [], { style: 'margin-bottom: 0.5rem; font-size: 1.25rem;' }));
             emptyState.appendChild(ui.createElementWithText('p', getLanguage() === 'ar' ? 'أضف قسمًا جديدًا لتنظيم قائمة طعامك.' : 'Add a new category to organize your menu.', ['text-secondary'], { style: 'font-size: 0.85rem;' }));
             grid.appendChild(emptyState);
         } else {
-            const catEmojis = ['🍔', '🍕', '🌮', '🍜', '🥗', '🍣', '🥩', '🍰', '🥤', '🍟', '🌯', '🥪'];
+            const catEmojis = ['', '', '', '', '', '', '', '', '', '', '', ''];
 
             categories.forEach((cat, idx) => {
                 const count = restaurantMenu.filter(p => p.category === cat.name).length;
@@ -108,16 +108,16 @@ export function createCategoriesModule({
 
                 // Product count badge
                 const countBadge = ui.createElement('div', [], { style: 'display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(var(--rest-rgb, 231, 76, 60), 0.1); border: 1px solid rgba(var(--rest-rgb, 231, 76, 60), 0.2); border-radius: 20px; padding: 0.2rem 0.65rem; font-size: 0.78rem; font-weight: 600; color: var(--rest-color, #e74c3c); margin-bottom: 1rem; width: fit-content;' });
-                countBadge.textContent = `🍽️ ${count} ${getLanguage() === 'ar' ? (count === 1 ? 'منتج' : 'منتجات') : (count === 1 ? 'item' : 'items')}`;
+                countBadge.textContent = ` ${count} ${getLanguage() === 'ar' ? (count === 1 ? 'منتج' : 'منتجات') : (count === 1 ? 'item' : 'items')}`;
                 card.appendChild(countBadge);
 
                 // Footer Actions
                 const footer = ui.createElement('div', [], { style: 'display: flex; gap: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: auto;' });
 
-                const editBtn = ui.createElementWithText('button', getLanguage() === 'ar' ? '✏️ تعديل' : '✏️ Edit', ['btn', 'btn-secondary', 'btn-sm'], { style: 'flex: 1; justify-content: center;' });
+                const editBtn = ui.createElementWithText('button', getLanguage() === 'ar' ? 'تعديل' : 'Edit', ['btn', 'btn-secondary', 'btn-sm'], { style: 'flex: 1; justify-content: center;' });
                 editBtn.addEventListener('click', () => showEditCategoryModal(cat));
 
-                const deleteBtn = ui.createElementWithText('button', '🗑️', ['btn', 'btn-danger', 'btn-sm']);
+                const deleteBtn = ui.createElementWithText('button', 'حذف', ['btn', 'btn-danger', 'btn-sm']);
                 deleteBtn.addEventListener('click', () => handleDeleteCategory(cat));
 
                 footer.appendChild(editBtn);

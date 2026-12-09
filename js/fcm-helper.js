@@ -27,10 +27,10 @@ let isFCMInitialized = false;
  * Main initialization entry point for Web Push FCM
  */
 export async function initFCMNotificationService(apiClient, onOrderRefreshCallback) {
-    console.log('🔥 [FCM] Initializing Firebase Push Notification Service (Web)...');
+    console.log(' [FCM] Initializing Firebase Push Notification Service (Web)...');
 
-    const hasSW = 'serviceWorker' in navigator;
-    const hasNotif = 'Notification' in window;
+    const hasSW = 'serviceWorker'in navigator;
+    const hasNotif = 'Notification'in window;
 
     if (!hasSW || !hasNotif) {
         console.warn(`[FCM] Web Push is not supported in this browser environment.`);
@@ -59,7 +59,7 @@ export async function initFCMNotificationService(apiClient, onOrderRefreshCallba
         let registration = null;
         try {
             registration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-            console.log('✅ [FCM] Service Worker registered at:', registration.scope);
+            console.log(' [FCM] Service Worker registered at:', registration.scope);
         } catch (swErr) {
             console.warn('[FCM] Direct SW registration failed, trying root scope...', swErr);
             registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
@@ -68,7 +68,7 @@ export async function initFCMNotificationService(apiClient, onOrderRefreshCallba
         // 2. Setup background SW message listener (when user clicks desktop notification)
         navigator.serviceWorker.addEventListener('message', (event) => {
             if (event.data && event.data.type === 'FCM_NOTIFICATION_CLICK') {
-                console.log('🔔 [FCM] User clicked desktop notification:', event.data);
+                console.log(' [FCM] User clicked desktop notification:', event.data);
                 if (typeof onOrderRefreshCallback === 'function') {
                     onOrderRefreshCallback(event.data);
                 }
@@ -86,7 +86,7 @@ export async function initFCMNotificationService(apiClient, onOrderRefreshCallba
 
         // 4. Foreground Message Listener (when dashboard is active)
         messagingInstance.onMessage((payload) => {
-            console.log('⚡ [FCM] Incoming Real-Time Push Message:', payload);
+            console.log(' [FCM] Incoming Real-Time Push Message:', payload);
             handleIncomingPushNotification(payload, onOrderRefreshCallback);
         });
 
@@ -127,12 +127,12 @@ function showPermissionRequestBanner(apiClient, registration, onOrderRefreshCall
     `;
 
     banner.innerHTML = `
-        <span style="font-size: 1.8rem;">🔔</span>
+        <span style="font-size: 1.8rem;"></span>
         <div style="flex: 1; min-width: 0;">
             <strong style="display: block; font-size: 0.95rem; font-weight: 700;">تفعيل الإشعارات الفورية (FCM)</strong>
             <span style="font-size: 0.8rem; color: #E0F2F1; line-height: 1.4;">لتلقي تنبيهات الطلبات الجديدة فور صدورها بدون تأخير.</span>
         </div>
-        <button id="btn-grant-fcm" style="
+        <button id="btn-grant-fcm"style="
             background: #FF9800;
             color: #ffffff;
             border: none;
@@ -145,7 +145,7 @@ function showPermissionRequestBanner(apiClient, registration, onOrderRefreshCall
             white-space: nowrap;
             box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         ">تفعيل الآن</button>
-        <button id="btn-dismiss-fcm" style="
+        <button id="btn-dismiss-fcm"style="
             background: transparent;
             color: #ffffff;
             border: none;
@@ -167,7 +167,7 @@ function showPermissionRequestBanner(apiClient, registration, onOrderRefreshCall
             if (permission === 'granted') {
                 banner.remove();
                 await obtainAndSyncToken(apiClient, registration);
-                ui.showToast('✅ تم تفعيل الإشعارات الفورية بنجاح!', 'success');
+                ui.showToast('تم تفعيل الإشعارات الفورية بنجاح!', 'success');
             } else {
                 banner.remove();
             }
@@ -196,12 +196,12 @@ async function obtainAndSyncToken(apiClient, registration) {
             window.copyFcmToken = () => {
                 if (navigator.clipboard) {
                     navigator.clipboard.writeText(token);
-                    console.log('📋 FCM Token copied to clipboard!');
+                    console.log('FCM Token copied to clipboard!');
                 }
                 return token;
             };
 
-            console.log('%c🔑 [FCM TOKEN READY]:', 'font-size: 13px; font-weight: bold; color: #2ed573;');
+            console.log('%c [FCM TOKEN READY]:', 'font-size: 13px; font-weight: bold; color: #2ed573;');
             console.log(token);
 
             // Sync with backend /api/v1/users/add-fcm-token
@@ -223,7 +223,7 @@ async function syncFcmTokenWithBackend(apiClient, token) {
     try {
         const lastSyncedToken = localStorage.getItem('qs_synced_fcm_token');
         if (false && lastSyncedToken === token) {
-            console.log('⚡ [FCM] Token is already synced with backend server.');
+            console.log(' [FCM] Token is already synced with backend server.');
             return;
         }
 
@@ -233,12 +233,12 @@ async function syncFcmTokenWithBackend(apiClient, token) {
             body: JSON.stringify({ token: token })
         });
         localStorage.setItem('qs_synced_fcm_token', token);
-        console.log('✅ [FCM] Device Token registered on backend:', res);
+        console.log(' [FCM] Device Token registered on backend:', res);
     } catch (err) {
         if (String(err?.message || '').includes('"statusCode":331')) {
             console.warn('[FCM] Backend declined FCM token sync (statusCode 331 - account may be pending approval).');
         } else {
-            console.error('❌ [FCM] Failed to sync FCM token with server:', err);
+            console.error(' [FCM] Failed to sync FCM token with server:', err);
         }
     }
 }
@@ -261,7 +261,7 @@ function handleIncomingPushNotification(payload, onOrderRefreshCallback) {
     });
 
     // 3. Display Toast Notification in Portal UI
-    ui.showToast(`🔔 ${title}: ${body}`, 'info');
+    ui.showToast(` ${title}: ${body}`, 'info');
 
     // 4. Increment in-app notification badge immediately
     const badge = document.getElementById('notification-badge');

@@ -40,28 +40,28 @@ export class Logger {
         const safeReq = _redactPayload(reqBody);
         const safeRes = _redactPayload(resBody);
         const time = new Date().toLocaleTimeString();
-        let emoji = '🚀';
+        let emoji = '';
         let color = '#3b82f6';
 
         if (role === 'market') {
-            emoji = '🛒';
+            emoji = '';
             color = '#2ed573';
         } else if (role === 'restaurant') {
-            emoji = '🍔';
+            emoji = '';
             color = '#ff4757';
         } else if (role === 'admin') {
-            emoji = '👑';
+            emoji = '';
             color = '#8b5cf6';
         }
 
         console.log(`%c${emoji} [HTTP REQUEST] [${time}] ${method} ${url}`, `color: ${color}; font-weight: bold; font-size: 11px;`);
         if (safeReq) {
-            console.log('%c📦 Request Body:', 'color: #93c5fd;', safeReq);
+            console.log('%c Request Body:', 'color: #93c5fd;', safeReq);
         }
         const statusColor = status >= 200 && status < 300 ? '#2ed573' : '#ff4757';
-        console.log(`%c📥 [HTTP RESPONSE] Status: ${status}`, `color: ${statusColor}; font-weight: bold; font-size: 11px;`);
+        console.log(`%c [HTTP RESPONSE] Status: ${status}`, `color: ${statusColor}; font-weight: bold; font-size: 11px;`);
         if (safeRes) {
-            console.log('%c📦 Response Body:', 'color: #a7f3d0;', safeRes);
+            console.log('%c Response Body:', 'color: #a7f3d0;', safeRes);
         }
         console.log('%c────────────────────────────────────────', 'color: #374151;');
     }
@@ -158,7 +158,7 @@ export class ApiClient {
 
         if (!response.ok) {
             if (response.status === 401) {
-                console.warn('🔒 [ApiClient] 401 Unauthorized. Session expired or token invalid.');
+                console.warn(' [ApiClient] 401 Unauthorized. Session expired or token invalid.');
                 localStorage.removeItem(this.getTokenKey());
                 localStorage.removeItem(this.getUserKey());
                 if (typeof window !== 'undefined' && typeof window.showAuthRequiredDialog === 'function') {

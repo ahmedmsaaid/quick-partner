@@ -134,7 +134,7 @@ export class LoginController {
         } else if (this.roleParam === 'restaurant') {
             if (titleEl) titleEl.setAttribute('data-i18n', 'rest_login_title');
             if (subtitleEl) subtitleEl.setAttribute('data-i18n', 'rest_login_subtitle');
-            if (logoEl) logoEl.textContent = '🍔';
+            if (logoEl) logoEl.textContent = '';
             if (headerTitleEl) headerTitleEl.setAttribute('data-i18n', 'portal_rest_title');
             document.title = 'Restaurant Kitchen Hub Login - Quick Service';
 
@@ -146,7 +146,7 @@ export class LoginController {
         } else if (this.roleParam === 'market') {
             if (titleEl) titleEl.setAttribute('data-i18n', 'mkt_login_title');
             if (subtitleEl) subtitleEl.setAttribute('data-i18n', 'mkt_login_subtitle');
-            if (logoEl) logoEl.textContent = '🛒';
+            if (logoEl) logoEl.textContent = '';
             if (headerTitleEl) headerTitleEl.setAttribute('data-i18n', 'portal_market_title');
             document.title = 'Supermarket Logistics Login - Quick Service';
 
@@ -158,7 +158,7 @@ export class LoginController {
         } else {
             if (titleEl) titleEl.setAttribute('data-i18n', 'admin_login_title');
             if (subtitleEl) subtitleEl.setAttribute('data-i18n', 'admin_login_subtitle');
-            if (logoEl) logoEl.textContent = '👑';
+            if (logoEl) logoEl.textContent = '';
             if (headerTitleEl) headerTitleEl.setAttribute('data-i18n', 'portal_admin_title');
             document.title = 'Super Admin Portal Login - Quick Service';
         }
@@ -208,7 +208,7 @@ export class LoginController {
             this.togglePasswordBtn.addEventListener('click', () => {
                 const isPassword = this.passwordInput.getAttribute('type') === 'password';
                 this.passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
-                this.togglePasswordBtn.textContent = isPassword ? '🙈' : '👁️';
+                this.togglePasswordBtn.textContent = isPassword ? 'إخفاء' : 'عرض';
             });
         }
 
@@ -621,10 +621,10 @@ export class LoginController {
 
             if (type === 'success') {
                 alertBox.className = 'alert-box alert-success';
-                alertIcon.textContent = '✅';
+                alertIcon.textContent = '✓';
             } else {
                 alertBox.className = 'alert-box alert-error';
-                alertIcon.textContent = '⚠️';
+                alertIcon.textContent = '!';
             }
             alertBox.style.display = 'flex';
         }
@@ -653,10 +653,10 @@ export class LoginController {
             alertMsg.textContent = message;
             if (type === 'success') {
                 alertBox.className = 'alert-box alert-success';
-                alertIcon.textContent = '✅';
+                alertIcon.textContent = '✓';
             } else {
                 alertBox.className = 'alert-box alert-error';
-                alertIcon.textContent = '⚠️';
+                alertIcon.textContent = '!';
             }
             alertBox.style.display = 'flex';
         }

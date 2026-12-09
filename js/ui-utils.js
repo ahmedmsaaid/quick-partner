@@ -217,7 +217,7 @@ export function printOrderReceipt(order = {}, options = {}) {
         subtotal = parseFloat(order.totalPrice || (order.rawOrder && order.rawOrder.totalPrice) || 0);
         itemsHtml = `
             <tr style="border-bottom: 1px dashed #cbd5e1;">
-                <td colspan="4" style="padding: 6px 0; text-align: center;">${isAr ? `طلب #${orderId}` : `Order #${orderId}`}</td>
+                <td colspan="4"style="padding: 6px 0; text-align: center;">${isAr ? `طلب #${orderId}` : `Order #${orderId}`}</td>
             </tr>
         `;
     }
@@ -243,9 +243,9 @@ export function printOrderReceipt(order = {}, options = {}) {
 
     // Build Single Receipt HTML Block
     const singleReceiptHtml = `
-        <div class="receipt-print-ticket" style="font-family: 'Cairo', monospace, sans-serif; font-size: ${paperSize === '58mm' ? '10px' : '11px'}; color: #000000; direction: rtl; text-align: right; width: 100%; box-sizing: border-box; padding: 4px; page-break-inside: avoid;">
+        <div class="receipt-print-ticket"style="font-family: 'Cairo', monospace, sans-serif; font-size: ${paperSize === '58mm' ? '10px' : '11px'}; color: #000000; direction: rtl; text-align: right; width: 100%; box-sizing: border-box; padding: 4px; page-break-inside: avoid;">
             <div style="text-align: center; margin-bottom: 6px;">
-                <div style="font-weight: 900; font-size: 14px; letter-spacing: 0.5px;">⚡ Quick Delivery ⚡</div>
+                <div style="font-weight: 900; font-size: 14px; letter-spacing: 0.5px;"> Quick Delivery </div>
                 <div style="font-size: 10px; font-weight: 700; color: #444;">${isAr ? 'كويك لخدمات التوصيل السريع' : 'Quick Express Delivery Services'}</div>
                 <div style="font-size: 13px; font-weight: 800; margin-top: 4px; border: 1px solid #000; padding: 2px 6px; display: inline-block; border-radius: 4px;">${storeName}</div>
             </div>
@@ -426,7 +426,7 @@ export function showOrderReceiptModal(order) {
     // 1. Header
     const header = createElement('div', ['receipt-modal-header']);
     const titleGroup = createElement('div', ['receipt-modal-title']);
-    titleGroup.appendChild(createElementWithText('span', '🧾', []));
+    titleGroup.appendChild(createElementWithText('span', '', []));
     titleGroup.appendChild(createElementWithText('span', isAr ? 'معاينة الفاتورة' : 'Receipt Preview', []));
     header.appendChild(titleGroup);
 
@@ -482,7 +482,7 @@ export function showOrderReceiptModal(order) {
 
     // Paper Branding Header
     const branding = createElement('div', ['receipt-branding']);
-    branding.appendChild(createElementWithText('div', '⚡ Quick Delivery - كويك للتوصيل ⚡', ['receipt-brand-badge']));
+    branding.appendChild(createElementWithText('div', 'Quick Delivery - كويك للتوصيل ', ['receipt-brand-badge']));
     branding.appendChild(createElementWithText('div', storeName, ['receipt-store-name']));
     branding.appendChild(createElementWithText('div', isAr ? 'فاتورة طلب مبسطة' : 'Simplified Order Invoice', ['receipt-store-sub']));
     paper.appendChild(branding);
@@ -502,14 +502,14 @@ export function showOrderReceiptModal(order) {
     // Customer Info
     paper.appendChild(createElement('div', ['receipt-dotted-line']));
     const custRow1 = createElement('div', ['receipt-meta-row']);
-    custRow1.appendChild(createElementWithText('span', `👤 ${customerName}`, ['font-bold']));
+    custRow1.appendChild(createElementWithText('span', ` ${customerName}`, ['font-bold']));
     if (customerPhone) {
-        custRow1.appendChild(createElementWithText('span', `📞 ${customerPhone}`, []));
+        custRow1.appendChild(createElementWithText('span', ` ${customerPhone}`, []));
     }
     paper.appendChild(custRow1);
     if (address) {
         const addrRow = createElement('div', ['receipt-meta-row'], { style: 'font-size: 11px; color: #475569;' });
-        addrRow.appendChild(createElementWithText('span', `📍 ${address}`));
+        addrRow.appendChild(createElementWithText('span', ` ${address}`));
         // Address removed from receipt preview
     }
 
@@ -549,7 +549,7 @@ export function showOrderReceiptModal(order) {
     } else {
         subtotal = parseFloat(order.totalPrice || (order.rawOrder && order.rawOrder.totalPrice) || 0);
         const tr = createElement('tr');
-        tr.innerHTML = `<td colspan="4" style="text-align: center; padding: 6px;">${isAr ? `طلب #${orderId}` : `Order #${orderId}`}</td>`;
+        tr.innerHTML = `<td colspan="4"style="text-align: center; padding: 6px;">${isAr ? `طلب #${orderId}` : `Order #${orderId}`}</td>`;
         tbody.appendChild(tr);
     }
     table.appendChild(tbody);
@@ -591,7 +591,7 @@ export function showOrderReceiptModal(order) {
     const notes = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
     if (notes) {
         const notesBox = createElement('div', ['receipt-notes-box']);
-        notesBox.appendChild(createElementWithText('div', isAr ? '📝 ملاحظات العميل:' : '📝 Customer Notes:', ['font-bold']));
+        notesBox.appendChild(createElementWithText('div', isAr ? 'ملاحظات العميل:' : 'Customer Notes:', ['font-bold']));
         notesBox.appendChild(createElementWithText('div', notes));
         paper.appendChild(notesBox);
     }
@@ -673,7 +673,7 @@ export function showOrderReceiptModal(order) {
 
     // Buttons
     const buttonsRow = createElement('div', ['receipt-footer-buttons']);
-    const printBtn = createElementWithText('button', isAr ? '🖨️ طباعة الفاتورة' : '🖨️ Print Invoice', ['receipt-btn-print'], {
+    const printBtn = createElementWithText('button', isAr ? 'طباعة الفاتورة' : 'Print Invoice', ['receipt-btn-print'], {
         type: 'button'
     });
     printBtn.addEventListener('click', () => {
@@ -721,14 +721,14 @@ export function showFullScreenOrderAlert(orderCode = '', onAcknowledgeCallback =
 
     overlay.innerHTML = `
         <div class="full-order-content">
-            <button type="button" class="full-order-close-btn" id="btn-close-full-order" aria-label="Close">&times;</button>
+            <button type="button"class="full-order-close-btn"id="btn-close-full-order"aria-label="Close">&times;</button>
             <div class="full-order-icon-wrap">
-                <span class="full-order-bell">🔔</span>
+                <span class="full-order-bell"></span>
             </div>
             <h2 class="full-order-title">${titleText}</h2>
             <p class="full-order-subtitle">${subTitleText}</p>
-            <div class="full-order-badge" id="full-order-code">${badgeText}</div>
-            <button type="button" id="btn-ack-full-order" class="full-order-btn">${btnText}</button>
+            <div class="full-order-badge"id="full-order-code">${badgeText}</div>
+            <button type="button"id="btn-ack-full-order"class="full-order-btn">${btnText}</button>
         </div>
     `;
 
@@ -959,12 +959,12 @@ export function createErrorState(message, onRetry = null) {
     const box = createElement('div', ['glass-panel'], {
         style: 'padding: 2rem; text-align: center; border-radius: 16px; margin: 1rem 0;'
     });
-    box.appendChild(createElementWithText('div', '⚠️', [], { style: 'font-size: 2.2rem; margin-bottom: 0.5rem;' }));
+    box.appendChild(createElementWithText('div', '!', [], { style: 'font-size: 2.2rem; margin-bottom: 0.5rem;' }));
     box.appendChild(createElementWithText('p', message || (isAr ? 'حدث خطأ أثناء تحميل البيانات' : 'Failed to load data'), ['text-muted'], {
         style: 'margin-bottom: 1rem; font-weight: 600;'
     }));
     if (typeof onRetry === 'function') {
-        const retryBtn = createElementWithText('button', isAr ? '🔄 إعادة المحاولة' : '🔄 Retry', ['btn', 'btn-primary'], { type: 'button' });
+        const retryBtn = createElementWithText('button', isAr ? 'إعادة المحاولة' : 'Retry', ['btn', 'btn-primary'], { type: 'button' });
         retryBtn.addEventListener('click', onRetry);
         box.appendChild(retryBtn);
     }
@@ -1093,7 +1093,7 @@ document.addEventListener('click', () => {
  * Request HTML5 Desktop Notification permission from the browser
  */
 export function requestNotificationPermission() {
-    if ('Notification' in window && Notification.permission === 'default') {
+    if ('Notification'in window && Notification.permission === 'default') {
         Notification.requestPermission().then(permission => {
             console.log('Notification permission status:', permission);
         }).catch(err => {
@@ -1113,7 +1113,7 @@ export function sendDesktopNotification(title, body, options = {}) {
         options = body;
         body = options.body || '';
     }
-    if ('Notification' in window) {
+    if ('Notification'in window) {
         if (Notification.permission === 'granted') {
             try {
                 const notif = new Notification(title, {
@@ -1171,10 +1171,10 @@ export function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
 
-    let icon = 'ℹ️';
-    if (type === 'success') icon = '✅';
-    if (type === 'error') icon = '❌';
-    if (type === 'warning') icon = '⚠️';
+    let icon = 'i';
+    if (type === 'success') icon = '✓';
+    if (type === 'error') icon = '×';
+    if (type === 'warning') icon = '!';
 
     toast.textContent = `${icon} ${message}`;
 
@@ -1346,9 +1346,9 @@ export function updateThemeButtonsUI(theme) {
         const labelEl = btn.querySelector('.theme-btn-label') || btn.querySelector('#mobile-drawer-theme-text');
         if (labelEl) {
             const isAr = (typeof getLanguage === 'function' ? getLanguage() : (localStorage.getItem('portal_lang') || 'ar')) === 'ar';
-            labelEl.textContent = theme === 'dark' ? (isAr ? '☀️ الوضع الفاتح' : '☀️ Light Mode') : (isAr ? '🌙 الوضع الليلي' : '🌙 Dark Mode');
+            labelEl.textContent = theme === 'dark' ? (isAr ? 'الوضع الفاتح' : 'Light Mode') : (isAr ? 'الوضع الليلي' : 'Dark Mode');
         } else {
-            btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+            btn.textContent = theme === 'dark' ? 'فاتح' : 'داكن';
         }
         btn.title = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
     });
@@ -1393,17 +1393,17 @@ export function initMobileSidebar() {
             const profile = JSON.parse(localStorage.getItem('qs_vendor_user') || '{}');
             const storeName = profile.name || (document.documentElement.dir === 'rtl' ? 'المتجر' : 'Store');
             const photoKey = profile.avatar || profile.photo || profile.featuredPhoto || '';
-            const storeAvatarSrc = photoKey ? getImageUrl(photoKey) : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='%23004D40'><path d='M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h14v12z'/></svg>";
+            const storeAvatarSrc = photoKey ? getImageUrl(photoKey) : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'width='80'height='80'viewBox='0 0 24 24'fill='%23004D40'><path d='M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h14v12z'/></svg>";
 
             header.innerHTML = `
                 <div class="mobile-vendor-info">
-                    <img src="${storeAvatarSrc}" class="header-vendor-avatar" style="width: 44px; height: 44px;" alt="Store Avatar">
+                    <img src="${storeAvatarSrc}"class="header-vendor-avatar"style="width: 44px; height: 44px;"alt="Store Avatar">
                     <span class="mobile-store-name">${storeName}</span>
                 </div>
-                <button class="btn-close-drawer" id="btn-close-drawer" title="Close" aria-label="Close">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                <button class="btn-close-drawer"id="btn-close-drawer"title="Close"aria-label="Close">
+                    <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"stroke-width="2.3"stroke-linecap="round"stroke-linejoin="round">
+                        <line x1="18"y1="6"x2="6"y2="18"></line>
+                        <line x1="6"y1="6"x2="18"y2="18"></line>
                     </svg>
                 </button>
             `;
@@ -1422,18 +1422,18 @@ export function initMobileSidebar() {
 
             const isDark = (localStorage.getItem('qs_theme') || 'light') === 'dark';
             const isAr = (typeof getLanguage === 'function' ? getLanguage() : (localStorage.getItem('portal_lang') || 'ar')) === 'ar';
-            const themeLabel = isDark ? (isAr ? '☀️ الوضع الفاتح' : '☀️ Light Mode') : (isAr ? '🌙 الوضع الليلي' : '🌙 Dark Mode');
+            const themeLabel = isDark ? (isAr ? 'الوضع الفاتح' : 'Light Mode') : (isAr ? 'الوضع الليلي' : 'Dark Mode');
 
             const desktopLangBtn = document.getElementById('btn-lang-toggle');
             const langLabel = desktopLangBtn ? desktopLangBtn.textContent : 'العربية';
 
             actions.innerHTML = `
                 <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; padding: 0.25rem 0.5rem;">${isAr ? 'إعدادات التحكم' : 'Controls'}</div>
-                <button class="sidebar-link mobile-action-link btn-theme-toggle" id="mobile-drawer-theme-btn">
+                <button class="sidebar-link mobile-action-link btn-theme-toggle"id="mobile-drawer-theme-btn">
                     <span id="mobile-drawer-theme-text">${themeLabel}</span>
                 </button>
-                <button class="sidebar-link mobile-action-link" id="mobile-drawer-lang-btn">
-                    <span>🌐 <span id="mobile-drawer-lang-text">${langLabel}</span></span>
+                <button class="sidebar-link mobile-action-link"id="mobile-drawer-lang-btn">
+                    <span> <span id="mobile-drawer-lang-text">${langLabel}</span></span>
                 </button>
             `;
 
@@ -1451,7 +1451,7 @@ export function initMobileSidebar() {
                     const nowDark = (localStorage.getItem('qs_theme') || 'light') === 'dark';
                     const txt = actions.querySelector('#mobile-drawer-theme-text');
                     const isArNow = (typeof getLanguage === 'function' ? getLanguage() : (localStorage.getItem('portal_lang') || 'ar')) === 'ar';
-                    if (txt) txt.textContent = nowDark ? (isArNow ? '☀️ الوضع الفاتح' : '☀️ Light Mode') : (isArNow ? '🌙 الوضع الليلي' : '🌙 Dark Mode');
+                    if (txt) txt.textContent = nowDark ? (isArNow ? 'الوضع الفاتح' : 'Light Mode') : (isArNow ? 'الوضع الليلي' : 'Dark Mode');
                 });
             }
 
@@ -1697,17 +1697,17 @@ export function renderOrderView(order, options = {}) {
     const titleGroup = createElement('div', ['qs-order-title-group']);
     titleGroup.appendChild(createElementWithText('h3', isAr ? `طلب #${order.id}` : `Order #${order.id}`, ['qs-order-number']));
 
-    let timeText = isAr ? 'وصل منذ لحظات 🕒' : 'Just now 🕒';
+    let timeText = isAr ? 'وصل منذ لحظات ' : 'Just now ';
     if (order.createdAt || order.createdOn || (order.rawOrder && (order.rawOrder.createdOn || order.rawOrder.createdAt))) {
         try {
             const diffMs = Date.now() - new Date(order.createdAt || order.createdOn || (order.rawOrder && (order.rawOrder.createdOn || order.rawOrder.createdAt))).getTime();
             const mins = Math.floor(diffMs / 60000);
             if (mins >= 1 && mins < 60) {
-                timeText = isAr ? `منذ ${mins} دقيقة 🕒` : `${mins}m ago 🕒`;
+                timeText = isAr ? `منذ ${mins} دقيقة ` : `${mins}m ago `;
             } else if (mins >= 60 && mins < 1440) {
-                timeText = isAr ? `منذ ${Math.floor(mins / 60)} ساعة 🕒` : `${Math.floor(mins / 60)}h ago 🕒`;
+                timeText = isAr ? `منذ ${Math.floor(mins / 60)} ساعة ` : `${Math.floor(mins / 60)}h ago `;
             } else if (mins >= 1440) {
-                timeText = isAr ? `منذ ${Math.floor(mins / 1440)} يوم 🕒` : `${Math.floor(mins / 1440)}d ago 🕒`;
+                timeText = isAr ? `منذ ${Math.floor(mins / 1440)} يوم ` : `${Math.floor(mins / 1440)}d ago `;
             }
         } catch (_) { }
     }
@@ -1732,13 +1732,13 @@ export function renderOrderView(order, options = {}) {
     // Customer Name Row
     const custName = order.customerName || (order.user ? order.user.name : '') || 'Quick Market';
     const nameRow = createElement('div', ['qs-order-contact-row']);
-    nameRow.appendChild(createElementWithText('span', `${custName} 👤`, []));
+    nameRow.appendChild(createElementWithText('span', `${custName} `, []));
     card1.appendChild(nameRow);
 
     // Customer Phone Row
     const phoneVal = order.customerPhone || (order.user ? order.user.phone : '') || '0100 123 4567';
     const phoneRow = createElement('div', ['qs-order-contact-row', 'qs-order-contact-phone']);
-    phoneRow.appendChild(createElementWithText('span', `${phoneVal} 📞`, []));
+    phoneRow.appendChild(createElementWithText('span', `${phoneVal} `, []));
     card1.appendChild(phoneRow);
 
     // NOTE: Address is completely omitted per user instructions ("بس من غير العنوان")
@@ -1771,10 +1771,10 @@ export function renderOrderView(order, options = {}) {
                 src: getImageUrl(it.image || it.photo),
                 alt: it.name || 'Item'
             });
-            img.onerror = () => { imgWrap.textContent = '📦'; };
+            img.onerror = () => { imgWrap.textContent = ''; };
             imgWrap.appendChild(img);
         } else {
-            imgWrap.textContent = '📦';
+            imgWrap.textContent = '';
         }
         itemBox.appendChild(imgWrap);
 
@@ -1800,7 +1800,7 @@ export function renderOrderView(order, options = {}) {
 
     // Highlighted Net Store Box
     const netBox = createElement('div', ['qs-order-summary-net-box']);
-    netBox.appendChild(createElementWithText('span', isAr ? '💰 صافي مستحق المحل:' : '💰 Net Store Payout:'));
+    netBox.appendChild(createElementWithText('span', isAr ? 'صافي مستحق المحل:' : 'Net Store Payout:'));
     netBox.appendChild(createElementWithText('span', `${finances.storeNet.toFixed(2)} ${currText}`, ['font-bold']));
     // Net Store Payout box removed per user request
 
@@ -1831,13 +1831,13 @@ export function renderOrderView(order, options = {}) {
     const isWallet = pm === 2 || String(order.paymentMethod).toLowerCase().includes('wallet');
     const isVisa = pm === 1 || String(order.paymentMethod).toLowerCase().includes('online') || String(order.paymentMethod).toLowerCase().includes('visa');
     const isOnline = isVisa || isWallet;
-    const payText = isWallet ? (isAr ? '👛 محفظة إلكترونية (مدفوع ✔)' : '👛 Wallet (PAID ✔)') : (isVisa ? (isAr ? '💳 دفع إلكتروني (مدفوع ✔)' : '💳 Online Payment (PAID ✔)') : (isAr ? '💵 كاش عند الاستلام' : '💵 Cash on Delivery'));
+    const payText = isWallet ? (isAr ? 'محفظة إلكترونية (مدفوع )' : 'Wallet (PAID )') : (isVisa ? (isAr ? 'دفع إلكتروني (مدفوع )' : 'Online Payment (PAID )') : (isAr ? 'كاش عند الاستلام' : 'Cash on Delivery'));
 
     const payRow = createElement('div', ['qs-order-card-row']);
     payRow.appendChild(createElementWithText('span', payText, ['qs-order-card-value'], {
         style: isOnline ? 'color: var(--color-success, #10b981); font-weight: 800;' : ''
     }));
-    payRow.appendChild(createElementWithText('span', isAr ? '💳 وسيلة الدفع' : '💳 Payment Method', ['qs-order-card-label']));
+    payRow.appendChild(createElementWithText('span', isAr ? 'وسيلة الدفع' : 'Payment Method', ['qs-order-card-label']));
     card3.appendChild(payRow);
     container.appendChild(card3);
 
@@ -1851,14 +1851,14 @@ export function renderOrderView(order, options = {}) {
 
     // 6. Action Button: ONLY Accept button (NO reject button per "ومن غير رفض الطلب")
     if (!options.readonly && options.onAccept) {
-        const acceptBtn = createElementWithText('button', options.acceptText || (isAr ? '✔ تأكيد القبول' : '✔ Accept Order'), ['qs-order-accept-btn']);
+        const acceptBtn = createElementWithText('button', options.acceptText || (isAr ? 'تأكيد القبول' : 'Accept Order'), ['qs-order-accept-btn']);
         acceptBtn.type = 'button';
         acceptBtn.addEventListener('click', options.onAccept);
         container.appendChild(acceptBtn);
     }
 
     // Print Invoice Button (Modeled after Haat Store OrderDetailsActionButtons)
-    const printInvoiceBtn = createElementWithText('button', isAr ? '🖨️ طباعة الفاتورة' : '🖨️ Print Invoice', ['qs-order-print-btn']);
+    const printInvoiceBtn = createElementWithText('button', isAr ? 'طباعة الفاتورة' : 'Print Invoice', ['qs-order-print-btn']);
     printInvoiceBtn.type = 'button';
     printInvoiceBtn.title = isAr ? 'طباعة الفاتورة' : 'Print Invoice';
     printInvoiceBtn.addEventListener('click', () => {
@@ -1896,7 +1896,7 @@ export function renderDashboardOrderCard(order, options = {}) {
     headerTop.appendChild(createElementWithText('span', badgeLabel, ['qs-dash-order-badge-compact', 'qs-dash-order-badge-new']));
 
     // Quick Print Button (Modeled after Haat Store OrderCard header print icon)
-    const quickPrintBtn = createElementWithText('button', '🖨️', ['qs-dash-quick-print-btn'], {
+    const quickPrintBtn = createElementWithText('button', '', ['qs-dash-quick-print-btn'], {
         type: 'button',
         title: isAr ? 'طباعة الفاتورة' : 'Print Invoice'
     });
@@ -1910,17 +1910,17 @@ export function renderDashboardOrderCard(order, options = {}) {
 
     // Sub Row: Time + Payment Badge
     const headerSub = createElement('div', ['qs-dash-order-header-sub']);
-    let timeText = isAr ? 'منذ قليل 🕒' : 'Just now 🕒';
+    let timeText = isAr ? 'منذ قليل ' : 'Just now ';
     if (order.createdAt || order.createdOn || (order.rawOrder && (order.rawOrder.createdOn || order.rawOrder.createdAt))) {
         try {
             const diffMs = Date.now() - new Date(order.createdAt || order.createdOn || (order.rawOrder && (order.rawOrder.createdOn || order.rawOrder.createdAt))).getTime();
             const mins = Math.floor(diffMs / 60000);
             if (mins >= 1 && mins < 60) {
-                timeText = isAr ? `منذ ${mins} د 🕒` : `${mins}m ago 🕒`;
+                timeText = isAr ? `منذ ${mins} د ` : `${mins}m ago `;
             } else if (mins >= 60 && mins < 1440) {
-                timeText = isAr ? `منذ ${Math.floor(mins / 60)} س 🕒` : `${Math.floor(mins / 60)}h ago 🕒`;
+                timeText = isAr ? `منذ ${Math.floor(mins / 60)} س ` : `${Math.floor(mins / 60)}h ago `;
             } else if (mins >= 1440) {
-                timeText = isAr ? `منذ ${Math.floor(mins / 1440)} يوم 🕒` : `${Math.floor(mins / 1440)}d ago 🕒`;
+                timeText = isAr ? `منذ ${Math.floor(mins / 1440)} يوم ` : `${Math.floor(mins / 1440)}d ago `;
             }
         } catch (_) { }
     }
@@ -1930,7 +1930,7 @@ export function renderDashboardOrderCard(order, options = {}) {
     const isWallet = pm === 2 || String(order.paymentMethod).toLowerCase().includes('wallet');
     const isVisa = pm === 1 || String(order.paymentMethod).toLowerCase().includes('online') || String(order.paymentMethod).toLowerCase().includes('visa');
     const isOnline = isVisa || isWallet;
-    const payText = isWallet ? (isAr ? '👛 محفظة' : '👛 Wallet') : (isVisa ? (isAr ? '💳 أونلاين' : '💳 Online') : (isAr ? '💵 كاش' : '💵 Cash'));
+    const payText = isWallet ? (isAr ? 'محفظة' : 'Wallet') : (isVisa ? (isAr ? 'أونلاين' : 'Online') : (isAr ? 'كاش' : 'Cash'));
     headerSub.appendChild(createElementWithText('span', payText, ['qs-dash-order-badge-pay', isOnline ? 'badge-info' : 'badge-warning']));
     header.appendChild(headerSub);
     card.appendChild(header);
@@ -1941,19 +1941,19 @@ export function renderDashboardOrderCard(order, options = {}) {
     // Customer Name (NO ADDRESS per instructions)
     const custName = order.customerName || (order.user ? order.user.name : '') || (isAr ? 'عميل' : 'Customer');
     const custRow = createElement('div', ['qs-dash-order-customer-compact']);
-    custRow.appendChild(createElementWithText('span', `👤 ${custName}`));
+    custRow.appendChild(createElementWithText('span', ` ${custName}`));
     body.appendChild(custRow);
 
     // Items preview
     const items = extractOrderItems(order);
     const itemsSummary = items.map(it => `${it.qty || 1}x ${it.name}`).join('، ') || (isAr ? 'لا توجد أصناف' : 'No items');
     const itemsRow = createElement('div', ['qs-dash-order-items-compact']);
-    itemsRow.appendChild(createElementWithText('span', `📦 ${items.length} ${isAr ? 'أصناف' : 'items'}: ${itemsSummary}`));
+    itemsRow.appendChild(createElementWithText('span', ` ${items.length} ${isAr ? 'أصناف' : 'items'}: ${itemsSummary}`));
     body.appendChild(itemsRow);
     const cardNotes = (order.notes || order.note || order.Notes || order.Note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note || order.rawOrder.Notes || order.rawOrder.Note)) || '').toString().replace(/\s*\|\s*\[Promo:[^\]]*\]|\[Promo:[^\]]*\]\s*\|\s*|\[Promo:[^\]]*\]/g, '').trim();
     if (cardNotes) {
         const notesRow = createElement('div', ['qs-dash-order-notes-compact'], { style: 'font-size: 0.78rem; color: #f59e0b; background: rgba(245, 158, 11, 0.1); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 6px; padding: 4px 8px; margin-top: 4px;' });
-        notesRow.appendChild(createElementWithText('span', `📝 ${isAr ? 'ملاحظات:' : 'Notes:'} ${cardNotes}`));
+        notesRow.appendChild(createElementWithText('span', ` ${isAr ? 'ملاحظات:' : 'Notes:'} ${cardNotes}`));
         body.appendChild(notesRow);
     }
     body.appendChild(itemsRow);
@@ -1967,7 +1967,7 @@ export function renderDashboardOrderCard(order, options = {}) {
 
     // 1. Highlight: Store Net Payout (المبلغ الي هياخده المحل)
     const netBox = createElement('div', ['qs-dash-order-net-highlight']);
-    const netLabel = createElementWithText('span', isAr ? '💰 مستحق المحل (الصافي):' : '💰 Store Net:', ['qs-dash-order-net-label']);
+    const netLabel = createElementWithText('span', isAr ? 'مستحق المحل (الصافي):' : 'Store Net:', ['qs-dash-order-net-label']);
     const netVal = createElementWithText('span', `${finances.storeNet.toFixed(2)} ${currText}`, ['qs-dash-order-net-value']);
     netBox.appendChild(netLabel);
     netBox.appendChild(netVal);
@@ -1978,15 +1978,15 @@ export function renderDashboardOrderCard(order, options = {}) {
 
     // Items Subtotal
     const subtotalRow = createElement('div', ['qs-dash-order-breakdown-row']);
-    subtotalRow.appendChild(createElementWithText('span', isAr ? '🛒 قيمة الأصناف:' : '🛒 Items:'));
+    subtotalRow.appendChild(createElementWithText('span', isAr ? 'قيمة الأصناف:' : 'Items:'));
     subtotalRow.appendChild(createElementWithText('span', `${finances.subtotal.toFixed(2)} ${currText}`, ['qs-dash-order-breakdown-val']));
     breakdownList.appendChild(subtotalRow);
 
     // Commission Row
     const commRow = createElement('div', ['qs-dash-order-breakdown-row', 'commission-row']);
     const commLabelText = isAr
-        ? `📊 عمولة التطبيق${finances.commissionRate > 0 ? ` (${finances.commissionRate}%):` : ':'}`
-        : `📊 Commission${finances.commissionRate > 0 ? ` (${finances.commissionRate}%):` : ':'}`;
+        ? `عمولة التطبيق${finances.commissionRate > 0 ? ` (${finances.commissionRate}%):` : ':'}`
+        : `Commission${finances.commissionRate > 0 ? ` (${finances.commissionRate}%):` : ':'}`;
     commRow.appendChild(createElementWithText('span', commLabelText));
     commRow.appendChild(createElementWithText('span', `-${finances.commission.toFixed(2)} ${currText}`, ['qs-dash-order-breakdown-val']));
     // Commission row removed per user request (Store Net = Items Subtotal)
@@ -1994,8 +1994,8 @@ export function renderDashboardOrderCard(order, options = {}) {
     // Customer Grand Total (and delivery fee if applicable)
     const totalRow = createElement('div', ['qs-dash-order-breakdown-row', 'total-row']);
     const totalLabelText = isAr
-        ? '👥 الإجمالي:'
-        : '👥 Total:';
+        ? 'الإجمالي:'
+        : 'Total:';
     totalRow.appendChild(createElementWithText('span', totalLabelText, [], { style: 'font-size: 0.72rem;' }));
     totalRow.appendChild(createElementWithText('strong', `${finances.customerTotal.toFixed(2)} ${currText}`, ['qs-dash-order-breakdown-val']));
     breakdownList.appendChild(totalRow);
@@ -2007,7 +2007,7 @@ export function renderDashboardOrderCard(order, options = {}) {
     // 3. Actions row: compact buttons
     const actionsRow = createElement('div', ['qs-dash-order-actions-compact']);
 
-    const detailsBtn = createElementWithText('button', isAr ? '👁️ التفاصيل' : '👁️ Details', ['qs-dash-btn-details-compact']);
+    const detailsBtn = createElementWithText('button', isAr ? 'التفاصيل' : 'Details', ['qs-dash-btn-details-compact']);
     detailsBtn.type = 'button';
     detailsBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2016,7 +2016,7 @@ export function renderDashboardOrderCard(order, options = {}) {
     actionsRow.appendChild(detailsBtn);
 
     // Compact Print Button
-    const printCompactBtn = createElementWithText('button', isAr ? '🖨️ طباعة' : '🖨️ Print', ['qs-dash-btn-print-compact']);
+    const printCompactBtn = createElementWithText('button', isAr ? 'طباعة' : 'Print', ['qs-dash-btn-print-compact']);
     printCompactBtn.type = 'button';
     printCompactBtn.title = isAr ? 'طباعة الفاتورة' : 'Print Invoice';
     printCompactBtn.addEventListener('click', (e) => {
@@ -2026,7 +2026,7 @@ export function renderDashboardOrderCard(order, options = {}) {
     actionsRow.appendChild(printCompactBtn);
 
     if (!options.readonly && options.onAccept) {
-        const acceptBtn = createElementWithText('button', options.acceptText || (isAr ? '✔ قبول' : '✔ Accept'), ['qs-dash-btn-accept-compact']);
+        const acceptBtn = createElementWithText('button', options.acceptText || (isAr ? 'قبول' : 'Accept'), ['qs-dash-btn-accept-compact']);
         acceptBtn.type = 'button';
         acceptBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -2034,7 +2034,7 @@ export function renderDashboardOrderCard(order, options = {}) {
         });
         actionsRow.appendChild(acceptBtn);
     } else if (order.status === 'waiting_for_driver') {
-        actionsRow.appendChild(createElementWithText('span', isAr ? '⏳ بانتظار قبول الطيار' : '⏳ Awaiting Captain', [], { style: 'font-size: 0.75rem; font-weight: 700; color: var(--color-pending); padding: 4px 8px;' }));
+        actionsRow.appendChild(createElementWithText('span', isAr ? 'بانتظار قبول الطيار' : 'Awaiting Captain', [], { style: 'font-size: 0.75rem; font-weight: 700; color: var(--color-pending); padding: 4px 8px;' }));
     }
     card.appendChild(actionsRow);
 
@@ -2082,7 +2082,7 @@ export function showOrderDetailsModal(order, onAcceptCallback = null, customAcce
     const orderView = renderOrderView(order, {
         showHeader: true,
         onBack: () => closeModal(),
-        acceptText: customAcceptText || (((typeof getLanguage === 'function' ? getLanguage() : (localStorage.getItem('portal_lang') || 'ar')) === 'ar') ? '🍳 بدء التحضير' : '🍳 Start Preparing'),
+        acceptText: customAcceptText || (((typeof getLanguage === 'function' ? getLanguage() : (localStorage.getItem('portal_lang') || 'ar')) === 'ar') ? 'بدء التحضير' : 'Start Preparing'),
         onAccept: onAcceptCallback ? () => {
             onAcceptCallback(order);
             closeModal();
@@ -2095,7 +2095,7 @@ export function showOrderDetailsModal(order, onAcceptCallback = null, customAcce
     overlay.style.zIndex = '999999';
 }
 
-export function createEmptyState(message, icon = '📭') {
+export function createEmptyState(message, icon = '') {
     const isAr = (typeof getLanguage === 'function' ? getLanguage() : (localStorage.getItem('portal_lang') || 'ar')) === 'ar';
     const wrapper = createElement('div', ['empty-state-box'], {
         style: 'display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem 1rem; text-align: center; color: var(--text-muted, #94a3b8); gap: 0.5rem;'

@@ -45,7 +45,7 @@ function formatDate(dateStr) {
 }
 
 /**
- * Normalizes paginated API responses where `res.result` may be either
+ * Normalizes paginated API responses where `res.result`may be either
  * a direct Array or an object containing `items` / `data`.
  */
 function extractPaginatedItems(res) {
@@ -99,7 +99,7 @@ function createKpiCard({ icon, label, value, subtext, accentClass = 'accent-prim
 }
 
 // ============================================================================
-// 1. MERCHANT FINANCIAL OVERVIEW TAB (📊 التقارير المالية والإحصائيات)
+// 1. MERCHANT FINANCIAL OVERVIEW TAB ( التقارير المالية والإحصائيات)
 // ============================================================================
 
 export async function renderMerchantOverview(container, apiClient, merchantId) {
@@ -126,7 +126,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
 
     const filterLabel = document.createElement('span');
     filterLabel.className = 'filter-label';
-    filterLabel.innerHTML = `<span>📅</span> <span>${t('financial_filter_label')}</span>`;
+    filterLabel.innerHTML = `<span></span> <span>${t('financial_filter_label')}</span>`;
     filterGroup.appendChild(filterLabel);
 
     const filterButtons = [
@@ -190,7 +190,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
 
     const refreshBtn = document.createElement('button');
     refreshBtn.className = 'btn btn-outline btn-sm refresh-btn';
-    refreshBtn.innerHTML = `<span>🔄</span> <span>${t('btn_refresh')}</span>`;
+    refreshBtn.innerHTML = `<span></span> <span>${t('btn_refresh')}</span>`;
     refreshBtn.addEventListener('click', () => {
         loadDashboardSummary();
         loadDeliveredOrders();
@@ -216,7 +216,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
 
     const ordersTitle = document.createElement('h3');
     ordersTitle.className = 'card-title';
-    ordersTitle.innerHTML = `<span>📦</span> <span>${t('recent_orders_title')} (${t('order_status_delivered')})</span>`;
+    ordersTitle.innerHTML = `<span></span> <span>${t('recent_orders_title')} (${t('order_status_delivered')})</span>`;
     ordersHeader.appendChild(ordersTitle);
 
     const ordersCountBadge = document.createElement('span');
@@ -265,7 +265,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             const deliveredCount = d.completedOrdersCount ?? d.ordersCount ?? 0;
 
             kpiGrid.appendChild(createKpiCard({
-                icon: '🧾',
+                icon: '',
                 label: t('merchant_kpi_orders'),
                 value: String(deliveredCount),
                 subtext: t('stat_orders_desc'),
@@ -273,7 +273,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             }));
 
             kpiGrid.appendChild(createKpiCard({
-                icon: '💰',
+                icon: '',
                 label: t('merchant_kpi_revenue'),
                 value: formatCurrency(totalSalesVal),
                 subtext: t('stat_gmv_desc'),
@@ -281,7 +281,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             }));
 
             kpiGrid.appendChild(createKpiCard({
-                icon: '📊',
+                icon: '',
                 label: t('merchant_kpi_commission'),
                 value: formatCurrency(appFee),
                 subtext: t('stat_commission_desc'),
@@ -291,7 +291,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             // Net Merchant Earnings
             const netEarnings = Math.max(0, totalSalesVal - appFee);
             kpiGrid.appendChild(createKpiCard({
-                icon: '💎',
+                icon: '',
                 label: getLanguage() === 'ar' ? 'صافي أرباح المتجر' : 'Net Store Earnings',
                 value: formatCurrency(netEarnings),
                 subtext: getLanguage() === 'ar' ? 'الأرباح بعد خصم عمولة المنصة' : 'Earnings after platform fees',
@@ -299,7 +299,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             }));
 
             kpiGrid.appendChild(createKpiCard({
-                icon: '⏳',
+                icon: '',
                 label: t('merchant_kpi_due'),
                 value: formatCurrency(duePayoutVal),
                 subtext: t('stat_due_desc'),
@@ -307,7 +307,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             }));
 
             kpiGrid.appendChild(createKpiCard({
-                icon: '👛',
+                icon: '',
                 label: t('merchant_kpi_wallet'),
                 value: formatCurrency(d.currentWalletBalance ?? 0),
                 subtext: t('stat_balance_desc'),
@@ -463,7 +463,7 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
 }
 
 // ============================================================================
-// 2. MERCHANT SETTLEMENTS HISTORY TAB (💰 سجل التسويات والمستحقات)
+// 2. MERCHANT SETTLEMENTS HISTORY TAB ( سجل التسويات والمستحقات)
 // ============================================================================
 
 export async function renderMerchantSettlements(container, apiClient) {
@@ -485,7 +485,7 @@ export async function renderMerchantSettlements(container, apiClient) {
     const hintBanner = document.createElement('div');
     hintBanner.className = 'settlement-info-banner';
     hintBanner.innerHTML = `
-        <div class="banner-icon">ℹ️</div>
+        <div class="banner-icon"></div>
         <div class="banner-text">
             <strong>${isAr ? 'سياسة تسوية المستحقات المالية:' : 'Financial Settlement Policy:'}</strong>
             <span>${isAr ? 'يتم تحويل المستحقات المعتمدة دورياً لحسابك البنكي أو محفظتك الإلكترونية المسجلة، بعد تدقيق وتأكيد تسليم الطلبات.' : 'Approved payouts are transferred periodically to your registered bank account or e-wallet after orders are delivered and verified.'}</span>
@@ -498,21 +498,21 @@ export async function renderMerchantSettlements(container, apiClient) {
     summaryGrid.className = 'financial-kpi-grid mb-4';
 
     const cardSettled = createKpiCard({
-        icon: '✅',
+        icon: '✓',
         label: isAr ? 'إجمالي المبالغ المصروفة' : 'Total Paid Out',
         value: '...',
         subtext: isAr ? 'تسويات مكتملة ومحولة بنجاح' : 'Completed and transferred settlements',
         accentClass: 'accent-green'
     });
     const cardPending = createKpiCard({
-        icon: '⏳',
+        icon: '',
         label: isAr ? 'تسويات قيد المراجعة' : 'Pending Settlements',
         value: '...',
         subtext: isAr ? 'مستحقات قيد المعالجة الإدارية' : 'Under admin review and processing',
         accentClass: 'accent-orange'
     });
     const cardCycle = createKpiCard({
-        icon: '🏦',
+        icon: '',
         label: isAr ? 'دورية الصرف والتسوية' : 'Payout Schedule',
         value: isAr ? 'أسبوعي / شهري' : 'Weekly / Monthly',
         subtext: isAr ? 'تلقائي وفقاً لاتفاقية المتجر' : 'Automatic via store agreement',
@@ -533,7 +533,7 @@ export async function renderMerchantSettlements(container, apiClient) {
 
     const title = document.createElement('h3');
     title.className = 'card-title';
-    title.innerHTML = `<span>📑</span> <span>${t('merchant_section_settlements_title')}</span>`;
+    title.innerHTML = `<span></span> <span>${t('merchant_section_settlements_title')}</span>`;
 
     const controls = document.createElement('div');
     controls.className = 'd-flex align-center gap-2 flex-wrap';
@@ -543,9 +543,9 @@ export async function renderMerchantSettlements(container, apiClient) {
 
     const statusOptions = [
         { val: '', label: t('filter_all_status') || 'جميع الحالات' },
-        { val: '0', label: `⏳ ${t('settlement_status_pending') || 'قيد الانتظار'}` },
-        { val: '1', label: `✅ ${t('settlement_status_completed') || 'مكتملة ومحولة'}` },
-        { val: '2', label: `❌ ${t('settlement_status_rejected') || 'مرفوضة'}` }
+        { val: '0', label: ` ${t('settlement_status_pending') || 'قيد الانتظار'}` },
+        { val: '1', label: ` ${t('settlement_status_completed') || 'مكتملة ومحولة'}` },
+        { val: '2', label: ` ${t('settlement_status_rejected') || 'مرفوضة'}` }
     ];
     statusOptions.forEach(opt => {
         const option = document.createElement('option');
@@ -562,7 +562,7 @@ export async function renderMerchantSettlements(container, apiClient) {
 
     const refreshBtn = document.createElement('button');
     refreshBtn.className = 'btn btn-outline btn-sm';
-    refreshBtn.innerHTML = `<span>🔄</span> <span>${t('btn_refresh')}</span>`;
+    refreshBtn.innerHTML = `<span></span> <span>${t('btn_refresh')}</span>`;
     refreshBtn.addEventListener('click', () => loadSettlements());
 
     controls.appendChild(statusSelect);
@@ -616,7 +616,7 @@ export async function renderMerchantSettlements(container, apiClient) {
             if (pendingValEl) pendingValEl.textContent = `${pendingCount} ${isAr ? 'حوالة' : 'payouts'}`;
 
             if (!items.length) {
-                const empty = ui.createEmptyState(t('empty_state_settlements') || 'لا توجد سجلات تسويات حالياً', '💰');
+                const empty = ui.createEmptyState(t('empty_state_settlements') || 'لا توجد سجلات تسويات حالياً', '');
                 body.appendChild(empty);
                 return;
             }
@@ -674,7 +674,7 @@ export async function renderMerchantSettlements(container, apiClient) {
                     badge.innerHTML = `<span>✕</span> <span>${t('settlement_status_rejected')}</span>`;
                 } else {
                     badge.className = 'status-badge status-pending';
-                    badge.innerHTML = `<span>⏳</span> <span>${t('settlement_status_pending')}</span>`;
+                    badge.innerHTML = `<span></span> <span>${t('settlement_status_pending')}</span>`;
                 }
                 tdStatus.appendChild(badge);
                 tr.appendChild(tdStatus);
@@ -725,7 +725,7 @@ export async function renderMerchantSettlements(container, apiClient) {
 }
 
 // ============================================================================
-// 3. MERCHANT WALLET & TRANSACTIONS TAB (👛 المحفظة الرقمية)
+// 3. MERCHANT WALLET & TRANSACTIONS TAB ( المحفظة الرقمية)
 // ============================================================================
 
 export async function renderMerchantWallet(container, apiClient) {
@@ -758,7 +758,7 @@ export async function renderMerchantWallet(container, apiClient) {
 
     const chipIcon = document.createElement('span');
     chipIcon.className = 'wallet-chip-icon';
-    chipIcon.textContent = '💳';
+    chipIcon.textContent = '';
 
     const walletLabel = document.createElement('span');
     walletLabel.className = 'wallet-hero-label';
@@ -766,7 +766,7 @@ export async function renderMerchantWallet(container, apiClient) {
 
     const activeBadge = document.createElement('span');
     activeBadge.className = 'wallet-badge-active';
-    activeBadge.textContent = isAr ? '🟢 المحفظة نشطة' : '🟢 Active';
+    activeBadge.textContent = isAr ? 'المحفظة نشطة' : 'Active';
 
     titleRow.appendChild(chipIcon);
     titleRow.appendChild(walletLabel);
@@ -793,7 +793,7 @@ export async function renderMerchantWallet(container, apiClient) {
 
     const refreshAllBtn = document.createElement('button');
     refreshAllBtn.className = 'btn btn-primary';
-    refreshAllBtn.innerHTML = `<span>🔄</span> <span>${t('btn_refresh')}</span>`;
+    refreshAllBtn.innerHTML = `<span></span> <span>${t('btn_refresh')}</span>`;
     refreshAllBtn.addEventListener('click', () => {
         loadWalletBalance();
         loadTransactions();
@@ -814,16 +814,16 @@ export async function renderMerchantWallet(container, apiClient) {
 
     const txTitle = document.createElement('h3');
     txTitle.className = 'card-title';
-    txTitle.innerHTML = `<span>📑</span> <span>${t('wallet_tx_history_title')}</span>`;
+    txTitle.innerHTML = `<span></span> <span>${t('wallet_tx_history_title')}</span>`;
 
     const typeSelect = document.createElement('select');
     typeSelect.className = 'form-control form-select-sm';
     [
         { val: '', label: t('filter_all_types') || 'جميع الحركات' },
-        { val: '0', label: `🟢 ${t('wallet_tx_deposit') || 'إيداع'}` },
-        { val: '1', label: `🔴 ${t('wallet_tx_withdrawal') || 'سحب'}` },
-        { val: '2', label: `🔄 ${t('wallet_tx_transfer') || 'تحويل'}` },
-        { val: '3', label: `💰 ${t('wallet_tx_settlement') || 'تسوية'}` }
+        { val: '0', label: ` ${t('wallet_tx_deposit') || 'إيداع'}` },
+        { val: '1', label: ` ${t('wallet_tx_withdrawal') || 'سحب'}` },
+        { val: '2', label: ` ${t('wallet_tx_transfer') || 'تحويل'}` },
+        { val: '3', label: ` ${t('wallet_tx_settlement') || 'تسوية'}` }
     ].forEach(opt => {
         const o = document.createElement('option');
         o.value = opt.val;
@@ -888,7 +888,7 @@ export async function renderMerchantWallet(container, apiClient) {
             const { items, totalCount, totalPages } = extractPaginatedItems(res);
 
             if (!items.length) {
-                const empty = ui.createEmptyState(t('empty_state_transactions') || 'لا توجد حركات مالية مسجلة في المحفظة', '💳');
+                const empty = ui.createEmptyState(t('empty_state_transactions') || 'لا توجد حركات مالية مسجلة في المحفظة', '');
                 txBody.appendChild(empty);
                 return;
             }
@@ -1011,7 +1011,7 @@ function createPaginationControls(currentPage, totalPages, onPageChange) {
     const prevBtn = document.createElement('button');
     prevBtn.className = 'btn btn-outline btn-sm';
     prevBtn.disabled = currentPage <= 1;
-    prevBtn.innerHTML = `<span>◀</span> <span>${t('btn_prev')}</span>`;
+    prevBtn.innerHTML = `<span></span> <span>${t('btn_prev')}</span>`;
     prevBtn.addEventListener('click', () => {
         if (currentPage > 1) onPageChange(currentPage - 1);
     });
@@ -1023,7 +1023,7 @@ function createPaginationControls(currentPage, totalPages, onPageChange) {
     const nextBtn = document.createElement('button');
     nextBtn.className = 'btn btn-outline btn-sm';
     nextBtn.disabled = currentPage >= totalPages;
-    nextBtn.innerHTML = `<span>${t('btn_next')}</span> <span>▶</span>`;
+    nextBtn.innerHTML = `<span>${t('btn_next')}</span> <span></span>`;
     nextBtn.addEventListener('click', () => {
         if (currentPage < totalPages) onPageChange(currentPage + 1);
     });

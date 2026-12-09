@@ -17,13 +17,13 @@ let isStarting = false;
  */
 export async function initSignalRNotificationService(apiClient, onNotificationCallback) {
     if (typeof signalR === 'undefined') {
-        console.warn('⚡ [SignalR] Microsoft SignalR library not loaded on page.');
+        console.warn(' [SignalR] Microsoft SignalR library not loaded on page.');
         return null;
     }
 
     const token = apiClient.getToken();
     if (!token) {
-        console.warn('⚡ [SignalR] No JWT token available for SignalR connection.');
+        console.warn(' [SignalR] No JWT token available for SignalR connection.');
         return null;
     }
 
@@ -31,7 +31,7 @@ export async function initSignalRNotificationService(apiClient, onNotificationCa
     const baseUrl = (apiClient.baseUrl || 'https://quick-service.runasp.net').replace(/\/+$/, '');
     const hubUrl = `${baseUrl}/hubs/notifications`;
 
-    console.log(`⚡ [SignalR] Building connection to: ${hubUrl}`);
+    console.log(` [SignalR] Building connection to: ${hubUrl}`);
 
     try {
         // Build connection
@@ -46,22 +46,22 @@ export async function initSignalRNotificationService(apiClient, onNotificationCa
 
         // 1. Register listener for "ReceiveNotification"
         hubConnection.on('ReceiveNotification', (notification) => {
-            console.log('%c⚡ [SignalR NOTIFICATION RECEIVED]:', 'color: #2ed573; font-weight: bold; font-size: 13px;', notification);
+            console.log('%c [SignalR NOTIFICATION RECEIVED]:', 'color: #2ed573; font-weight: bold; font-size: 13px;', notification);
 
             handleIncomingSignalRNotification(notification, onNotificationCallback);
         });
 
         // 2. Lifecycle Events
         hubConnection.onreconnecting((error) => {
-            console.warn('⚡ [SignalR] Connection lost. Reconnecting...', error);
+            console.warn(' [SignalR] Connection lost. Reconnecting...', error);
         });
 
         hubConnection.onreconnected((connectionId) => {
-            console.log('%c⚡ [SignalR] Reconnected successfully. ConnectionId: ' + connectionId, 'color: #2ed573; font-weight: bold;');
+            console.log('%c [SignalR] Reconnected successfully. ConnectionId: ' + connectionId, 'color: #2ed573; font-weight: bold;');
         });
 
         hubConnection.onclose((error) => {
-            console.warn('⚡ [SignalR] Connection closed.', error);
+            console.warn(' [SignalR] Connection closed.', error);
         });
 
         // 3. Start Connection
@@ -69,7 +69,7 @@ export async function initSignalRNotificationService(apiClient, onNotificationCa
 
         return hubConnection;
     } catch (err) {
-        console.error('⚡ [SignalR] Failed to initialize SignalR connection:', err);
+        console.error(' [SignalR] Failed to initialize SignalR connection:', err);
         return null;
     }
 }
@@ -85,7 +85,7 @@ async function startSignalRConnection() {
     if (hubConnection.state === signalR.HubConnectionState.Connected) return;
 
     if (signalRRetryCount >= MAX_SIGNALR_RETRIES) {
-        console.warn('⚡ [SignalR] Notification hub is currently unreachable on backend after max retries. Polling fallback is active.');
+        console.warn(' [SignalR] Notification hub is currently unreachable on backend after max retries. Polling fallback is active.');
         return;
     }
 
@@ -93,10 +93,10 @@ async function startSignalRConnection() {
     try {
         await hubConnection.start();
         signalRRetryCount = 0;
-        console.log('%c⚡ [SignalR] Connected successfully to /hubs/notifications', 'color: #2ed573; font-weight: bold; font-size: 12px;');
+        console.log('%c [SignalR] Connected successfully to /hubs/notifications', 'color: #2ed573; font-weight: bold; font-size: 12px;');
     } catch (err) {
         signalRRetryCount++;
-        console.warn(`⚡ [SignalR] Connection attempt ${signalRRetryCount}/${MAX_SIGNALR_RETRIES} failed:`, err.message || err);
+        console.warn(` [SignalR] Connection attempt ${signalRRetryCount}/${MAX_SIGNALR_RETRIES} failed:`, err.message || err);
         if (signalRRetryCount < MAX_SIGNALR_RETRIES) {
             setTimeout(() => {
                 isStarting = false;
@@ -132,7 +132,7 @@ function handleIncomingSignalRNotification(notification, onNotificationCallback)
         message = isAr ? 'لديك إشعار جديد في النظام!' : 'You have a new notification!';
     }
 
-    const title = isAr ? '🔔 إشعار جديد' : '🔔 New Notification';
+    const title = isAr ? 'إشعار جديد' : 'New Notification';
     const fullText = creatorName ? `${creatorName}: ${message}` : message;
 
     // 1. Play Audio Alarm
@@ -159,7 +159,7 @@ function handleIncomingSignalRNotification(notification, onNotificationCallback)
         try {
             onNotificationCallback(notification);
         } catch (cbErr) {
-            console.error('⚡ [SignalR] Callback execution failed:', cbErr);
+            console.error(' [SignalR] Callback execution failed:', cbErr);
         }
     }
 }
@@ -170,11 +170,11 @@ function handleIncomingSignalRNotification(notification, onNotificationCallback)
 export async function stopSignalRConnection() {
     if (hubConnection) {
         try {
-            console.log('⚡ [SignalR] Stopping connection...');
+            console.log(' [SignalR] Stopping connection...');
             await hubConnection.stop();
             hubConnection = null;
         } catch (err) {
-            console.warn('⚡ [SignalR] Error stopping connection:', err);
+            console.warn(' [SignalR] Error stopping connection:', err);
         }
     }
 }

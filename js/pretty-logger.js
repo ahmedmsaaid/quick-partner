@@ -1,6 +1,6 @@
 // Lightweight pretty logger — safe in production, full verbose debugging on demand.
-// Enable debugging in DevTools: window.__qsDebug(true)  (or add ?debug=1 to URL)
-// Disable debugging:            window.__qsDebug(false)
+// Enable debugging in DevTools: window.__qsDebug(true) (or add ?debug=1 to URL)
+// Disable debugging: window.__qsDebug(false)
 (function () {
   const cssBase = 'background:#111;color:#fff;padding:4px 8px;border-radius:4px;font-weight:700';
   const cssInfo = 'background:linear-gradient(90deg,#06b6d4,#7c3aed);color:#fff;padding:3px 8px;border-radius:4px';

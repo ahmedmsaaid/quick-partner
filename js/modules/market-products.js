@@ -120,7 +120,7 @@ export function createProductsModule({
                     const imgMock = ui.createElement('div', [], {
                         style: 'height: 100px; background: linear-gradient(135deg, #2ed573, #1e90ff); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1rem;'
                     });
-                    imgMock.textContent = '📦';
+                    imgMock.textContent = '';
                     card.appendChild(imgMock);
                 }
 
@@ -203,7 +203,7 @@ export function createProductsModule({
             style: 'background: rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;'
         });
 
-        const header = ui.createElementWithText('label', isAr ? '🏷️ الخصم / العرض (اختياري)' : '🏷️ Discount & Offer (Optional)', [], {
+        const header = ui.createElementWithText('label', isAr ? 'الخصم / العرض (اختياري)' : 'Discount & Offer (Optional)', [], {
             style: 'font-weight: 600; font-size: 0.85rem; color: var(--text-primary);'
         });
         wrap.appendChild(header);
@@ -242,8 +242,8 @@ export function createProductsModule({
             if (pct > 0 && basePrice > 0) {
                 const finalPrice = (basePrice * (1 - pct / 100)).toFixed(2);
                 previewEl.textContent = isAr
-                    ? `⚡ السعر بعد الخصم: ${finalPrice} (${pct}% خصم)`
-                    : `⚡ Price after discount: ${finalPrice} (${pct}% OFF)`;
+                    ? `السعر بعد الخصم: ${finalPrice} (${pct}% خصم)`
+                    : `Price after discount: ${finalPrice} (${pct}% OFF)`;
                 previewEl.style.display = 'block';
             } else {
                 previewEl.style.display = 'none';
@@ -598,7 +598,7 @@ export function createProductsModule({
                 }
             },
             {
-                text: getLanguage() === 'ar' ? '🗑️ حذف المنتج' : '🗑️ Delete Product',
+                text: getLanguage() === 'ar' ? 'حذف المنتج' : 'Delete Product',
                 type: 'danger',
                 onClick: async () => {
                     if (confirm(getLanguage() === 'ar' ? 'هل أنت متأكد من حذف هذا المنتج؟' : 'Are you sure you want to delete this product?')) {

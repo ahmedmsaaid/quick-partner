@@ -146,7 +146,7 @@ function renderScheduleTab(parent) {
 
         if (getSchedules().length === 0) {
             const emptyCard = ui.createElement('div', ['glass-panel'], { style: 'grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;' });
-            emptyCard.appendChild(ui.createElementWithText('div', '🕒', [], { style: 'font-size: 3rem; margin-bottom: 0.5rem;' }));
+            emptyCard.appendChild(ui.createElementWithText('div', '', [], { style: 'font-size: 3rem; margin-bottom: 0.5rem;' }));
             emptyCard.appendChild(ui.createElementWithText('h4', t('sched_empty_title'), [], { style: 'margin: 0; font-size: 1.15rem; font-weight: 700;' }));
             emptyCard.appendChild(ui.createElementWithText('p', t('sched_empty_sub'), ['text-secondary'], { style: 'margin: 0; max-width: 420px; font-size: 0.88rem;' }));
 
@@ -171,11 +171,11 @@ function renderScheduleTab(parent) {
 
             const actionsBox = ui.createElement('div', [], { style: 'display: flex; gap: 0.5rem;' });
 
-            const editBtn = ui.createElementWithText('button', '✏️', ['btn', 'btn-secondary', 'btn-sm'], { title: t('sched_edit_title'), style: 'padding: 0.35rem 0.6rem;' });
+            const editBtn = ui.createElementWithText('button', 'تعديل', ['btn', 'btn-secondary', 'btn-sm'], { title: t('sched_edit_title'), style: 'padding: 0.35rem 0.6rem;' });
             editBtn.addEventListener('click', () => showScheduleModal(item, () => renderScheduleTab(parent)));
             actionsBox.appendChild(editBtn);
 
-            const delBtn = ui.createElementWithText('button', '🗑️', ['btn', 'btn-danger', 'btn-sm'], { title: 'Delete', style: 'padding: 0.35rem 0.6rem;' });
+            const delBtn = ui.createElementWithText('button', 'حذف', ['btn', 'btn-danger', 'btn-sm'], { title: 'Delete', style: 'padding: 0.35rem 0.6rem;' });
             delBtn.addEventListener('click', async () => {
                 if (confirm(t('sched_delete_confirm'))) {
                     delBtn.disabled = true;
@@ -198,7 +198,7 @@ function renderScheduleTab(parent) {
 
             // Time Window display
             const timeBox = ui.createElement('div', [], { style: 'display: flex; align-items: center; gap: 0.6rem; background: rgba(255,255,255,0.05); padding: 0.75rem; border-radius: 6px;' });
-            timeBox.appendChild(ui.createElementWithText('span', '⏰', [], { style: 'font-size: 1.2rem;' }));
+            timeBox.appendChild(ui.createElementWithText('span', '', [], { style: 'font-size: 1.2rem;' }));
             timeBox.appendChild(ui.createElementWithText('span', `${formatScheduleTime(item.startTime)} — ${formatScheduleTime(item.endTime)}`, [], { style: 'font-weight: 700; font-size: 1.05rem; letter-spacing: 0.3px;' }));
             card.appendChild(timeBox);
 
@@ -213,7 +213,7 @@ function renderScheduleTab(parent) {
             const filteredActiveDays = orderedDays.filter(d => activeDays.includes(d));
 
             if (filteredActiveDays.length === 7) {
-                const allPill = ui.createElementWithText('span', isAr ? '🌍 طوال أيام الأسبوع' : '🌍 All Week Days', [], {
+                const allPill = ui.createElementWithText('span', isAr ? 'طوال أيام الأسبوع' : 'All Week Days', [], {
                     style: 'background: var(--color-primary, #00796B); color: #ffffff; padding: 0.25rem 0.65rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600;'
                 });
                 daysContainer.appendChild(allPill);
@@ -251,14 +251,14 @@ function showScheduleModal(existingItem = null, onSuccessCallback = null) {
     const normExisting = existingItem ? normalizeSchedule(existingItem) : null;
     const isEdit = Boolean(normExisting && normExisting.id);
 
-    const titleStr = isEdit ? (isAr ? '✏️ تعديل الموعد' : '✏️ Edit Schedule') : (isAr ? '➕ إضافة موعد جديد' : '➕ Add New Schedule');
+    const titleStr = isEdit ? (isAr ? 'تعديل الموعد' : 'Edit Schedule') : (isAr ? 'إضافة موعد جديد' : 'Add New Schedule');
     const modalContent = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 1.25rem; width: 100%; max-width: 480px;' });
 
     // Helpful Tip Banner
     const tipBox = ui.createElement('div', [], { style: 'padding: 0.75rem 1rem; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 8px; font-size: 0.8rem; color: var(--color-text-secondary, #94a3b8); line-height: 1.4;' });
     tipBox.textContent = isAr
-        ? '💡 ملحوظة: يمكنك تحديد الأيام التي تشترك في نفس ساعات العمل في ريكورد واحد. وإذا كانت هناك أيام أخرى بمواعيد مختلفة (مثل الجمعة)، قم بإضافتها في ريكورد جديد منفصل.'
-        : '💡 Note: Select all days sharing identical working hours in a single record. For days with different operating hours, save them as separate schedule records.';
+        ? 'ملحوظة: يمكنك تحديد الأيام التي تشترك في نفس ساعات العمل في ريكورد واحد. وإذا كانت هناك أيام أخرى بمواعيد مختلفة (مثل الجمعة)، قم بإضافتها في ريكورد جديد منفصل.'
+        : 'Note: Select all days sharing identical working hours in a single record. For days with different operating hours, save them as separate schedule records.';
     modalContent.appendChild(tipBox);
 
     // 1. Schedule Type

@@ -139,7 +139,7 @@ export function createOrdersModule({
                     const prevConfirmedIds = new Set(orders.filter(o => o.status === 'confirmed').map(o => o.id));
                     const newIncoming = fetchedOrders.filter(o => o.status === 'confirmed' && !prevConfirmedIds.has(o.id));
                     if (newIncoming.length > 0) {
-                        console.log('🍔 New incoming food orders detected:', newIncoming);
+                        console.log('New incoming food orders detected:', newIncoming);
                         ui.showFullScreenOrderAlert(newIncoming[0].id, () => {
                             const queueTab = document.getElementById('rest-menu-queue');
                             if (queueTab) queueTab.click();
@@ -147,8 +147,8 @@ export function createOrdersModule({
 
                         newIncoming.forEach(ord => {
                             const title = getLanguage() === 'ar'
-                                ? `✅ المندوب قَبِل الطلب (#${ord.id}) - ابدأ التحضير!`
-                                : `✅ Driver Accepted Order (#${ord.id}) - Start Prep!`;
+                                ? `المندوب قَبِل الطلب (#${ord.id}) - ابدأ التحضير!`
+                                : `Driver Accepted Order (#${ord.id}) - Start Prep!`;
                             const body = getLanguage() === 'ar'
                                 ? `طلب جديد من ${ord.customerName} - الإجمالي: ${ord.finalTotal || ord.totalPrice} ج.م`
                                 : `New food order from ${ord.customerName} - Total: ${ord.finalTotal || ord.totalPrice} EGP`;
@@ -234,7 +234,7 @@ export function createOrdersModule({
 
             const cardView = ui.renderDashboardOrderCard(ord, {
                 readonly: false,
-                acceptText: getLanguage() === 'ar' ? '🍳 قبول وبدء التحضير' : '🍳 Accept & Start Preparing',
+                acceptText: getLanguage() === 'ar' ? 'قبول وبدء التحضير' : 'Accept & Start Preparing',
                 onAccept
             });
 
@@ -312,10 +312,10 @@ export function createOrdersModule({
         const orders = getOrders();
 
         const columns = [
-            { title: isAr ? '🔔 طلبات مؤكدة (جديدة)' : '🔔 Confirmed Orders', status: 'confirmed' },
-            { title: isAr ? '🍳 قيد الطهي والتحضير' : '🍳 Preparing in Kitchen', status: 'preparing' },
-            { title: isAr ? '🛵 في الطريق مع المندوب' : '🛵 Out for Delivery', status: 'on_the_way' },
-            { title: isAr ? '✅ تم التسليم بنجاح' : '✅ Delivered', status: 'completed' }
+            { title: isAr ? 'طلبات مؤكدة (جديدة)' : 'Confirmed Orders', status: 'confirmed' },
+            { title: isAr ? 'قيد الطهي والتحضير' : 'Preparing in Kitchen', status: 'preparing' },
+            { title: isAr ? 'في الطريق مع المندوب' : 'Out for Delivery', status: 'on_the_way' },
+            { title: isAr ? 'تم التسليم بنجاح' : 'Delivered', status: 'completed' }
         ];
 
         columns.forEach(col => {
@@ -341,7 +341,7 @@ export function createOrdersModule({
                     idAndPayWrap.appendChild(ui.createElementWithText('span', ordHeader));
                     const pmKanban = Number((ord.rawOrder && ord.rawOrder.paymentMethod !== undefined ? ord.rawOrder.paymentMethod : ord.paymentMethod) || 0);
                     const isKanbanOnline = pmKanban === 1 || pmKanban === 2;
-                    const kanbanPayText = pmKanban === 2 ? (isAr ? '👛 محفظة' : '👛 Wallet') : (pmKanban === 1 ? (isAr ? '💳 أونلاين' : '💳 Online') : (isAr ? '💵 كاش' : '💵 Cash'));
+                    const kanbanPayText = pmKanban === 2 ? (isAr ? 'محفظة' : 'Wallet') : (pmKanban === 1 ? (isAr ? 'أونلاين' : 'Online') : (isAr ? 'كاش' : 'Cash'));
                     const kanbanPayColor = isKanbanOnline ? '#10b981' : '#f59e0b';
                     idAndPayWrap.appendChild(ui.createElementWithText('span', kanbanPayText, [], {
                         style: `color: ${kanbanPayColor}; font-size: 0.68rem; font-weight: 700; background: ${kanbanPayColor}18; padding: 0.1rem 0.45rem; border-radius: 10px; border: 1px solid ${kanbanPayColor}40;`
@@ -358,7 +358,7 @@ export function createOrdersModule({
 
                     if (ord.customerName) {
                         const custEl = ui.createElement('div', [], { style: 'font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);' });
-                        custEl.appendChild(ui.createElementWithText('span', `👤 ${ord.customerName}`));
+                        custEl.appendChild(ui.createElementWithText('span', ` ${ord.customerName}`));
                         card.appendChild(custEl);
                     }
 
@@ -371,24 +371,24 @@ export function createOrdersModule({
                     const cardNotes = rawCardNotes.replace(/\s*\|\s*\[Promo:[^\]]*\]|\[Promo:[^\]]*\]\s*\|\s*|\[Promo:[^\]]*\]/g, '').trim();
                     if (cardNotes) {
                         const notesEl = ui.createElement('div', [], { style: 'font-size: 0.76rem; color: #d97706; background: rgba(245, 158, 11, 0.1); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 6px; padding: 3px 6px; margin: 2px 0;' });
-                        notesEl.appendChild(ui.createElementWithText('span', `📝 ${cardNotes}`));
+                        notesEl.appendChild(ui.createElementWithText('span', ` ${cardNotes}`));
                         card.appendChild(notesEl);
                     }
 
                     const footer = ui.createElement('div', ['kanban-card-footer'], { style: 'flex-wrap: wrap; gap: 0.5rem;' });
 
                     if (col.status === 'confirmed') {
-                        const actionBtn = ui.createElementWithText('button', isAr ? '🍳 بدء التحضير' : '🍳 Start Preparing', ['btn', 'btn-primary', 'btn-sm'], { style: 'flex: 1; justify-content: center; font-weight: 800;' });
+                        const actionBtn = ui.createElementWithText('button', isAr ? 'بدء التحضير' : 'Start Preparing', ['btn', 'btn-primary', 'btn-sm'], { style: 'flex: 1; justify-content: center; font-weight: 800;' });
                         actionBtn.addEventListener('click', async (e) => {
                             e.stopPropagation();
                             await updateStatus(ord.id, 'preparing');
                         });
                         footer.appendChild(actionBtn);
                     } else if (col.status === 'preparing') {
-                        const prepBadge = ui.createElementWithText('span', isAr ? '⏱️ قيد الطهي' : '⏱️ Cooking', [], { style: 'color: var(--color-pending); font-weight: 700; font-size: 0.78rem; white-space: nowrap; width: 100%;' });
+                        const prepBadge = ui.createElementWithText('span', isAr ? 'قيد الطهي' : 'Cooking', [], { style: 'color: var(--color-pending); font-weight: 700; font-size: 0.78rem; white-space: nowrap; width: 100%;' });
                         footer.appendChild(prepBadge);
 
-                        const actionBtn = ui.createElementWithText('button', isAr ? '🛵 تسليم للطيار' : '🛵 Hand to Captain', ['btn', 'btn-primary', 'btn-sm'], { style: 'flex: 1; justify-content: center; font-weight: 800; white-space: nowrap;' });
+                        const actionBtn = ui.createElementWithText('button', isAr ? 'تسليم للطيار' : 'Hand to Captain', ['btn', 'btn-primary', 'btn-sm'], { style: 'flex: 1; justify-content: center; font-weight: 800; white-space: nowrap;' });
                         actionBtn.addEventListener('click', async (e) => {
                             e.stopPropagation();
                             await updateStatus(ord.id, 'on_the_way');
@@ -396,13 +396,13 @@ export function createOrdersModule({
                         footer.appendChild(actionBtn);
                     } else if (col.status === 'on_the_way') {
                         const statusInfo = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.2rem; width: 100%;' });
-                        statusInfo.appendChild(ui.createElementWithText('span', isAr ? `🛵 في الطريق مع ${ord.captainName || 'المندوب'}` : `🛵 On the way with ${ord.captainName || 'Driver'}`, [], { style: 'color: var(--color-info); font-size: 0.75rem;' }));
+                        statusInfo.appendChild(ui.createElementWithText('span', isAr ? `في الطريق مع ${ord.captainName || 'المندوب'}` : `On the way with ${ord.captainName || 'Driver'}`, [], { style: 'color: var(--color-info); font-size: 0.75rem;' }));
                         footer.appendChild(statusInfo);
                     } else if (col.status === 'completed') {
-                        footer.appendChild(ui.createElementWithText('span', isAr ? '✅ تم التسليم' : '✅ Delivered', [], { style: 'color: var(--color-success); font-weight: bold; font-size: 0.8rem;' }));
+                        footer.appendChild(ui.createElementWithText('span', isAr ? 'تم التسليم' : 'Delivered', [], { style: 'color: var(--color-success); font-weight: bold; font-size: 0.8rem;' }));
                     }
 
-                    const kanbanPrintBtn = ui.createElementWithText('button', '🖨️', ['btn', 'btn-secondary', 'btn-xs'], {
+                    const kanbanPrintBtn = ui.createElementWithText('button', '', ['btn', 'btn-secondary', 'btn-xs'], {
                         title: isAr ? 'طباعة الفاتورة' : 'Print Invoice',
                         style: 'padding: 0.35rem 0.6rem; font-size: 0.85rem; margin-inline-start: auto; border-radius: 6px;'
                     });
@@ -415,7 +415,7 @@ export function createOrdersModule({
                     card.appendChild(footer);
 
                     card.addEventListener('click', () => {
-                        ui.showOrderDetailsModal(ord, col.status === 'confirmed' ? () => updateStatus(ord.id, 'preparing') : null, isAr ? '🍳 بدء التحضير' : '🍳 Start Preparing');
+                        ui.showOrderDetailsModal(ord, col.status === 'confirmed' ? () => updateStatus(ord.id, 'preparing') : null, isAr ? 'بدء التحضير' : 'Start Preparing');
                     });
 
                     cardList.appendChild(card);
@@ -433,7 +433,7 @@ export function createOrdersModule({
         const isConfirmed = order && order.status === 'confirmed';
         ui.showOrderDetailsModal(order, {
             readonly: !isConfirmed,
-            acceptText: getLanguage() === 'ar' ? '🍳 بدء التحضير' : '🍳 Start Preparing',
+            acceptText: getLanguage() === 'ar' ? 'بدء التحضير' : 'Start Preparing',
             onAccept: isConfirmed ? async () => {
                 ui.stopAlarmSound();
                 await updateStatus(order.id, 'preparing', { prepTime: 20 });

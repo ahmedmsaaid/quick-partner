@@ -164,7 +164,7 @@ export function createOffersModule({
         activeLabel.appendChild(ui.createElementWithText('span', isAr ? 'تفعيل العرض' : 'Enable Offer', [], { style: 'font-size: 0.85rem; font-weight: 600;' }));
         form.appendChild(activeLabel);
 
-        ui.showModal(isAr ? '✏️ تعديل العرض' : '✏️ Edit Offer', form, [
+        ui.showModal(isAr ? 'تعديل العرض' : 'Edit Offer', form, [
             {
                 text: isAr ? 'حفظ التعديلات' : 'Save Changes',
                 type: 'success',
@@ -299,7 +299,7 @@ export function createOffersModule({
                     const imgPlaceholder = ui.createElement('div', [], {
                         style: 'height: 110px; background: linear-gradient(135deg, var(--mkt-color, #2ed573) 0%, #1e90ff 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin-bottom: 0.75rem;'
                     });
-                    imgPlaceholder.textContent = '🏷️';
+                    imgPlaceholder.textContent = '';
                     card.appendChild(imgPlaceholder);
                 }
 
@@ -307,11 +307,11 @@ export function createOffersModule({
                 headerRow.appendChild(ui.createElementWithText('strong', offer.name || '-', [], { style: 'font-size: 1.05rem; font-weight: 700; color: var(--text-primary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;' }));
 
                 const btnGroup = ui.createElement('div', [], { style: 'display: flex; gap: 0.35rem; flex-shrink: 0;' });
-                const editBtn = ui.createElementWithText('button', '✏️', ['btn', 'btn-secondary', 'btn-sm'], { style: 'padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: 4px;' });
+                const editBtn = ui.createElementWithText('button', 'تعديل', ['btn', 'btn-secondary', 'btn-sm'], { style: 'padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: 4px;' });
                 editBtn.addEventListener('click', () => showEditOfferModal(offer));
                 btnGroup.appendChild(editBtn);
 
-                const delBtn = ui.createElementWithText('button', '🗑️', ['btn', 'btn-danger', 'btn-sm'], { style: 'padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: 4px;' });
+                const delBtn = ui.createElementWithText('button', 'حذف', ['btn', 'btn-danger', 'btn-sm'], { style: 'padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: 4px;' });
                 delBtn.addEventListener('click', () => handleDeleteOffer(offer));
                 btnGroup.appendChild(delBtn);
 
@@ -326,7 +326,7 @@ export function createOffersModule({
                     const prodContainer = ui.createElement('div', [], {
                         style: 'margin: 0.4rem 0; padding: 0.4rem 0.6rem; background: rgba(0, 0, 0, 0.02); border-radius: 6px; border: 1px dashed var(--border-color); max-height: 90px; overflow-y: auto;'
                     });
-                    const prodTitle = ui.createElementWithText('div', isAr ? '📦 المنتجات المشمولة:' : '📦 Included Products:', [], {
+                    const prodTitle = ui.createElementWithText('div', isAr ? 'المنتجات المشمولة:' : 'Included Products:', [], {
                         style: 'font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.25rem;'
                     });
                     prodContainer.appendChild(prodTitle);
@@ -422,9 +422,9 @@ export function createOffersModule({
                         el.appendChild(ui.createElementWithText('span', label, [], {}));
                         return el;
                     };
-                    if (offer.numberOfClicks !== undefined) statsRow.appendChild(makeStatEl('👆', offer.numberOfClicks, t('offer_clicks')));
-                    if (offer.numberOfWatches !== undefined) statsRow.appendChild(makeStatEl('👁️', offer.numberOfWatches, t('offer_watches')));
-                    if (offer.numberOfBooking !== undefined) statsRow.appendChild(makeStatEl('📋', offer.numberOfBooking, t('offer_bookings')));
+                    if (offer.numberOfClicks !== undefined) statsRow.appendChild(makeStatEl('', offer.numberOfClicks, t('offer_clicks')));
+                    if (offer.numberOfWatches !== undefined) statsRow.appendChild(makeStatEl('عرض', offer.numberOfWatches, t('offer_watches')));
+                    if (offer.numberOfBooking !== undefined) statsRow.appendChild(makeStatEl('', offer.numberOfBooking, t('offer_bookings')));
                     if (statsRow.children.length > 0) card.appendChild(statsRow);
                 }
 
@@ -636,16 +636,16 @@ export function createOffersModule({
                     }
 
                     if (!uploadedPhotoKey) {
-                        ui.showToast(isAr ? '⚠️ يرجى رفع/اختيار صورة رئيسية للعرض أولاً' : '⚠️ Please upload a featured image for the offer', 'warning');
+                        ui.showToast(isAr ? 'يرجى رفع/اختيار صورة رئيسية للعرض أولاً' : 'Please upload a featured image for the offer', 'warning');
                         isValid = false;
                     }
 
                     if (currentProducts.length === 0) {
-                        ui.showToast(isAr ? '⚠️ لا توجد منتجات في المتجر، أضف منتجات أولاً من تبويب المخزن' : '⚠️ No products found. Add products from the Inventory tab first.', 'warning');
+                        ui.showToast(isAr ? 'لا توجد منتجات في المتجر، أضف منتجات أولاً من تبويب المخزن' : 'No products found. Add products from the Inventory tab first.', 'warning');
                         checkboxContainer.style.border = '2px solid var(--color-danger)';
                         isValid = false;
                     } else if (selectedProductIds.length === 0) {
-                        ui.showToast(isAr ? '⚠️ يرجى تحديد منتج واحد على الأقل مشمول في العرض (ضع علامة صح ✅ على المنتج)' : '⚠️ Please select at least one product for this offer (check the box ✅)', 'warning');
+                        ui.showToast(isAr ? 'يرجى تحديد منتج واحد على الأقل مشمول في العرض (ضع علامة صح على المنتج)' : 'Please select at least one product for this offer (check the box )', 'warning');
                         checkboxContainer.style.border = '2px solid var(--color-danger)';
                         isValid = false;
                     }
@@ -694,7 +694,7 @@ export function createOffersModule({
                         if (msg.includes('Offer_ProductIds_MinOne')) {
                             msg = isAr ? 'يجب اختيار منتج واحد على الأقل للعرض' : 'Offer must contain at least 1 product';
                         }
-                        ui.showToast((isAr ? '❌ فشل إضافة العرض: ' : '❌ Failed to add offer: ') + msg, 'error');
+                        ui.showToast((isAr ? 'فشل إضافة العرض: ' : 'Failed to add offer: ') + msg, 'error');
                     }
                 }
             },

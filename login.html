@@ -252,7 +252,7 @@
         </div>
         <!-- Left (الشمال in RTL): Control Buttons (Theme, Language) -->
         <div class="header-left">
-            <button class="btn btn-secondary btn-sm btn-theme-toggle" id="btn-theme-toggle" style="width: 38px; height: 38px; border-radius: 50%; padding: 0; color: #ffffff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);" title="Toggle Theme">🌙</button>
+            <button class="btn btn-secondary btn-sm btn-theme-toggle" id="btn-theme-toggle" style="width: 38px; height: 38px; border-radius: 50%; padding: 0; color: #ffffff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);" title="Toggle Theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
             <button id="btn-lang-toggle" class="btn btn-secondary btn-sm" style="color: #ffffff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); white-space: nowrap;">العربية</button>
         </div>
     </header>
@@ -269,7 +269,7 @@
              <form id="admin-login-form" class="login-form" novalidate>
                 <!-- Alert Box -->
                 <div id="login-alert" class="alert-box alert-error" role="alert">
-                    <span id="alert-icon">⚠️</span>
+                    <span id="alert-icon">!</span>
                     <span id="alert-message"></span>
                 </div>
 
@@ -282,7 +282,7 @@
                     <label for="password" class="form-label" data-i18n="password_label">Password</label>
                     <div class="password-wrapper">
                         <input type="password" id="password" name="password" class="login-input" required data-i18n-placeholder="password_placeholder" placeholder="Enter your secure password" autocomplete="current-password">
-                        <button type="button" class="password-toggle-btn" id="btn-toggle-password" aria-label="Toggle Password Visibility">👁️</button>
+                        <button type="button" class="password-toggle-btn" id="btn-toggle-password" aria-label="Toggle Password Visibility">عرض</button>
                     </div>
                 </div>
 
@@ -296,7 +296,7 @@
             <form id="otp-verify-form" class="login-form" style="display: none;" novalidate>
                 <!-- Alert Box -->
                 <div id="otp-alert" class="alert-box alert-error" role="alert">
-                    <span id="otp-alert-icon">⚠️</span>
+                    <span id="otp-alert-icon">!</span>
                     <span id="otp-alert-message"></span>
                 </div>
 

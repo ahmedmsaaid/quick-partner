@@ -27,7 +27,7 @@ export function createChatsModule({
 
         const emptyState = ui.createElement('div', ['chat-empty-state']);
         const emptyIcon = ui.createElement('div', ['chat-empty-state-icon']);
-        emptyIcon.textContent = '💬';
+        emptyIcon.textContent = '';
         const emptyText = ui.createElement('div', ['chat-empty-state-text']);
         emptyText.textContent = getLanguage() === 'ar' ? 'اختر محادثة للبدء' : 'Select a chat to start';
         emptyState.appendChild(emptyIcon);
@@ -37,7 +37,7 @@ export function createChatsModule({
         const paneHeader = ui.createElement('div', ['chat-pane-header']);
         const headerIcon = ui.createElement('div', ['chat-pane-header-icon']);
         headerIcon.style.background = 'rgba(255,71,87,0.15)';
-        headerIcon.textContent = '💬';
+        headerIcon.textContent = '';
         const headerTitle = ui.createElement('div', ['chat-pane-header-title']);
         headerTitle.textContent = getLanguage() === 'ar' ? 'المحادثات النشطة' : 'Active Chats';
         paneHeader.appendChild(headerIcon);
@@ -60,7 +60,7 @@ export function createChatsModule({
 
             if (chatsList.length === 0) {
                 const noItems = ui.createElement('div', ['chat-no-items']);
-                noItems.innerHTML = '<span style="font-size:2rem;opacity:0.3">📭</span>' +
+                noItems.innerHTML = '<span style="font-size:2rem;opacity:0.3"></span>' +
                     (getLanguage() === 'ar' ? 'لا توجد محادثات' : 'No active chats');
                 listContainer.appendChild(noItems);
                 return;

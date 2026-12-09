@@ -80,7 +80,7 @@ export function createDiscountsModule({
 
         if (discounts.length === 0) {
             const emptyState = ui.createElement('div', ['glass-panel'], { style: 'text-align: center; padding: 3rem 1.5rem; width: 100%; grid-column: 1 / -1;' });
-            emptyState.appendChild(ui.createElementWithText('h3', t('rest_discount_empty_title') || '🎟️ No Discounts', [], { style: 'margin-bottom: 0.5rem; font-size: 1.25rem;' }));
+            emptyState.appendChild(ui.createElementWithText('h3', t('rest_discount_empty_title') || 'No Discounts', [], { style: 'margin-bottom: 0.5rem; font-size: 1.25rem;' }));
             emptyState.appendChild(ui.createElementWithText('p', t('rest_discount_empty_desc'), ['text-secondary'], { style: 'font-size: 0.85rem;' }));
             grid.appendChild(emptyState);
         } else {
@@ -93,16 +93,16 @@ export function createDiscountsModule({
                     style: 'display: inline-flex; align-items: center; gap: 0.35rem; font-size: 1.05rem; font-weight: 800; color: var(--rest-color); background: rgba(255, 107, 53, 0.1); border: 1px dashed rgba(255, 107, 53, 0.45); padding: 0.25rem 0.65rem; border-radius: 8px; cursor: pointer; max-width: 70%; overflow: hidden;',
                     title: getLanguage() === 'ar' ? 'اضغط لنسخ الكود' : 'Click to copy code'
                 });
-                nameBadge.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎟️ ${disc.name || '-'}</span> <span style="font-size:0.75rem;">📋</span>`;
+                nameBadge.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"> ${disc.name || '-'}</span> <span style="font-size:0.75rem;"></span>`;
                 nameBadge.addEventListener('click', () => {
                     navigator.clipboard.writeText(disc.name || '');
                     ui.showToast(getLanguage() === 'ar' ? `تم نسخ الكود: ${disc.name}` : `Copied code: ${disc.name}`, 'success');
                 });
 
                 const btnGroup = ui.createElement('div', [], { style: 'display: flex; gap: 0.35rem; flex-shrink: 0;' });
-                const editBtn = ui.createElementWithText('button', '✏️', ['btn', 'btn-secondary', 'btn-sm'], { style: 'padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: 4px;' });
+                const editBtn = ui.createElementWithText('button', 'تعديل', ['btn', 'btn-secondary', 'btn-sm'], { style: 'padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: 4px;' });
                 editBtn.addEventListener('click', () => showAddDiscountModal(disc));
-                const deleteBtn = ui.createElementWithText('button', '🗑️', ['btn', 'btn-danger', 'btn-sm'], { style: 'padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: 4px;' });
+                const deleteBtn = ui.createElementWithText('button', 'حذف', ['btn', 'btn-danger', 'btn-sm'], { style: 'padding: 0.25rem 0.5rem; font-size: 0.85rem; border-radius: 4px;' });
                 deleteBtn.addEventListener('click', () => handleDeleteDiscount(disc));
                 btnGroup.appendChild(editBtn);
                 btnGroup.appendChild(deleteBtn);
@@ -118,7 +118,7 @@ export function createDiscountsModule({
                 // Large Percentage Value or Free Delivery
                 const percentContainer = ui.createElement('div', [], { style: 'display: flex; align-items: baseline; gap: 0.35rem; margin: 0.75rem 0;' });
                 if (disc.type === 1) {
-                    const freeVal = ui.createElementWithText('span', getLanguage() === 'ar' ? '🛵 توصيل مجاني' : '🛵 Free Delivery', [], { style: 'font-size: 1.4rem; font-weight: 800; color: #10b981;' });
+                    const freeVal = ui.createElementWithText('span', getLanguage() === 'ar' ? 'توصيل مجاني' : 'Free Delivery', [], { style: 'font-size: 1.4rem; font-weight: 800; color: #10b981;' });
                     percentContainer.appendChild(freeVal);
                 } else {
                     const percentVal = ui.createElementWithText('span', `${disc.percentage}%`, [], { style: 'font-size: 2.25rem; font-weight: 800; color: var(--rest-color); font-family: "Outfit", sans-serif;' });
@@ -132,10 +132,10 @@ export function createDiscountsModule({
                 const cardFooter = ui.createElement('div', [], { style: 'border-top: 1px solid var(--border-color); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.75rem; color: var(--text-muted);' });
 
                 const startDiv = ui.createElement('div', [], { style: 'display: flex; align-items: center; gap: 0.35rem;' });
-                startDiv.innerHTML = `<span>🟢</span> <span>${getLanguage() === 'ar' ? 'البدء:' : 'Starts:'} ${formatDateTime(disc.startDate)}</span>`;
+                startDiv.innerHTML = `<span></span> <span>${getLanguage() === 'ar' ? 'البدء:' : 'Starts:'} ${formatDateTime(disc.startDate)}</span>`;
 
                 const endDiv = ui.createElement('div', [], { style: 'display: flex; align-items: center; gap: 0.35rem;' });
-                endDiv.innerHTML = `<span>🔴</span> <span>${getLanguage() === 'ar' ? 'الانتهاء:' : 'Ends:'} ${formatDateTime(disc.endDate)}</span>`;
+                endDiv.innerHTML = `<span></span> <span>${getLanguage() === 'ar' ? 'الانتهاء:' : 'Ends:'} ${formatDateTime(disc.endDate)}</span>`;
 
                 cardFooter.appendChild(startDiv);
                 cardFooter.appendChild(endDiv);
@@ -172,8 +172,8 @@ export function createDiscountsModule({
         const typeWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
         typeWrap.appendChild(ui.createElementWithText('label', isAr ? 'نوع البرومو كود *' : 'Promo Code Type *', [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
         const typeSel = ui.createElement('select', ['select-input']);
-        typeSel.appendChild(ui.createElementWithText('option', isAr ? '🏷️ خصم بنسبة مئوية (Discount %)' : '🏷️ Percentage Discount (%)', [], { value: '0' }));
-        typeSel.appendChild(ui.createElementWithText('option', isAr ? '🛵 توصيل مجاني (Free Delivery)' : '🛵 Free Delivery', [], { value: '1' }));
+        typeSel.appendChild(ui.createElementWithText('option', isAr ? 'خصم بنسبة مئوية (Discount %)' : 'Percentage Discount (%)', [], { value: '0' }));
+        typeSel.appendChild(ui.createElementWithText('option', isAr ? 'توصيل مجاني (Free Delivery)' : 'Free Delivery', [], { value: '1' }));
         typeSel.value = String(existingDisc?.type ?? 0);
         typeWrap.appendChild(typeSel);
 
@@ -214,7 +214,7 @@ export function createDiscountsModule({
         form.appendChild(startWrap);
         form.appendChild(endWrap);
 
-        ui.showModal(isEdit ? (isAr ? '✏️ تعديل الخصم / الكود' : '✏️ Edit Discount') : t('rest_discount_modal_add_title'), form, [
+        ui.showModal(isEdit ? (isAr ? 'تعديل الخصم / الكود' : 'Edit Discount') : t('rest_discount_modal_add_title'), form, [
             {
                 text: t('rest_discount_modal_save'),
                 type: 'success',

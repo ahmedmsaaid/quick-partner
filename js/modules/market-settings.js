@@ -14,7 +14,7 @@ export function renderSettingsTab(parent, deps) {
     });
 
     const prefsHeader = ui.createElement('div', []);
-    prefsHeader.appendChild(ui.createElementWithText('h3', isAr ? '⚙️ تفضيلات اللوحة والحساب' : '⚙️ Dashboard & Account Settings', [], { style: 'margin: 0 0 0.4rem 0; color: var(--text-primary); font-size: 1.2rem;' }));
+    prefsHeader.appendChild(ui.createElementWithText('h3', isAr ? 'تفضيلات اللوحة والحساب' : 'Dashboard & Account Settings', [], { style: 'margin: 0 0 0.4rem 0; color: var(--text-primary); font-size: 1.2rem;' }));
     prefsHeader.appendChild(ui.createElementWithText('p', isAr ? 'التحكم في لغة اللوحة، المظهر الفاتح/الليلي، وتسجيل الخروج' : 'Manage interface language, display theme mode, and session logout', [], { style: 'margin: 0; color: var(--text-secondary); font-size: 0.85rem;' }));
     prefsPanel.appendChild(prefsHeader);
 
@@ -24,8 +24,8 @@ export function renderSettingsTab(parent, deps) {
         style: 'display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: var(--bg-card, rgba(255,255,255,0.05)); border: 1px solid var(--border-color); border-radius: 12px;'
     });
     const langTextGroup = ui.createElement('div', []);
-    langTextGroup.appendChild(ui.createElementWithText('div', isAr ? '🌐 لغة اللوحة (Language)' : '🌐 Interface Language', [], { style: 'font-weight: 700; color: var(--text-primary);' }));
-    langTextGroup.appendChild(ui.createElementWithText('div', currentLang === 'ar' ? 'اللغة الحالية: العربية 🇪🇬' : 'Current Language: English 🇬🇧', [], { style: 'font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;' }));
+    langTextGroup.appendChild(ui.createElementWithText('div', isAr ? 'لغة اللوحة (Language)' : 'Interface Language', [], { style: 'font-weight: 700; color: var(--text-primary);' }));
+    langTextGroup.appendChild(ui.createElementWithText('div', currentLang === 'ar' ? 'اللغة الحالية: العربية ' : 'Current Language: English ', [], { style: 'font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;' }));
     langRow.appendChild(langTextGroup);
 
     const langBtn = ui.createElementWithText('button', currentLang === 'ar' ? 'English' : 'العربية', ['btn', 'btn-secondary', 'btn-sm'], {
@@ -43,11 +43,11 @@ export function renderSettingsTab(parent, deps) {
         style: 'display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: var(--bg-card, rgba(255,255,255,0.05)); border: 1px solid var(--border-color); border-radius: 12px;'
     });
     const themeTextGroup = ui.createElement('div', []);
-    themeTextGroup.appendChild(ui.createElementWithText('div', isAr ? '🌙 مظهر اللوحة (Theme)' : '🌙 Display Theme', [], { style: 'font-weight: 700; color: var(--text-primary);' }));
+    themeTextGroup.appendChild(ui.createElementWithText('div', isAr ? 'مظهر اللوحة (Theme)' : 'Display Theme', [], { style: 'font-weight: 700; color: var(--text-primary);' }));
     themeTextGroup.appendChild(ui.createElementWithText('div', isDark ? (isAr ? 'الوضع الحالي: الداكن (Dark Mode)' : 'Current: Dark Mode') : (isAr ? 'الوضع الحالي: الفاتح (Light Mode)' : 'Current: Light Mode'), [], { style: 'font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;' }));
     themeRow.appendChild(themeTextGroup);
 
-    const themeBtn = ui.createElementWithText('button', isDark ? '☀️ Light' : '🌙 Dark', ['btn', 'btn-secondary', 'btn-sm'], {
+    const themeBtn = ui.createElementWithText('button', isDark ? 'Light' : 'Dark', ['btn', 'btn-secondary', 'btn-sm'], {
         style: 'border-radius: 8px; padding: 0.5rem 1rem; font-weight: 700; cursor: pointer;'
     });
     themeBtn.addEventListener('click', () => {
@@ -62,7 +62,7 @@ export function renderSettingsTab(parent, deps) {
         style: 'display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: rgba(255, 71, 87, 0.08); border: 1px solid rgba(255, 71, 87, 0.3); border-radius: 12px; margin-top: 0.5rem;'
     });
     const logoutTextGroup = ui.createElement('div', []);
-    logoutTextGroup.appendChild(ui.createElementWithText('div', isAr ? '🚪 تسجيل الخروج' : '🚪 Account Logout', [], { style: 'font-weight: 700; color: #ff4757;' }));
+    logoutTextGroup.appendChild(ui.createElementWithText('div', isAr ? 'تسجيل الخروج' : 'Account Logout', [], { style: 'font-weight: 700; color: #ff4757;' }));
     logoutTextGroup.appendChild(ui.createElementWithText('div', isAr ? 'إنهاء الجلسة الحالية والعودة لصفحة الدخول' : 'End current session and return to login screen', [], { style: 'font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;' }));
     logoutRow.appendChild(logoutTextGroup);
 

@@ -23,7 +23,7 @@
         `;
 
         overlay.innerHTML = `
-            <div role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" style="
+            <div role="dialog"aria-modal="true"aria-labelledby="auth-dialog-title"style="
                 background: #ffffff;
                 border-radius: 16px;
                 max-width: 460px;
@@ -34,12 +34,12 @@
                 border: 2px solid #FF9800;
                 direction: rtl;
             ">
-                <div role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" style="font-size: 3.2rem; margin-bottom: 0.5rem;">🔒</div>
-                <h2 id="auth-dialog-title" style="font-size: 1.35rem; font-weight: 800; color: #004D40; margin: 0 0 0.75rem 0;">تسجيل الدخول مطلوب!</h2>
+                <div role="dialog"aria-modal="true"aria-labelledby="auth-dialog-title"style="font-size: 3.2rem; margin-bottom: 0.5rem;"></div>
+                <h2 id="auth-dialog-title"style="font-size: 1.35rem; font-weight: 800; color: #004D40; margin: 0 0 0.75rem 0;">تسجيل الدخول مطلوب!</h2>
                 <p style="font-size: 0.95rem; color: #5f6f72; line-height: 1.6; margin: 0 0 1.75rem 0;">
                     عفواً، انتهت صلاحية الجلسة الحالية أو لم يتم تسجيل الدخول بعد. يرجى التوجه لصفحة الدخول وتسجيل الدخول بحساب المطعم للمتابعة.
                 </p>
-                <button id="btn-clear-cache-redirect" style="
+                <button id="btn-clear-cache-redirect"style="
                     width: 100%;
                     padding: 1rem 1.25rem;
                     background: linear-gradient(135deg, #004D40 0%, #00796B 100%);
@@ -51,7 +51,7 @@
                     font-family: 'Cairo', sans-serif;
                     cursor: pointer;
                     box-shadow: 0 4px 14px rgba(0,77,64,0.35);
-                ">🔑 التوجيه لصفحة الدخول</button>
+                "> التوجيه لصفحة الدخول</button>
             </div>
         `;
 
@@ -81,7 +81,7 @@
             if (parts.length === 3) {
                 const payload = JSON.parse(atob(parts[1]));
                 if (payload.exp && (payload.exp * 1000) < Date.now()) {
-                    console.warn('🔒 [AuthCheck] Token has expired.');
+                    console.warn(' [AuthCheck] Token has expired.');
                     localStorage.removeItem('qs_vendor_token');
                     localStorage.removeItem('qs_vendor_user');
                     token = null;

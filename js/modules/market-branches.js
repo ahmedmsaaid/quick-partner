@@ -69,7 +69,7 @@ function renderBranchesTab(parent) {
             content.appendChild(ui.createElementWithText('p', b.address || '', ['text-secondary'], { style: 'font-size: 0.85rem; margin-bottom: 0.5rem; line-height: 1.4;' }));
 
             // Coordinates
-            content.appendChild(ui.createElementWithText('div', `📍 Lat: ${b.latitude.toFixed(5)} | Lng: ${b.longitude.toFixed(5)}`, [], { style: 'font-size: 0.75rem; color: var(--text-muted); font-family: monospace; margin-bottom: 1rem;' }));
+            content.appendChild(ui.createElementWithText('div', `Lat: ${b.latitude.toFixed(5)} | Lng: ${b.longitude.toFixed(5)}`, [], { style: 'font-size: 0.75rem; color: var(--text-muted); font-family: monospace; margin-bottom: 1rem;' }));
 
             card.appendChild(content);
 
@@ -98,7 +98,7 @@ function attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn) {
     const searchRow = ui.createElement('div', [], { style: 'display: flex; gap: 0.5rem; margin-top: 0.5rem; margin-bottom: 0.35rem;' });
     const searchIn = ui.createElement('input', ['search-input'], {
         type: 'text',
-        placeholder: getLanguage() === 'ar' ? '🔍 اكتب اسم المدينة، الحي، أو الشارع للذهاب إليه...' : '🔍 Type city, street or address name...',
+        placeholder: getLanguage() === 'ar' ? 'اكتب اسم المدينة، الحي، أو الشارع للذهاب إليه...' : 'Type city, street or address name...',
         style: 'flex: 1; font-size: 0.85rem;'
     });
     const searchBtn = ui.createElementWithText('button', getLanguage() === 'ar' ? 'انتقال للموقع' : 'Go to location', ['btn', 'btn-primary'], {
@@ -112,7 +112,7 @@ function attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn) {
     const mapDiv = ui.createElement('div', [], {
         style: 'height: 220px; width: 100%; border-radius: 10px; margin-top: 0.25rem; margin-bottom: 0.35rem; border: 1px solid var(--border-color, #d0d7de); z-index: 1;'
     });
-    const helpP = ui.createElementWithText('p', getLanguage() === 'ar' ? '💡 يمكنك استخدام البحث أعلاه، أو سحب العلامة على الخريطة لتحديد المكان بوضوح.' : '💡 Use search above, or click/drag the marker on the map to set exact location.', [], {
+    const helpP = ui.createElementWithText('p', getLanguage() === 'ar' ? 'يمكنك استخدام البحث أعلاه، أو سحب العلامة على الخريطة لتحديد المكان بوضوح.' : 'Use search above, or click/drag the marker on the map to set exact location.', [], {
         style: 'font-size: 0.78rem; color: var(--text-muted, #666); margin-bottom: 0.5rem;'
     });
 
@@ -125,7 +125,7 @@ function attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn) {
 
         searchBtn.disabled = true;
         const origText = searchBtn.textContent;
-        searchBtn.textContent = getLanguage() === 'ar' ? "⌛ جاري البحث..." : "⌛ Searching...";
+        searchBtn.textContent = getLanguage() === 'ar' ? "جاري البحث..." : "Searching...";
 
         try {
             const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`);
@@ -139,13 +139,13 @@ function attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn) {
                     markerInstance.setLatLng([lat, lng]);
                     mapInstance.setView([lat, lng], 16);
                 }
-                ui.showToast(getLanguage() === 'ar' ? `📍 تم الانتقال إلى: ${results[0].display_name.split(',')[0]}` : `📍 Moved to: ${results[0].display_name.split(',')[0]}`, "success");
+                ui.showToast(getLanguage() === 'ar' ? `تم الانتقال إلى: ${results[0].display_name.split(',')[0]}` : `Moved to: ${results[0].display_name.split(',')[0]}`, "success");
             } else {
-                ui.showToast(getLanguage() === 'ar' ? "⚠️ لم يتم العثور على موقع بهذا العنوان، يرجى تحريك الخريطة يدوياً" : "⚠️ Location not found. Please locate manually on map.", "warning");
+                ui.showToast(getLanguage() === 'ar' ? "لم يتم العثور على موقع بهذا العنوان، يرجى تحريك الخريطة يدوياً" : "Location not found. Please locate manually on map.", "warning");
             }
         } catch (err) {
             console.error('Geocoding search failed:', err);
-            ui.showToast(getLanguage() === 'ar' ? "❌ فشل الاتصال بخدمة البحث" : "❌ Location search failed.", "error");
+            ui.showToast(getLanguage() === 'ar' ? "فشل الاتصال بخدمة البحث" : "Location search failed.", "error");
         } finally {
             searchBtn.textContent = origText;
             searchBtn.disabled = false;
@@ -163,7 +163,7 @@ function attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn) {
     locateBtn.addEventListener('click', () => {
         locateBtn.disabled = true;
         const originalText = locateBtn.textContent;
-        locateBtn.textContent = getLanguage() === 'ar' ? "⌛ جاري تحديث الموقع..." : "⌛ Locating...";
+        locateBtn.textContent = getLanguage() === 'ar' ? "جاري تحديث الموقع..." : "Locating...";
         navigator.geolocation.getCurrentPosition(
             (pos) => {
                 const lat = pos.coords.latitude;
@@ -174,13 +174,13 @@ function attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn) {
                     markerInstance.setLatLng([lat, lng]);
                     mapInstance.setView([lat, lng], 16);
                 }
-                locateBtn.textContent = getLanguage() === 'ar' ? "✅ تم تحديد الموقع" : "✅ Located";
+                locateBtn.textContent = getLanguage() === 'ar' ? "تم تحديد الموقع" : "Located";
                 locateBtn.disabled = false;
                 setTimeout(() => { locateBtn.textContent = originalText; }, 2000);
             },
             (err) => {
                 console.error(err);
-                ui.showToast(getLanguage() === 'ar' ? "⚠️ تعذر جلب الموقع تلقائياً، يمكنك كتابة العنوان في خانة البحث أو تحديد المكان على الخريطة" : "⚠️ Unable to detect location. Please use search box or pick on map.", "warning");
+                ui.showToast(getLanguage() === 'ar' ? "تعذر جلب الموقع تلقائياً، يمكنك كتابة العنوان في خانة البحث أو تحديد المكان على الخريطة" : "Unable to detect location. Please use search box or pick on map.", "warning");
                 locateBtn.textContent = originalText;
                 locateBtn.disabled = false;
             },
@@ -195,7 +195,7 @@ function attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn) {
             mapInstance = L.map(mapDiv).setView([initialLat, initialLng], 14);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors'
+                attribution: 'OpenStreetMap contributors'
             }).addTo(mapInstance);
 
             markerInstance = L.marker([initialLat, initialLng], { draggable: true }).addTo(mapInstance);

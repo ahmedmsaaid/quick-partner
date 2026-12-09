@@ -52,11 +52,11 @@ export function createCategoriesModule({
         const statsBox = ui.createElement('div', [], { style: 'display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;' });
 
         const catChip = ui.createElement('div', [], { style: 'display: flex; align-items: center; gap: 0.4rem; background: rgba(46, 213, 115, 0.12); border: 1px solid rgba(46, 213, 115, 0.25); border-radius: 20px; padding: 0.35rem 0.85rem; font-size: 0.82rem; font-weight: 700; color: var(--mkt-color, #2ed573);' });
-        catChip.textContent = `📂 ${categories.length} ${isAr ? 'قسم رئيسي' : 'Categories'}`;
+        catChip.textContent = ` ${categories.length} ${isAr ? 'قسم رئيسي' : 'Categories'}`;
 
         const prodCount = marketProducts.length;
         const prodChip = ui.createElement('div', [], { style: 'display: flex; align-items: center; gap: 0.4rem; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); border-radius: 20px; padding: 0.35rem 0.85rem; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);' });
-        prodChip.textContent = `📦 ${prodCount} ${isAr ? 'منتج موزع' : 'Products'}`;
+        prodChip.textContent = ` ${prodCount} ${isAr ? 'منتج موزع' : 'Products'}`;
 
         statsBox.appendChild(catChip);
         statsBox.appendChild(prodChip);
@@ -67,11 +67,11 @@ export function createCategoriesModule({
 
         const searchIn = ui.createElement('input', ['search-input'], {
             type: 'text',
-            placeholder: isAr ? '🔍 ابحث في الأقسام...' : '🔍 Search categories...',
+            placeholder: isAr ? 'ابحث في الأقسام...' : 'Search categories...',
             style: 'max-width: 260px; font-size: 0.85rem;'
         });
 
-        const addCatBtn = ui.createElementWithText('button', isAr ? '➕ إضافة قسم جديد' : '➕ Add Category', ['btn', 'btn-success'], {
+        const addCatBtn = ui.createElementWithText('button', isAr ? 'إضافة قسم جديد' : 'Add Category', ['btn', 'btn-success'], {
             style: 'white-space: nowrap; box-shadow: 0 4px 14px var(--mkt-glow, rgba(46, 213, 115, 0.3)); font-weight: 700;'
         });
         addCatBtn.addEventListener('click', showAddCategoryModal);
@@ -83,13 +83,13 @@ export function createCategoriesModule({
 
         // Categories Grid
         const grid = ui.createElement('div', [], { style: 'display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; width: 100%;' });
-        const catEmojis = ['🥛', '🍞', '🥫', '🥦', '🧃', '🧀', '🥩', '🍎', '🛒', '🌾', '🍫', '🧂'];
+        const catEmojis = ['', '', '', '', '', '', '', '', '', '', '', ''];
 
         function renderCards(list) {
             grid.replaceChildren();
             if (list.length === 0) {
                 const emptyState = ui.createElement('div', ['glass-panel'], { style: 'text-align: center; padding: 3.5rem 1.5rem; width: 100%; grid-column: 1 / -1; border-radius: 16px;' });
-                emptyState.appendChild(ui.createElementWithText('h3', isAr ? '📂 لا توجد أقسام مطابقة' : '📂 No Categories Found', [], { style: 'margin-bottom: 0.5rem; font-size: 1.25rem;' }));
+                emptyState.appendChild(ui.createElementWithText('h3', isAr ? 'لا توجد أقسام مطابقة' : 'No Categories Found', [], { style: 'margin-bottom: 0.5rem; font-size: 1.25rem;' }));
                 emptyState.appendChild(ui.createElementWithText('p', isAr ? 'أضف قسمًا جديدًا لتنظيم منتجات المعرض بشكل احترافي.' : 'Add a new category to organize your retail catalog.', ['text-secondary'], { style: 'font-size: 0.85rem;' }));
                 grid.appendChild(emptyState);
                 return;
@@ -121,7 +121,7 @@ export function createCategoriesModule({
 
                 // Floating count badge
                 const badgeChip = ui.createElement('div', ['category-badge-chip']);
-                badgeChip.textContent = `📦 ${count} ${isAr ? (count === 1 ? 'منتج' : 'منتجات') : (count === 1 ? 'product' : 'products')}`;
+                badgeChip.textContent = ` ${count} ${isAr ? (count === 1 ? 'منتج' : 'منتجات') : (count === 1 ? 'product' : 'products')}`;
                 photoWrap.appendChild(badgeChip);
                 card.appendChild(photoWrap);
 
@@ -132,10 +132,10 @@ export function createCategoriesModule({
 
                 // Actions Footer
                 const actions = ui.createElement('div', ['category-card-actions']);
-                const editBtn = ui.createElementWithText('button', isAr ? '✏️ تعديل القسم' : '✏️ Edit', ['btn', 'btn-secondary', 'btn-sm'], { style: 'flex: 1; justify-content: center; font-size: 0.8rem; font-weight: 600;' });
+                const editBtn = ui.createElementWithText('button', isAr ? 'تعديل القسم' : 'Edit', ['btn', 'btn-secondary', 'btn-sm'], { style: 'flex: 1; justify-content: center; font-size: 0.8rem; font-weight: 600;' });
                 editBtn.addEventListener('click', () => showEditCategoryModal(cat));
 
-                const deleteBtn = ui.createElementWithText('button', '🗑️', ['btn', 'btn-danger', 'btn-sm'], { style: 'padding: 0.35rem 0.65rem; border-radius: 8px;' });
+                const deleteBtn = ui.createElementWithText('button', 'حذف', ['btn', 'btn-danger', 'btn-sm'], { style: 'padding: 0.35rem 0.65rem; border-radius: 8px;' });
                 deleteBtn.title = isAr ? 'حذف القسم' : 'Delete Category';
                 deleteBtn.addEventListener('click', () => handleDeleteCategory(cat));
 

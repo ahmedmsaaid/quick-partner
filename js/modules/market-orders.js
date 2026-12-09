@@ -132,7 +132,7 @@ export function createOrdersModule({
                     const prevConfirmedIds = new Set(orders.filter(o => o.status === 'confirmed').map(o => o.id));
                     const newIncoming = fetchedOrders.filter(o => o.status === 'confirmed' && !prevConfirmedIds.has(o.id));
                     if (newIncoming.length > 0) {
-                        console.log('🛒 New incoming supermarket orders detected:', newIncoming);
+                        console.log('New incoming supermarket orders detected:', newIncoming);
                         ui.showFullScreenOrderAlert(newIncoming[0].id, () => {
                             const ordersTab = document.getElementById('mkt-menu-orders');
                             if (ordersTab) ordersTab.click();
@@ -140,8 +140,8 @@ export function createOrdersModule({
 
                         newIncoming.forEach(ord => {
                             const title = getLanguage() === 'ar'
-                                ? `✅ المندوب قَبِل الطلب (#${ord.id}) - ابدأ التجهيز!`
-                                : `✅ Driver Accepted Order (#${ord.id}) - Start Prep!`;
+                                ? `المندوب قَبِل الطلب (#${ord.id}) - ابدأ التجهيز!`
+                                : `Driver Accepted Order (#${ord.id}) - Start Prep!`;
                             const body = getLanguage() === 'ar'
                                 ? `طلب جديد من ${ord.customerName} - الإجمالي: ${ord.finalTotal || ord.totalPrice} ج.م`
                                 : `New supermarket order from ${ord.customerName} - Total: ${ord.finalTotal || ord.totalPrice} EGP`;
@@ -206,21 +206,21 @@ export function createOrdersModule({
         }
 
         if (incomingOrders.length > 0) {
-            parent.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? '🔔 طلبات واردة جديدة (وافق عليها المندوب)' : '🔔 New Incoming Orders (Driver Accepted)', [], { style: 'margin-bottom: 1rem; font-size: 1.05rem;' }));
+            parent.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? 'طلبات واردة جديدة (وافق عليها المندوب)' : 'New Incoming Orders (Driver Accepted)', [], { style: 'margin-bottom: 1rem; font-size: 1.05rem;' }));
             const grid0 = ui.createElement('div', ['analytics-grid', 'qs-orders-grid'], { style: 'margin-bottom: 2rem;' });
             incomingOrders.forEach(ord => buildOrderCard(grid0, ord));
             parent.appendChild(grid0);
         }
 
         if (preparingOrders.length > 0) {
-            parent.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? '🛒 طلبات قيد التجهيز والتجميع' : '🛒 Active Orders in Preparation', [], { style: 'margin-bottom: 1rem; font-size: 1.05rem;' }));
+            parent.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? 'طلبات قيد التجهيز والتجميع' : 'Active Orders in Preparation', [], { style: 'margin-bottom: 1rem; font-size: 1.05rem;' }));
             const grid = ui.createElement('div', ['analytics-grid', 'qs-orders-grid'], { style: 'margin-bottom: 2rem;' });
             preparingOrders.forEach(ord => buildOrderCard(grid, ord));
             parent.appendChild(grid);
         }
 
         if (completedOrders.length > 0) {
-            parent.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? '✅ الطلبات المكتملة' : '✅ Completed Orders', [], { style: 'margin-bottom: 1rem; font-size: 1.05rem; color: var(--color-success);' }));
+            parent.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? 'الطلبات المكتملة' : 'Completed Orders', [], { style: 'margin-bottom: 1rem; font-size: 1.05rem; color: var(--color-success);' }));
             const grid2 = ui.createElement('div', ['analytics-grid', 'qs-orders-grid']);
             completedOrders.forEach(ord => buildOrderCard(grid2, ord, true));
             parent.appendChild(grid2);
@@ -230,14 +230,14 @@ export function createOrdersModule({
     function buildOrderCard(container, ord, readonly = false) {
         const isAr = getLanguage() === 'ar';
         let onAccept = null;
-        let acceptText = isAr ? '✔ تأكيد القبول' : '✔ Accept Order';
+        let acceptText = isAr ? 'تأكيد القبول' : 'Accept Order';
 
         if (!readonly) {
             if (ord.status === 'confirmed') {
-                acceptText = isAr ? '🛒 ابدأ التجهيز' : '🛒 Start Preparing';
+                acceptText = isAr ? 'ابدأ التجهيز' : 'Start Preparing';
                 onAccept = () => updateStatus(ord.id, 'preparing');
             } else if (ord.status === 'preparing') {
-                acceptText = isAr ? '🛵 تسليم للطيار' : '🛵 Hand to Captain';
+                acceptText = isAr ? 'تسليم للطيار' : 'Hand to Captain';
                 onAccept = () => updateStatus(ord.id, 'on_the_way');
             }
         }
