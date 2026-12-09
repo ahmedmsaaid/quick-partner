@@ -324,7 +324,7 @@ export function createOrdersModule({
 
             const header = ui.createElement('div', ['kanban-column-title']);
             header.appendChild(ui.createElementWithText('span', col.title));
-            header.appendChild(ui.createElementWithText('span', colOrders.length.toString(), ['sidebar-badge']));
+            header.appendChild(ui.createElementWithText('span', colOrders.length.toString(), ['kanban-col-count']));
             colDiv.appendChild(header);
 
             const cardList = ui.createElement('div', ['kanban-card-list']);
@@ -332,90 +332,94 @@ export function createOrdersModule({
             if (colOrders.length === 0) {
                 cardList.appendChild(ui.createElementWithText('div', isAr ? 'لا توجد طلبات في هذه المرحلة' : 'No orders in this stage', [], { style: 'text-align: center; color: var(--text-muted); font-size: 0.8rem; padding: 2rem 0;' }));
             } else {
+                const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+                const fmtOrderTime = (ord) => {
+                    const rawDate = ord.createdOn || ord.createdAt || ord.date || ord.rawOrder?.createdOn || ord.rawOrder?.createdAt || ord.timestamp;
+                    if (!rawDate) return '';
+                    const d = new Date(rawDate);
+                    if (isNaN(d.getTime())) return String(rawDate);
+                    let h = d.getHours();
+                    const m = String(d.getMinutes()).padStart(2, '0');
+                    const suffix = isAr ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
+                    h = h % 12 || 12;
+                    return `${h}:${m} ${suffix}`;
+                };
+
                 colOrders.forEach(ord => {
                     const card = ui.createElement('div', ['kanban-card']);
 
-                    const cardHeader = ui.createElement('div', ['kanban-card-header'], { style: 'align-items: center; gap: 0.5rem;' });
-                    const ordHeader = isAr ? `طلب #${ord.id}` : `Order #${ord.id}`;
-                    const idAndPayWrap = ui.createElement('div', [], { style: 'display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;' });
-                    idAndPayWrap.appendChild(ui.createElementWithText('span', ordHeader));
-                    const pmKanban = Number((ord.rawOrder && ord.rawOrder.paymentMethod !== undefined ? ord.rawOrder.paymentMethod : ord.paymentMethod) || 0);
-                    const isKanbanOnline = pmKanban === 1 || pmKanban === 2;
-                    const kanbanPayText = pmKanban === 2 ? (isAr ? 'محفظة' : 'Wallet') : (pmKanban === 1 ? (isAr ? 'أونلاين' : 'Online') : (isAr ? 'كاش' : 'Cash'));
-                    const kanbanPayColor = isKanbanOnline ? '#10b981' : '#f59e0b';
-                    idAndPayWrap.appendChild(ui.createElementWithText('span', kanbanPayText, [], {
-                        style: `color: ${kanbanPayColor}; font-size: 0.68rem; font-weight: 700; background: ${kanbanPayColor}18; padding: 0.1rem 0.45rem; border-radius: 10px; border: 1px solid ${kanbanPayColor}40;`
-                    }));
-                    cardHeader.appendChild(idAndPayWrap);
-                    const priceSpan = ui.createElement('span', [], { style: 'color: var(--color-success); font-weight: 800; white-space: nowrap; flex-shrink: 0;' });
-                    if (ord.hasPromo) {
-                        priceSpan.innerHTML = `<span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.75rem; margin-inline-end: 0.35rem;">${ord.originalPrice.toFixed(2)}</span><span>${ord.totalPrice.toFixed(2)} ${currText}</span>`;
-                    } else {
-                        priceSpan.textContent = `${ord.totalPrice.toFixed(2)} ${currText}`;
+                    // Row 1: Order #ID (start) + Time (end)
+                    const cardHeader = ui.createElement('div', ['kanban-card-header']);
+                    cardHeader.appendChild(ui.createElementWithText('span', `#${ord.id}`, ['kanban-card-id', 'num']));
+                    const timeStr = fmtOrderTime(ord);
+                    if (timeStr) {
+                        cardHeader.appendChild(ui.createElementWithText('span', timeStr, ['kanban-card-time']));
                     }
-                    cardHeader.appendChild(priceSpan);
                     card.appendChild(cardHeader);
 
+                    // Row 2: Customer Name
                     if (ord.customerName) {
-                        const custEl = ui.createElement('div', [], { style: 'font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);' });
-                        custEl.appendChild(ui.createElementWithText('span', ` ${ord.customerName}`));
-                        card.appendChild(custEl);
+                        card.appendChild(ui.createElementWithText('div', ord.customerName, ['kanban-card-customer']));
                     }
 
+                    // Row 3: Items (one line per item: qty × name)
                     const cardItems = ui.createElement('div', ['kanban-card-items']);
-                    const itemsText = ord.items.map(i => `${i.qty}x ${i.name}`).join(', ');
-                    cardItems.appendChild(ui.createElementWithText('p', itemsText.length > 60 ? itemsText.slice(0, 57) + '...' : itemsText));
+                    const itemsList = Array.isArray(ord.items) ? ord.items : [];
+                    itemsList.slice(0, 5).forEach(i => {
+                        const row = ui.createElement('div', ['kanban-item-line']);
+                        row.textContent = `${i.qty} × ${i.name}`;
+                        cardItems.appendChild(row);
+                    });
+                    if (itemsList.length > 5) {
+                        cardItems.appendChild(ui.createElementWithText('div', isAr ? `+ ${itemsList.length - 5} أصناف أخرى` : `+ ${itemsList.length - 5} more items`, ['kanban-item-more']));
+                    }
                     card.appendChild(cardItems);
 
                     const rawCardNotes = (ord.notes || (ord.rawOrder && (ord.rawOrder.notes || ord.rawOrder.note)) || '').toString();
                     const cardNotes = rawCardNotes.replace(/\s*\|\s*\[Promo:[^\]]*\]|\[Promo:[^\]]*\]\s*\|\s*|\[Promo:[^\]]*\]/g, '').trim();
                     if (cardNotes) {
-                        const notesEl = ui.createElement('div', [], { style: 'font-size: 0.76rem; color: #d97706; background: rgba(245, 158, 11, 0.1); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 6px; padding: 3px 6px; margin: 2px 0;' });
-                        notesEl.appendChild(ui.createElementWithText('span', ` ${cardNotes}`));
-                        card.appendChild(notesEl);
+                        card.appendChild(ui.createElementWithText('div', cardNotes, ['kanban-card-note']));
                     }
 
-                    const footer = ui.createElement('div', ['kanban-card-footer'], { style: 'flex-wrap: wrap; gap: 0.5rem;' });
+                    // Row 4: Footer (Total price + Action button / Delivered pill)
+                    const footer = ui.createElement('div', ['kanban-card-footer']);
+                    const totalNum = Number(ord.totalPrice || 0);
+                    const totalFormatted = Number.isInteger(totalNum) ? String(totalNum) : totalNum.toFixed(2);
+                    const totalEl = ui.createElementWithText('span', `${totalFormatted} ${currText}`, ['kanban-card-total', 'num']);
+                    footer.appendChild(totalEl);
 
                     if (col.status === 'confirmed') {
-                        const actionBtn = ui.createElementWithText('button', isAr ? 'بدء التحضير' : 'Start Preparing', ['btn', 'btn-primary', 'btn-sm'], { style: 'flex: 1; justify-content: center; font-weight: 800;' });
+                        const actionBtn = ui.createElement('button', ['kanban-action-btn'], { type: 'button' });
+                        actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'ابدأ التحضير' : 'Start Preparing'}</span>`;
                         actionBtn.addEventListener('click', async (e) => {
                             e.stopPropagation();
                             await updateStatus(ord.id, 'preparing');
                         });
                         footer.appendChild(actionBtn);
                     } else if (col.status === 'preparing') {
-                        const prepBadge = ui.createElementWithText('span', isAr ? 'قيد الطهي' : 'Cooking', [], { style: 'color: var(--color-pending); font-weight: 700; font-size: 0.78rem; white-space: nowrap; width: 100%;' });
-                        footer.appendChild(prepBadge);
-
-                        const actionBtn = ui.createElementWithText('button', isAr ? 'تسليم للطيار' : 'Hand to Captain', ['btn', 'btn-primary', 'btn-sm'], { style: 'flex: 1; justify-content: center; font-weight: 800; white-space: nowrap;' });
+                        const actionBtn = ui.createElement('button', ['kanban-action-btn'], { type: 'button' });
+                        actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'تسليم للمندوب' : 'Hand to Driver'}</span>`;
                         actionBtn.addEventListener('click', async (e) => {
                             e.stopPropagation();
                             await updateStatus(ord.id, 'on_the_way');
                         });
                         footer.appendChild(actionBtn);
                     } else if (col.status === 'on_the_way') {
-                        const statusInfo = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.2rem; width: 100%;' });
-                        statusInfo.appendChild(ui.createElementWithText('span', isAr ? `في الطريق مع ${ord.captainName || 'المندوب'}` : `On the way with ${ord.captainName || 'Driver'}`, [], { style: 'color: var(--color-info); font-size: 0.75rem;' }));
-                        footer.appendChild(statusInfo);
+                        const actionBtn = ui.createElement('button', ['kanban-action-btn'], { type: 'button' });
+                        actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'تأكيد التسليم' : 'Confirm Delivery'}</span>`;
+                        actionBtn.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            await updateStatus(ord.id, 'completed');
+                        });
+                        footer.appendChild(actionBtn);
                     } else if (col.status === 'completed') {
-                        footer.appendChild(ui.createElementWithText('span', isAr ? 'تم التسليم' : 'Delivered', [], { style: 'color: var(--color-success); font-weight: bold; font-size: 0.8rem;' }));
+                        footer.appendChild(ui.createElementWithText('span', isAr ? 'تم التسليم' : 'Delivered', ['kanban-delivered-pill']));
                     }
-
-                    const kanbanPrintBtn = ui.createElementWithText('button', '', ['btn', 'btn-secondary', 'btn-xs'], {
-                        title: isAr ? 'طباعة الفاتورة' : 'Print Invoice',
-                        style: 'padding: 0.35rem 0.6rem; font-size: 0.85rem; margin-inline-start: auto; border-radius: 6px;'
-                    });
-                    kanbanPrintBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        ui.showOrderReceiptModal(ord);
-                    });
-                    footer.appendChild(kanbanPrintBtn);
 
                     card.appendChild(footer);
 
                     card.addEventListener('click', () => {
-                        ui.showOrderDetailsModal(ord, col.status === 'confirmed' ? () => updateStatus(ord.id, 'preparing') : null, isAr ? 'بدء التحضير' : 'Start Preparing');
+                        ui.showOrderDetailsModal(ord, col.status === 'confirmed' ? () => updateStatus(ord.id, 'preparing') : null, isAr ? 'ابدأ التحضير' : 'Start Preparing');
                     });
 
                     cardList.appendChild(card);
