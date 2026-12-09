@@ -289,29 +289,38 @@ async function updateNotificationCount() {
     }
 }
 
-async function loadNotificationsList() {
+let _notifCurrentPage = 1;
+const NOTIF_PAGE_SIZE = 10;
+
+async function loadNotificationsList(page = 1) {
     const list = document.getElementById('notifications-list');
     if (!list) return;
 
-    list.innerHTML = `<div class="notifications-empty">${getLanguage() === 'ar' ? 'جارٍ التحميل...' : 'Loading...'}</div>`;
+    _notifCurrentPage = Math.max(1, Number(page) || 1);
+    const isAr = getLanguage() === 'ar';
+    list.innerHTML = `<div class="notifications-empty">${isAr ? 'جارٍ التحميل...' : 'Loading...'}</div>`;
 
     try {
-        const res = await apiFetch('/api/v1/users/notifications?pageNumber=1&pageSize=20&enablePagination=true', { method: 'GET' });
-        if (res && res.success && res.result) {
-            const items = res.result;
+        const res = await apiFetch(`/api/v1/users/notifications?pageNumber=${_notifCurrentPage}&pageSize=${NOTIF_PAGE_SIZE}&enablePagination=true&orderBeforPagination=true&orderDirection=1`, { method: 'GET' });
+        const rawItems = Array.isArray(res?.result) ? res.result : (Array.isArray(res?.result?.items) ? res.result.items : []);
+        const totalPages = Number(res?.totalPages || res?.result?.totalPages || 0);
+        const hasNext = totalPages > 0 ? (_notifCurrentPage < totalPages) : (rawItems.length >= NOTIF_PAGE_SIZE);
+
+        if (res && res.success !== false) {
+            const items = rawItems;
             list.innerHTML = '';
-            if (items.length === 0) {
-                list.innerHTML = `<div class="notifications-empty"data-i18n="notifications_empty">${t('notifications_empty')}</div>`;
+            if (items.length === 0 && _notifCurrentPage === 1) {
+                list.innerHTML = `<div class="notifications-empty" data-i18n="notifications_empty">${t('notifications_empty')}</div>`;
                 return;
             }
 
             items.forEach(item => {
                 const itemEl = document.createElement('div');
-                itemEl.className = 'notification-item' + (!item.read ? 'unread' : '');
+                itemEl.className = 'notification-item' + (!item.read ? ' unread' : '');
                 itemEl.setAttribute('data-id', item.id);
 
-                const msg = (getLanguage() === 'ar' ? (item.recipientMessage?.ar || item.recipientMessage?.en) : (item.recipientMessage?.en || item.recipientMessage?.ar)) || item.content || '';
-                const timeText = new Date(item.createdOn).toLocaleString(getLanguage() === 'ar' ? 'ar-EG' : 'en-US', {
+                const msg = (isAr ? (item.recipientMessage?.ar || item.recipientMessage?.en) : (item.recipientMessage?.en || item.recipientMessage?.ar)) || item.content || '';
+                const timeText = new Date(item.createdOn).toLocaleString(isAr ? 'ar-EG' : 'en-US', {
                     month: 'short',
                     day: 'numeric',
                     hour: 'numeric',
@@ -339,12 +348,49 @@ async function loadNotificationsList() {
 
                 list.appendChild(itemEl);
             });
+
+            if (_notifCurrentPage > 1 || hasNext) {
+                const pager = document.createElement('div');
+                pager.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-top:1px solid var(--border-color);background:var(--surface-2);';
+
+                const prevBtn = document.createElement('button');
+                prevBtn.type = 'button';
+                prevBtn.className = 'btn btn-secondary btn-xs';
+                prevBtn.textContent = isAr ? 'السابق' : 'Prev';
+                prevBtn.disabled = _notifCurrentPage <= 1;
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (_notifCurrentPage > 1) loadNotificationsList(_notifCurrentPage - 1);
+                });
+
+                const pageInfo = document.createElement('span');
+                pageInfo.className = 'num';
+                pageInfo.style.cssText = 'font-size:12px;font-weight:600;color:var(--text-secondary);';
+                pageInfo.textContent = totalPages > 0
+                    ? (isAr ? `صفحة ${_notifCurrentPage} من ${totalPages}` : `Page ${_notifCurrentPage} / ${totalPages}`)
+                    : (isAr ? `صفحة ${_notifCurrentPage}` : `Page ${_notifCurrentPage}`);
+
+                const nextBtn = document.createElement('button');
+                nextBtn.type = 'button';
+                nextBtn.className = 'btn btn-secondary btn-xs';
+                nextBtn.textContent = isAr ? 'التالي' : 'Next';
+                nextBtn.disabled = !hasNext;
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (hasNext) loadNotificationsList(_notifCurrentPage + 1);
+                });
+
+                pager.appendChild(prevBtn);
+                pager.appendChild(pageInfo);
+                pager.appendChild(nextBtn);
+                list.appendChild(pager);
+            }
         } else {
-            list.innerHTML = `<div class="notifications-empty">${getLanguage() === 'ar' ? 'فشل تحميل الإشعارات' : 'Failed to load notifications'}</div>`;
+            list.innerHTML = `<div class="notifications-empty">${isAr ? 'فشل تحميل الإشعارات' : 'Failed to load notifications'}</div>`;
         }
     } catch (e) {
         console.error('Failed to load notifications list:', e);
-        list.innerHTML = `<div class="notifications-empty">${getLanguage() === 'ar' ? 'حدث خطأ أثناء تحميل الإشعارات' : 'An error occurred loading notifications'}</div>`;
+        list.innerHTML = `<div class="notifications-empty">${isAr ? 'حدث خطأ أثناء تحميل الإشعارات' : 'An error occurred loading notifications'}</div>`;
     }
 }
 
