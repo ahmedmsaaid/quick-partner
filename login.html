@@ -1,333 +1,408 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <link rel="icon" type="image/png" href="assets/images/logo_withoutname.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Quick Partner Portal - Sign in to manage your Restaurant or Market dashboard.">
+    <meta name="description" content="بوابة الشركاء — تسجيل الدخول لإدارة لوحة المطعم أو الماركت.">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://uzpvlmgqwpxcuvngsayb.supabase.co; connect-src 'self' https://quick-service.runasp.net; media-src 'self';">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>بوابة الشركاء — Quick Partner</title>
-    <!-- Google Fonts: Cairo, Outfit and Inter -->
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>تسجيل الدخول للوحة الشركاء — QUICK</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=25.0">
-    <link rel="stylesheet" href="css/restyle.css?v=3.0">
-    
+    <link rel="stylesheet" href="css/restyle.css?v=5.0">
     <style>
-        .login-wrapper {
+        body.login-page-body {
+            font-family: var(--font, 'IBM Plex Sans Arabic', system-ui, sans-serif);
+            background-color: var(--surface, #FFFFFF);
+            background-image: radial-gradient(rgba(10, 70, 60, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-primary, #13211E);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        [data-theme="dark"] body.login-page-body {
+            background-color: var(--bg, #0E1614);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+
+        .login-shell {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            background: var(--surface, #FFFFFF);
+            border-radius: 16px;
+            padding: 28px 24px 24px;
+        }
+
+        @media (min-width: 640px) {
+            .login-box {
+                border: 1px solid var(--border-color, #E3E9E7);
+                box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 35, 30, 0.05));
+                padding: 36px 32px 32px;
+            }
+        }
+
+        .login-brand {
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: calc(100vh - 73px);
-            padding: 2rem;
-            position: relative;
-            background: radial-gradient(circle at top center, var(--brand-teal-light) 0%, var(--bg-base) 70%);
+            gap: 10px;
+            direction: ltr;
+            margin-bottom: 18px;
         }
 
-        [data-theme="dark"] .login-wrapper {
-            background: radial-gradient(circle at top center, #1A3135 0%, #101718 70%);
+        .login-brand-logo {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            display: block;
         }
 
-        .login-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-top: 4.5px solid var(--brand-teal);
-            border-radius: var(--radius-lg);
-            width: 100%;
-            max-width: 440px;
-            padding: 3rem 2.5rem;
-            box-shadow: 0 16px 40px rgba(0, 77, 64, 0.09), 0 4px 12px rgba(0, 0, 0, 0.03);
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            gap: 1.75rem;
-            animation: fadeIn 0.5s ease-out;
-        }
-
-        .login-header {
-            text-align: center;
-            z-index: 1;
-        }
-
-        .login-logo {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            display: inline-block;
-        }
-
-        .login-title {
-            font-size: 1.75rem;
+        .login-brand-wordmark {
+            font-size: 22px;
             font-weight: 800;
-            color: var(--brand-teal);
-            margin-bottom: 0.5rem;
+            letter-spacing: 0.14em;
+            color: var(--text-primary, #13211E);
+            line-height: 1;
         }
 
-        .login-subtitle {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            line-height: 1.4;
-            font-weight: 500;
+        .login-heading {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary, #13211E);
+            margin: 0 0 28px;
+            letter-spacing: -0.01em;
         }
 
         .login-form {
             display: flex;
             flex-direction: column;
-            gap: 1.25rem;
-            z-index: 1;
+            gap: 18px;
         }
 
-        .form-group {
+        .login-field {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 8px;
         }
 
-        .form-label {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--brand-teal);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        .login-field label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-secondary, #5B6B66);
+            margin: 0;
+        }
+
+        .login-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
         }
 
         .login-input {
             width: 100%;
-            background-color: var(--bg-container);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 0.8rem 1rem;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            font-weight: 600;
-            outline: none;
-            transition: all var(--transition-speed);
+            height: 48px !important;
+            min-height: 48px !important;
+            padding: 0 14px !important;
+            border: 1px solid var(--border-strong, #D2DAD7) !important;
+            border-radius: 10px !important;
+            background: var(--surface, #FFFFFF) !important;
+            color: var(--text-primary, #13211E) !important;
+            font-size: 15px !important;
+            box-sizing: border-box;
+            transition: border-color 120ms ease, box-shadow 120ms ease;
         }
 
-        .login-input:focus {
-            border-color: var(--brand-teal);
-            background-color: #FFFFFF;
-            box-shadow: 0 0 0 3px rgba(0, 77, 64, 0.12);
+        .login-input.ltr-input {
+            direction: ltr;
+            text-align: left;
         }
 
-        .btn-submit {
-            background: linear-gradient(135deg, #FF9A2E 0%, #FF7A00 100%);
-            color: #fff;
+        [dir="rtl"] .login-input.has-toggle {
+            padding-left: 46px !important;
+        }
+
+        [dir="ltr"] .login-input.has-toggle {
+            padding-right: 46px !important;
+        }
+
+        .password-eye-btn {
+            position: absolute;
+            inset-inline-end: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
             border: none;
-            border-radius: var(--radius-sm);
-            padding: 0.9rem;
-            font-size: 1.05rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
+            background: transparent;
+            color: var(--text-secondary, #5B6B66);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
-            box-shadow: 0 6px 18px rgba(255, 138, 31, 0.28);
-            transition: all var(--transition-speed);
-            margin-top: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 0;
         }
 
-        .btn-submit:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(255, 138, 31, 0.38);
+        .password-eye-btn:hover {
+            color: var(--text-primary, #13211E);
+            background: var(--surface-2, #FAFBFB);
         }
 
-        .btn-submit:active:not(:disabled) {
-            transform: translateY(0);
+        .login-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: -2px;
         }
 
-        .btn-submit:disabled {
+        .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-secondary, #5B6B66);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember-label input[type="checkbox"] {
+            width: 18px !important;
+            height: 18px !important;
+            min-height: 18px !important;
+            margin: 0;
+            accent-color: var(--brand-800, #0A463C);
+            cursor: pointer;
+        }
+
+        .forgot-btn {
+            background: none;
+            border: none;
+            padding: 4px 0;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-muted, #859490);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .forgot-btn:hover {
+            color: var(--brand-600, #12695A);
+            text-decoration: underline;
+        }
+
+        .login-submit-btn {
+            width: 100%;
+            height: 48px !important;
+            min-height: 48px !important;
+            border: none !important;
+            border-radius: 10px !important;
+            background: var(--brand-800, #0A463C) !important;
+            color: #FFFFFF !important;
+            font-size: 15.5px !important;
+            font-weight: 700 !important;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+            transition: background-color 120ms ease;
+        }
+
+        .login-submit-btn:hover {
+            background: var(--brand-700, #0D5548) !important;
+        }
+
+        .login-submit-btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
         }
 
-        .alert-box {
-            border-radius: var(--radius-sm);
-            padding: 0.75rem 1rem;
-            font-size: 0.85rem;
-            font-weight: 500;
-            display: none;
-            align-items: center;
-            gap: 0.5rem;
-            animation: shake 0.4s ease-in-out;
-        }
-
-        .alert-error {
-            background-color: rgba(255, 71, 87, 0.12);
-            border: 1px solid rgba(255, 71, 87, 0.25);
-            color: var(--color-danger);
-            display: none;
-        }
-
-        .alert-success {
-            background-color: rgba(46, 213, 115, 0.12);
-            border: 1px solid rgba(46, 213, 115, 0.25);
-            color: var(--color-success);
-            display: none;
-        }
-
-        /* Spinner */
         .spinner {
-            width: 18px;
-            height: 18px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
             display: none;
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #FFFFFF;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
-        /* Mobile Responsive Overlap Fixes */
-        @media screen and (max-width: 576px) {
-            .portal-header {
-                padding: 0 8px !important;
-                height: 56px !important;
-            }
+        .alert-box {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
 
-            .header-right-text {
-                display: none !important;
-            }
+        .alert-error {
+            background: var(--danger-050, #FBEAE8);
+            color: var(--color-danger, #B42318);
+            border: 1px solid #F3C5C0;
+        }
 
-            .header-center img {
-                height: 32px !important;
-                max-width: 100px !important;
-            }
+        .alert-success {
+            background: var(--success-050, #E7F4EE);
+            color: var(--color-success, #157A52);
+            border: 1px solid #B7E1CD;
+        }
 
-            .header-left {
-                gap: 4px !important;
-            }
+        .login-bottom-bar {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            padding: 14px 20px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+        }
 
-            .header-left .btn {
-                padding: 0.25rem 0.45rem !important;
-                font-size: 0.72rem !important;
-            }
+        .login-util-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary, #5B6B66);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
 
-            .login-wrapper {
-                padding: 0.75rem !important;
-                min-height: calc(100vh - 56px) !important;
-            }
+        .login-util-btn:hover {
+            color: var(--text-primary, #13211E);
+            background: var(--surface-2, #FAFBFB);
+        }
 
-            .login-card {
-                padding: 1.25rem 1rem !important;
-                gap: 1.25rem !important;
-            }
-
-            .login-title {
-                font-size: 1.35rem !important;
-            }
+        .login-footer-copy {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted, #859490);
+            padding: 0 16px 16px;
+            margin: 0;
         }
     </style>
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
 </head>
-<body class="portal-body">
-    <!-- Login Header -->
-    <header class="portal-header">
-        <!-- Right (اليمين in RTL): Brand Title / Portal Title -->
-        <div class="header-right">
-            <h1 class="logo-text header-right-text" id="login-header-title">بوابة الشركاء</h1>
-        </div>
-        <!-- Center (في النص): Quick Logo -->
-        <div class="header-center">
-            <img src="assets/images/home_logo.png" alt="Quick Service Logo" class="brand-logo-wide">
-        </div>
-        <!-- Left (الشمال in RTL): Control Buttons (Theme, Language) -->
-        <div class="header-left">
-            <button class="btn btn-secondary btn-sm btn-theme-toggle" id="btn-theme-toggle" style="width: 38px; height: 38px; border-radius: 50%; padding: 0; color: #ffffff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);" title="Toggle Theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
-            <button id="btn-lang-toggle" class="btn btn-secondary btn-sm" style="color: #ffffff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); white-space: nowrap;">العربية</button>
-        </div>
-    </header>
+<body class="login-page-body">
+    <main class="login-shell">
+        <div class="login-box">
+            <div class="login-brand">
+                <span class="login-brand-wordmark">QUICK</span>
+                <img src="assets/images/logo_withoutname.png" alt="QUICK Logo" class="login-brand-logo">
+            </div>
 
-    <!-- Main Content -->
-    <main class="login-wrapper">
-        <div class="login-card">
-            <header class="login-header">
-                <img src="assets/images/home_logo.png" alt="Quick App Logo" class="brand-logo-img" style="height: 110px; width: 100%; max-width: 420px; object-fit: contain; margin-bottom: 1.2rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
-                <h1 class="login-title">بوابة الشركاء — المطاعم والمتاجر</h1>
-                <p class="login-subtitle">سجّل الدخول بحساب المطعم أو الماركت للتوجيه تلقائياً إلى لوحة التحكم الخاصة بك</p>
-            </header>
+            <h1 class="login-heading login-title">تسجيل الدخول للوحة الشركاء</h1>
 
-             <form id="admin-login-form" class="login-form" novalidate>
-                <!-- Alert Box -->
+            <form id="admin-login-form" class="login-form" novalidate>
                 <div id="login-alert" class="alert-box alert-error" role="alert">
                     <span id="alert-icon">!</span>
                     <span id="alert-message"></span>
                 </div>
 
-                <div class="form-group">
-                    <label for="identifier" class="form-label" data-i18n="identifier_label">Phone Number / Email</label>
-                    <input type="text" id="identifier" name="identifier" class="login-input" required data-i18n-placeholder="identifier_placeholder" placeholder="01012345678 or partner@quick.com" autocomplete="username">
+                <div class="login-field">
+                    <label for="identifier" data-i18n="identifier_label">رقم الهاتف</label>
+                    <input type="text" id="identifier" name="identifier" class="login-input ltr-input" required placeholder="01xxxxxxxxx" autocomplete="username">
                 </div>
 
-                <div class="form-group">
-                    <label for="password" class="form-label" data-i18n="password_label">Password</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="password" name="password" class="login-input" required data-i18n-placeholder="password_placeholder" placeholder="Enter your secure password" autocomplete="current-password">
-                        <button type="button" class="password-toggle-btn" id="btn-toggle-password" aria-label="Toggle Password Visibility">عرض</button>
+                <div class="login-field">
+                    <label for="password" data-i18n="password_label">كلمة المرور</label>
+                    <div class="login-input-wrap">
+                        <input type="password" id="password" name="password" class="login-input ltr-input has-toggle" required placeholder="••••••••" autocomplete="current-password">
+                        <button type="button" class="password-eye-btn" id="btn-toggle-password" aria-label="إظهار كلمة المرور">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
-                <button type="submit" id="btn-login-submit" class="btn-submit">
+                <div class="login-meta-row">
+                    <label class="remember-label">
+                        <input type="checkbox" id="remember-me" checked>
+                        <span>تذكرني</span>
+                    </label>
+                    <button type="button" id="btn-forgot-password" class="forgot-btn">نسيت كلمة المرور؟</button>
+                </div>
+
+                <button type="submit" id="btn-login-submit" class="login-submit-btn">
                     <span class="spinner" id="login-spinner"></span>
-                    <span id="login-btn-text" data-i18n="login_btn">Authenticate & Launch</span>
+                    <span id="login-btn-text" data-i18n="login_btn">دخول</span>
                 </button>
             </form>
 
             <!-- OTP Verification Form -->
             <form id="otp-verify-form" class="login-form" style="display: none;" novalidate>
-                <!-- Alert Box -->
                 <div id="otp-alert" class="alert-box alert-error" role="alert">
                     <span id="otp-alert-icon">!</span>
                     <span id="otp-alert-message"></span>
                 </div>
 
-                <div class="form-group">
-                    <label for="otp-phone" class="form-label" data-i18n="otp_phone_label">رقم الجوال</label>
-                    <div style="display: flex; gap: 0.5rem;">
-                        <input type="tel" id="otp-phone" name="otp-phone" class="login-input" style="flex: 2;" required placeholder="01012345678">
-                        <button type="button" id="btn-send-otp" class="btn-submit" style="flex: 1; font-size: 0.85rem; margin: 0; box-shadow: none; padding: 0.65rem;" data-i18n="otp_send">إرسال الرمز</button>
+                <div class="login-field">
+                    <label for="otp-phone" data-i18n="otp_phone_label">رقم الهاتف</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="tel" id="otp-phone" name="otp-phone" class="login-input ltr-input" style="flex: 2;" required placeholder="01xxxxxxxxx">
+                        <button type="button" id="btn-send-otp" class="login-submit-btn" style="flex: 1; margin: 0; font-size: 13.5px !important;" data-i18n="otp_send">إرسال الرمز</button>
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="otp-code" class="form-label" data-i18n="otp_code_label">رمز التحقق</label>
-                    <input type="text" id="otp-code" name="otp-code" class="login-input" required data-i18n-placeholder="otp_code_placeholder" placeholder="أدخل الرمز المكون من 6 أرقام">
+                <div class="login-field">
+                    <label for="otp-code" data-i18n="otp_code_label">رمز التحقق</label>
+                    <input type="text" id="otp-code" name="otp-code" class="login-input ltr-input" required data-i18n-placeholder="otp_code_placeholder" placeholder="أدخل الرمز المكون من 6 أرقام">
                 </div>
 
-                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                    <button type="button" id="btn-otp-back" class="btn-submit" style="background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border-strong); box-shadow: none; flex: 1; margin: 0; padding: 0.75rem;" data-i18n="otp_back">رجوع</button>
-                    <button type="submit" id="btn-otp-submit" class="btn-submit" style="flex: 2; margin: 0; padding: 0.75rem;" data-i18n="otp_verify">تأكيد ودخول</button>
+                <div style="display: flex; gap: 8px; margin-top: 4px;">
+                    <button type="button" id="btn-otp-back" class="login-submit-btn" style="background: var(--surface-2, #FAFBFB) !important; color: var(--text-primary, #13211E) !important; border: 1px solid var(--border-strong, #D2DAD7) !important; flex: 1; margin: 0;" data-i18n="otp_back">رجوع</button>
+                    <button type="submit" id="btn-otp-submit" class="login-submit-btn" style="flex: 2; margin: 0;" data-i18n="otp_verify">تأكيد ودخول</button>
                 </div>
             </form>
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="gateway-footer" style="margin-top: auto;">
-        <p data-i18n="portal_footer">&copy; 2026 Quick Service Egypt. All rights reserved.</p>
-    </footer>
+    <div class="login-bottom-bar">
+        <button id="btn-lang-toggle" class="login-util-btn" type="button">English</button>
+        <button id="btn-theme-toggle" class="login-util-btn" type="button" title="Toggle Theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+    </div>
+    <p class="login-footer-copy" data-i18n="portal_footer">&copy; 2026 كويك سيرفيس مصر. جميع الحقوق محفوظة.</p>
 
-    <!-- Scripts -->
     <script src="js/pretty-logger.js?v=46.0"></script>
-    <script type="module" src="js/login.js?v=20.0"></script>
+    <script type="module" src="js/login.js?v=21.0"></script>
 </body>
 </html>
