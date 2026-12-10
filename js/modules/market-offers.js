@@ -524,7 +524,7 @@ export function createOffersModule({
                     leftPart.appendChild(img);
                 }
 
-                const nameSpan = ui.createElementWithText('span', `${p.name} (${(p.price || 0).toFixed(2)} ${isAr ? 'ج.م' : 'EGP'})`, [], { style: 'font-size: 0.85rem; color: var(--text-primary);' });
+                const nameSpan = ui.createElementWithText('span', `${p.name || ''} (${Number(p.price || 0).toFixed(2)} ${getLanguage() === 'ar' ? 'ج.م' : 'EGP'})`, [], { style: 'font-size: 0.85rem; color: var(--text-primary);' });
                 leftPart.appendChild(nameSpan);
                 itemWrap.appendChild(leftPart);
 
