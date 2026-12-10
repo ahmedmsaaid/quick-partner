@@ -38,6 +38,7 @@ export async function initSignalRNotificationService(apiClient, onNotificationCa
         hubConnection = new signalR.HubConnectionBuilder()
             .withUrl(hubUrl, {
                 accessTokenFactory: () => apiClient.getToken() || '',
+                withCredentials: false,
                 skipNegotiation: false
             })
             .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])

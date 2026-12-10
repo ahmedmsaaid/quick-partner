@@ -1534,10 +1534,19 @@ body.portal-body {
 
 @media (max-width: 900px), (hover: none), (pointer: coarse) {
     input,
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"],
+    input[type="password"],
+    input[type="date"],
+    input[type="time"],
     select,
     textarea,
     .search-input,
     .select-input,
+    .form-input,
+    .form-select,
     .login-input {
         font-size: 16px !important;
     }
@@ -1560,6 +1569,6 @@ body.portal-body {
         top: 72px !important;
         bottom: auto !important;
         inset-inline: 12px !important;
-        z-index: 250 !important;
+        z-index: 1000010 !important;
     }
 }
