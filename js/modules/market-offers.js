@@ -488,7 +488,7 @@ export function createOffersModule({
         form.appendChild(imgWrap);
 
         const prodWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.5rem;' });
-        const prodNote = ui.createElementWithText('small', getLanguage() === 'ar' ? '(مطلوب - اختر منتج واحد على الأقل للعرض)' : '(Required - Select at least 1 product for the offer)', [], { style: 'color: var(--color-warning, #ffa502); font-size: 0.75rem; font-weight: 500;' });
+        const prodNote = ui.createElementWithText('small', getLanguage() === 'ar' ? '(اختياري - اختر المنتجات المشمولة في هذا العرض)' : '(Optional - Select products to include in this offer)', [], { style: 'color: var(--text-muted); font-size: 0.75rem;' });
         prodWrap.appendChild(prodNote);
 
         const checkboxContainer = ui.createElement('div', [], {
@@ -511,9 +511,7 @@ export function createOffersModule({
                     style: 'display: flex; align-items: center; gap: 0.6rem; cursor: pointer; flex: 1; margin: 0;'
                 });
 
-                const isFirst = checkboxes.length === 0;
                 const chk = ui.createElement('input', [], { type: 'checkbox', value: p.id.toString(), style: 'cursor: pointer;' });
-                if (isFirst) chk.checked = true;
                 leftPart.appendChild(chk);
 
                 if (p.image) {
@@ -537,7 +535,7 @@ export function createOffersModule({
                     value: '1',
                     min: '1',
                     style: 'width: 55px; padding: 0.15rem 0.3rem; border: 1px solid var(--border-color); border-radius: 4px; background: rgba(0, 0, 0, 0.2); color: var(--text-primary); font-size: 0.75rem; text-align: center;',
-                    disabled: !isFirst
+                    disabled: true
                 });
                 qtyContainer.appendChild(qtyLabel);
                 qtyContainer.appendChild(qtyInput);
@@ -637,16 +635,6 @@ export function createOffersModule({
 
                     if (!uploadedPhotoKey) {
                         ui.showToast(isAr ? 'يرجى رفع/اختيار صورة رئيسية للعرض أولاً' : 'Please upload a featured image for the offer', 'warning');
-                        isValid = false;
-                    }
-
-                    if (currentProducts.length === 0) {
-                        ui.showToast(isAr ? 'لا توجد منتجات في المتجر، أضف منتجات أولاً من تبويب المخزن' : 'No products found. Add products from the Inventory tab first.', 'warning');
-                        checkboxContainer.style.border = '2px solid var(--color-danger)';
-                        isValid = false;
-                    } else if (selectedProductIds.length === 0) {
-                        ui.showToast(isAr ? 'يرجى تحديد منتج واحد على الأقل مشمول في العرض (ضع علامة صح على المنتج)' : 'Please select at least one product for this offer (check the box )', 'warning');
-                        checkboxContainer.style.border = '2px solid var(--color-danger)';
                         isValid = false;
                     }
 

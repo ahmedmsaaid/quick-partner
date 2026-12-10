@@ -628,10 +628,6 @@ export function createOffersModule({
                         ui.showToast(getLanguage() === 'ar' ? 'يرجى اختيار صورة للعرض' : 'Please select an image for the offer', 'error');
                         isValid = false;
                     }
-                    if (selectedProductIds.length === 0) {
-                        ui.showToast(getLanguage() === 'ar' ? 'يرجى اختيار منتج واحد على الأقل' : 'Please select at least one product', 'error');
-                        isValid = false;
-                    }
 
                     if (!isValid) return;
 
