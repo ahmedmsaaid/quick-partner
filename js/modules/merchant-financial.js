@@ -961,10 +961,21 @@ export async function renderMerchantWallet(container, apiClient) {
                 tdBal.textContent = formatCurrency(tx.newBalance ?? tx.balanceAfter ?? 0);
                 tr.appendChild(tdBal);
 
-                // Description
+                // Description (isolate #orderId references for correct RTL bidi rendering)
                 const tdDesc = document.createElement('td');
-                tdDesc.className = 'text-muted';
-                tdDesc.textContent = tx.reason || tx.description || tx.notes || tx.note || '-';
+                tdDesc.className = 'text-muted txn-desc';
+                const descStr = String(tx.reason || tx.description || tx.notes || tx.note || '-');
+                descStr.split(/(#\d+)/g).forEach(part => {
+                    if (!part) return;
+                    if (/^#\d+$/.test(part)) {
+                        const span = document.createElement('span');
+                        span.className = 'ltr-val num';
+                        span.textContent = part;
+                        tdDesc.appendChild(span);
+                    } else {
+                        tdDesc.appendChild(document.createTextNode(part));
+                    }
+                });
                 tr.appendChild(tdDesc);
 
                 // Date

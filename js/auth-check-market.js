@@ -23,7 +23,7 @@
         `;
 
         overlay.innerHTML = `
-            <div role="dialog"aria-modal="true"aria-labelledby="auth-dialog-title"style="
+            <div role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" style="
                 background: #ffffff;
                 border-radius: 16px;
                 max-width: 460px;
@@ -34,8 +34,7 @@
                 border: 2px solid #FF9800;
                 direction: rtl;
             ">
-                <div role="dialog"aria-modal="true"aria-labelledby="auth-dialog-title"style="font-size: 3.2rem; margin-bottom: 0.5rem;"></div>
-                <h2 id="auth-dialog-title"style="font-size: 1.35rem; font-weight: 800; color: #004D40; margin: 0 0 0.75rem 0;">تسجيل الدخول مطلوب!</h2>
+                <h2 id="auth-dialog-title" style="font-size: 1.35rem; font-weight: 800; color: #004D40; margin: 0 0 0.75rem 0;">تسجيل الدخول مطلوب!</h2>
                 <p style="font-size: 0.95rem; color: #5f6f72; line-height: 1.6; margin: 0 0 1.75rem 0;">
                     عفواً، انتهت صلاحية الجلسة الحالية أو لم يتم تسجيل الدخول بعد. يرجى التوجه لصفحة الدخول وتسجيل الدخول بحساب الماركت للمتابعة.
                 </p>
@@ -66,6 +65,12 @@
                 window.location.replace('login.html');
             };
             btn.focus();
+            overlay.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    btn.focus();
+                }
+            });
         }
     };
 

@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=25.0">
-    <link rel="stylesheet" href="css/restyle.css?v=5.0">
+    <link rel="stylesheet" href="css/restyle.css?v=9.0">
     <style>
         body.login-page-body {
             font-family: var(--font, 'IBM Plex Sans Arabic', system-ui, sans-serif);
@@ -139,11 +139,11 @@
 
         .password-eye-btn {
             position: absolute;
-            inset-inline-end: 6px;
+            inset-inline-end: 2px;
             top: 50%;
             transform: translateY(-50%);
-            width: 36px;
-            height: 36px;
+            width: 44px;
+            height: 44px;
             border: none;
             background: transparent;
             color: var(--text-secondary, #5B6B66);
@@ -261,6 +261,12 @@
             background: var(--danger-050, #FBEAE8);
             color: var(--color-danger, #B42318);
             border: 1px solid #F3C5C0;
+        }
+
+        .alert-info {
+            background: var(--info-050, #E9F1F7);
+            color: var(--color-info, #1B5E8A);
+            border: 1px solid #BFD7EA;
         }
 
         .alert-success {
@@ -393,6 +399,6 @@
     <p class="login-footer-copy" data-i18n="portal_footer">&copy; 2026 كويك سيرفيس مصر. جميع الحقوق محفوظة.</p>
 
     <script src="js/pretty-logger.js?v=46.0"></script>
-    <script type="module" src="js/login.js?v=21.0"></script>
+    <script type="module" src="js/login.js?v=22.0"></script>
 </body>
 </html>

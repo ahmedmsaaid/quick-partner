@@ -8,16 +8,18 @@
     <meta name="description"
         content="Quick Service Supermarket Logistics dashboard: Bulk catalog stock control, grocery order queue, category management, and promotional discounts.">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://firebase.googleapis.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://uzpvlmgqwpxcuvngsayb.supabase.co https://*.googleusercontent.com https://unpkg.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' https://quick-service.runasp.net https://firebase.googleapis.com https://*.googleapis.com https://www.gstatic.com wss://*.firebaseio.com https://unpkg.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://nominatim.openstreetmap.org; media-src 'self';">
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://firebase.googleapis.com https://unpkg.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://uzpvlmgqwpxcuvngsayb.supabase.co https://*.googleusercontent.com https://unpkg.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' https://quick-service.runasp.net wss://quick-service.runasp.net https://firebase.googleapis.com https://*.googleapis.com https://www.gstatic.com wss://*.firebaseio.com https://unpkg.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://nominatim.openstreetmap.org; media-src 'self';">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Supermarket Logistics - Quick Service</title>
+    <!-- Microsoft SignalR SDK -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
     <!-- Firebase JS SDK (compat) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
     <!-- Dynamic Authentication Guard -->
-    <script src="js/auth-check-market.js?v=45.0"></script>
+    <script src="js/auth-check-market.js?v=46.0"></script>
     <script src="js/pretty-logger.js?v=46.0"></script>
     <!-- Google Fonts: Cairo, Outfit and Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +28,7 @@
         href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css?v=106.0">
-    <link rel="stylesheet" href="css/restyle.css?v=8.0">
+    <link rel="stylesheet" href="css/restyle.css?v=9.0">
     <!-- Leaflet CSS & JS for Interactive Location Selection -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -109,7 +111,7 @@
     <header class="portal-header">
         <!-- Right (اليمين in RTL): Mobile Drawer Button + Store Avatar + Store Name -->
         <div class="header-right">
-            <button id="btn-mobile-sidebar-toggle" class="btn-mobile-menu" type="button" aria-label="Menu" title="القائمة"></button>
+            <button id="btn-mobile-sidebar-toggle" class="btn-mobile-menu" type="button" aria-label="Menu" title="القائمة"><svg class="hamburger-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
             <img id="header-vendor-avatar"
                 src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='%23004D40'><path d='M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h14v12z'/></svg>"
                 alt="Supermarket Avatar" class="header-vendor-avatar">
@@ -225,7 +227,7 @@
     </div>
 
     <!-- JavaScript entry point -->
-    <script type="module" src="js/market.js?v=70.0"></script>
+    <script type="module" src="js/market.js?v=71.0"></script>
 </body>
 
 </html>

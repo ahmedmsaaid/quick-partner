@@ -846,10 +846,21 @@ export function showModal(title, bodyNode, buttons = []) {
     } else {
         buttons.forEach(btnConfig => {
             const btn = createElementWithText('button', btnConfig.text, ['btn', `btn-${btnConfig.type || 'secondary'}`]);
-            btn.addEventListener('click', (e) => {
-                btnConfig.onClick(e);
-                if (btnConfig.closeOnClick !== false) {
-                    closeModal();
+            let isBusy = false;
+            btn.addEventListener('click', async (e) => {
+                if (isBusy || btn.disabled) return;
+                isBusy = true;
+                btn.disabled = true;
+                try {
+                    await btnConfig.onClick(e);
+                    if (btnConfig.closeOnClick !== false) {
+                        closeModal();
+                    }
+                } finally {
+                    isBusy = false;
+                    if (document.body.contains(btn)) {
+                        btn.disabled = false;
+                    }
                 }
             });
             footer.appendChild(btn);
@@ -1279,21 +1290,26 @@ export function renderShimmerList(container, count = 4) {
  * Mark a form input as invalid, adding CSS class and helper error message
  */
 export function setInputInvalid(inputEl, message) {
+    if (!inputEl) return;
     inputEl.classList.add('input-invalid');
     inputEl.setAttribute('aria-invalid', 'true');
 
-    let errorEl = inputEl.nextElementSibling;
-    if (errorEl && errorEl.classList.contains('validation-error-msg')) {
+    const group = inputEl.closest('.login-field, .form-group, .field');
+    const container = group || inputEl.parentNode;
+    let errorEl = container ? container.querySelector(':scope > .validation-error-msg') : null;
+    if (errorEl) {
         errorEl.textContent = message;
-    } else {
+    } else if (container) {
         errorEl = createElementWithText('span', message, ['validation-error-msg']);
-        inputEl.parentNode.insertBefore(errorEl, inputEl.nextSibling);
+        if (group) {
+            group.appendChild(errorEl);
+        } else {
+            container.insertBefore(errorEl, inputEl.nextSibling);
+        }
     }
 
     const clearStatus = () => {
-        inputEl.classList.remove('input-invalid');
-        inputEl.removeAttribute('aria-invalid');
-        if (errorEl) errorEl.remove();
+        clearInputInvalid(inputEl);
         inputEl.removeEventListener('input', clearStatus);
         inputEl.removeEventListener('change', clearStatus);
     };
@@ -1308,8 +1324,10 @@ export function clearInputInvalid(inputEl) {
     if (!inputEl) return;
     inputEl.classList.remove('input-invalid');
     inputEl.removeAttribute('aria-invalid');
-    const errorEl = inputEl.nextElementSibling;
-    if (errorEl && errorEl.classList.contains('validation-error-msg')) {
+    const group = inputEl.closest('.login-field, .form-group, .field');
+    const container = group || inputEl.parentNode;
+    const errorEl = container ? container.querySelector(':scope > .validation-error-msg') : null;
+    if (errorEl) {
         errorEl.remove();
     }
 }

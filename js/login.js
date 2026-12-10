@@ -5,9 +5,9 @@
  * Refactored to OOP Class-based architecture.
  */
 
-import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=48.0';
+import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=49.0';
 import { ApiClient } from './core.js?v=44.0';
-import { initTheme, setInputInvalid, clearInputInvalid } from './ui-utils.js?v=51.0';
+import { initTheme, setInputInvalid, clearInputInvalid } from './ui-utils.js?v=52.0';
 
 export class LoginController {
     constructor() {
@@ -214,7 +214,7 @@ export class LoginController {
                     getLanguage() === 'ar'
                         ? 'لإعادة تعيين كلمة المرور يرجى التواصل مع دعم كويك سيرفيس.'
                         : 'To reset your password, please contact Quick Service support.',
-                    'error'
+                    'info'
                 );
             });
         }
@@ -480,7 +480,11 @@ export class LoginController {
         const phone = this.normalizePhoneIdentifier(this.otpPhoneInput.value);
         const code = this.otpCodeInput.value.trim();
 
+        clearInputInvalid(this.otpPhoneInput);
+        clearInputInvalid(this.otpCodeInput);
         if (!phone || !code) {
+            if (!phone) setInputInvalid(this.otpPhoneInput, getLanguage() === 'ar' ? 'يرجى إدخال رقم الجوال' : 'Please enter phone number');
+            if (!code) setInputInvalid(this.otpCodeInput, getLanguage() === 'ar' ? 'يرجى إدخال رمز التحقق' : 'Please enter verification code');
             this.showOtpAlert(getLanguage() === 'ar' ? 'يرجى إدخال رقم الجوال ورمز التحقق' : 'Please enter phone and verification code.', 'error');
             return;
         }
@@ -629,6 +633,9 @@ export class LoginController {
             if (type === 'success') {
                 alertBox.className = 'alert-box alert-success';
                 alertIcon.textContent = '✓';
+            } else if (type === 'info') {
+                alertBox.className = 'alert-box alert-info';
+                alertIcon.textContent = 'i';
             } else {
                 alertBox.className = 'alert-box alert-error';
                 alertIcon.textContent = '!';
@@ -661,6 +668,9 @@ export class LoginController {
             if (type === 'success') {
                 alertBox.className = 'alert-box alert-success';
                 alertIcon.textContent = '✓';
+            } else if (type === 'info') {
+                alertBox.className = 'alert-box alert-info';
+                alertIcon.textContent = 'i';
             } else {
                 alertBox.className = 'alert-box alert-error';
                 alertIcon.textContent = '!';

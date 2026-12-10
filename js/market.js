@@ -5,12 +5,12 @@
  * Type = 1 (Supermarket)
  */
 
-import * as ui from './ui-utils.js?v=51.0';
-import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=48.0';
+import * as ui from './ui-utils.js?v=52.0';
+import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=49.0';
 import { ApiClient, ImageService, Logger } from './core.js?v=44.0';
 import { initFCMNotificationService } from './fcm-helper.js?v=44.0';
 import { initSignalRNotificationService, stopSignalRConnection } from './signalr-helper.js?v=43.0';
-import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=48.0';
+import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=49.0';
 import { renderSettingsTab } from './modules/market-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/market-schedules.js?v=1.2';
 import { createBranchesModule } from './modules/market-branches.js?v=1.1';
