@@ -18,7 +18,7 @@ import { createDiscountsModule } from './modules/restaurant-discounts.js?v=1.0';
 import { createOffersModule } from './modules/restaurant-offers.js?v=1.1';
 import { createProfileModule } from './modules/restaurant-profile.js?v=1.0';
 import { createChatsModule } from './modules/restaurant-chats.js?v=1.0';
-import { createMenuModule } from './modules/restaurant-menu.js?v=1.0';
+import { createMenuModule } from './modules/restaurant-menu.js?v=1.1';
 import { createOrdersModule } from './modules/restaurant-orders.js?v=1.1';
 console.log('restaurant.js module loaded');
 
@@ -53,7 +53,8 @@ let profileLoaded = false;
 let schedules = [];
 const { renderScheduleTab, refreshSchedules, deleteScheduleApi, formatScheduleTime, showScheduleModal, getDayName } = createSchedulesModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myRestaurantId, getSchedules: () => schedules, setSchedules: (v) => { schedules = v; } });
 const { renderProfileTab } = createProfileModule({ apiFetch, uploadImage, getImageUrl, ui, getLanguage, t, parseUserDescription, toggleBusyStatus, updateHeaderVendorName, getSchedules: () => schedules, refreshSchedules, deleteScheduleApi, formatScheduleTime, showScheduleModal, getDayName });
-const { refreshMenu, renderMenuTab, buildProductDiscountControl, showEditItemModal, showAddRestaurantMenuModal } = createMenuModule({ apiFetch, uploadImage, getImageUrl, parseProductDescription, ui, getLanguage, t, getOwnerId: () => myRestaurantId, getMenu: () => restaurantMenu, setMenu: (v) => { restaurantMenu = v; }, getCategories: () => categories, getDiscounts: () => discounts, getActiveTab: () => activeTab, renderActiveTab });
+let menuLoaded = false;
+const { refreshMenu, renderMenuTab, buildProductDiscountControl, showEditItemModal, showAddRestaurantMenuModal } = createMenuModule({ apiFetch, uploadImage, getImageUrl, parseProductDescription, ui, getLanguage, t, getOwnerId: () => myRestaurantId, getMenu: () => restaurantMenu, setMenu: (v) => { restaurantMenu = v; }, setMenuLoaded: (v) => { menuLoaded = v; }, getCategories: () => categories, getDiscounts: () => discounts, getActiveTab: () => activeTab, renderActiveTab });
 const { refreshOrders, updateStatus, renderQueueTab, showAcceptTimeModal, showDeclineReasonModal, renderProgressTab, showOrderDetailModal } = createOrdersModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myRestaurantId, setOwnerId: (v) => { myRestaurantId = v; }, getMenu: () => restaurantMenu, refreshMenu, getOffers: () => offers, getOrders: () => orders, setOrders: (v) => { orders = v; }, getKnownOrderIds: () => knownOrderIds, setKnownOrderIds: (v) => { knownOrderIds = v; }, mapBackendStatusToLocal, mapLocalStatusToBackend, updateBadges, checkBuzzerAlarm, renderActiveTab });
 const { renderChatsTab, renderChatRoom, openDashboardChat, stopChatPolling } = createChatsModule({ apiFetch, getImageUrl, ui, getLanguage });
 let schedulesLoaded = false;
@@ -473,6 +474,13 @@ export async function initRestaurant() {
     if (window.__qsAuthBlocked || !localStorage.getItem('qs_vendor_token')) return;
     ui.initTheme();
     initTranslations();
+    const cachedUserJson = localStorage.getItem('qs_vendor_user');
+    if (cachedUserJson) {
+        try {
+            const u = JSON.parse(cachedUserJson);
+            if (u && u.id) myRestaurantId = parseInt(u.id, 10);
+        } catch (_) { }
+    }
     updateHeaderVendorName();
     setupSidebarNavigation();
     initNotificationsSystem();
@@ -705,7 +713,25 @@ function renderActiveTab() {
     } else if (activeTab === 'progress') {
         renderProgressTab(container);
     } else if (activeTab === 'menu') {
-        renderMenuTab(container);
+        const render = () => {
+            container.replaceChildren();
+            if (isStoreClosed) {
+                const closedBanner = ui.createElementWithText('div', t('rest_closed_banner'), ['store-closed-banner']);
+                container.appendChild(closedBanner);
+            }
+            renderMenuTab(container);
+        };
+        if (restaurantMenu.length > 0 || menuLoaded) {
+            render();
+            refreshMenu().then(() => {
+                if (activeTab === 'menu') render();
+            });
+        } else {
+            ui.renderShimmerGrid(container);
+            refreshMenu().then(() => {
+                if (activeTab === 'menu') render();
+            });
+        }
     } else if (activeTab === 'schedule') {
         renderScheduleTab(container);
     } else if (activeTab === 'categories') {

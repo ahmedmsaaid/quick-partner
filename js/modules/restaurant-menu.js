@@ -14,14 +14,22 @@ export function createMenuModule({
     getOwnerId,
     getMenu,
     setMenu,
+    setMenuLoaded,
     getCategories,
     getDiscounts,
     getActiveTab,
     renderActiveTab
 }) {
     async function refreshMenu() {
-        const myRestaurantId = getOwnerId();
-        if (!myRestaurantId) return;
+        let myRestaurantId = getOwnerId();
+        if (!myRestaurantId) {
+            const userJson = localStorage.getItem('qs_vendor_user');
+            if (userJson) {
+                try { myRestaurantId = parseInt(JSON.parse(userJson).id, 10); } catch (_) { }
+            }
+        }
+        const parsedOwnerId = parseInt(myRestaurantId, 10);
+        if (!parsedOwnerId || Number.isNaN(parsedOwnerId)) return;
         try {
             const data = await apiFetch('/api/v1/products/paginate', {
                 method: 'PATCH',
@@ -30,28 +38,29 @@ export function createMenuModule({
                     pageSize: 1000,
                     enablePagination: false,
                     filters: {
-                        creatorId: myRestaurantId
+                        creatorId: parsedOwnerId
                     }
                 })
             });
-            if (data && data.result) {
+            if (data && Array.isArray(data.result)) {
                 const categories = getCategories();
                 setMenu(data.result.map(p => {
                     const parsed = parseProductDescription(p.description);
                     const matchedCategory = categories.find(c => c.id === p.categoryId);
                     const categoryName = matchedCategory ? matchedCategory.name : (parsed.category || 'Burgers');
                     return {
-                        id: p.id.toString(),
-                        name: p.name,
-                        price: p.price,
+                        id: (p.id ?? '').toString(),
+                        name: p.name || '',
+                        price: Number(p.price || 0),
                         category: categoryName,
-                        description: parsed.desc,
-                        isOutOfStock: !p.isAvailable,
+                        description: parsed.desc || '',
+                        isOutOfStock: p.isAvailable === false,
                         image: p.photo || '',
                         modifiers: [],
                         rawProduct: p
                     };
                 }));
+                if (typeof setMenuLoaded === 'function') setMenuLoaded(true);
             }
         } catch (e) {
             console.error('Failed to load menu products:', e);
@@ -99,8 +108,9 @@ export function createMenuModule({
             const restaurantMenu = getMenu();
 
             const filtered = restaurantMenu.filter(item => {
-                const matchesQuery = item.name.toLowerCase().includes(query) ||
-                    (item.description && item.description.toLowerCase().includes(query));
+                const nameStr = (item.name || '').toLowerCase();
+                const descStr = (item.description || '').toLowerCase();
+                const matchesQuery = nameStr.includes(query) || descStr.includes(query);
                 const matchesCat = selectedCat === 'all' || item.category === selectedCat;
                 return matchesQuery && matchesCat;
             });
@@ -127,8 +137,9 @@ export function createMenuModule({
                     card.appendChild(imgMock);
                 }
 
-                card.appendChild(ui.createElementWithText('strong', item.name, [], { style: 'font-size: 1.05rem; display: block; margin-bottom: 0.25rem;' }));
-                card.appendChild(ui.createElementWithText('div', `$${item.price.toFixed(2)}`, [], { style: 'font-weight: 800; color: var(--color-success); margin-bottom: 0.5rem;' }));
+                card.appendChild(ui.createElementWithText('strong', item.name || '', [], { style: 'font-size: 1.05rem; display: block; margin-bottom: 0.25rem;' }));
+                const currencyLabel = getLanguage() === 'ar' ? 'ج.م' : 'EGP';
+                card.appendChild(ui.createElementWithText('div', `${Number(item.price || 0).toFixed(2)} ${currencyLabel}`, [], { style: 'font-weight: 800; color: var(--color-success); margin-bottom: 0.5rem;' }));
                 card.appendChild(ui.createElementWithText('p', item.description || '', ['text-muted'], { style: 'font-size: 0.8rem; margin-bottom: 0.75rem; line-height: 1.4;' }));
 
                 const actions = ui.createElement('div', [], { style: 'display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.75rem;' });

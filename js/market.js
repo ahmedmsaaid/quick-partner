@@ -19,7 +19,7 @@ import { createDiscountsModule } from './modules/market-discounts.js?v=1.0';
 import { createOffersModule } from './modules/market-offers.js?v=1.1';
 import { createProfileModule } from './modules/market-profile.js?v=1.0';
 import { createChatsModule } from './modules/market-chats.js?v=1.0';
-import { createProductsModule } from './modules/market-products.js?v=1.0';
+import { createProductsModule } from './modules/market-products.js?v=1.1';
 import { createOrdersModule } from './modules/market-orders.js?v=1.0';
 console.log('market.js module loaded');
 
@@ -54,7 +54,8 @@ let profileLoaded = false;
 let schedules = [];
 const { renderScheduleTab, refreshSchedules, deleteScheduleApi, formatScheduleTime, showScheduleModal, getDayName } = createSchedulesModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myMarketId, getSchedules: () => schedules, setSchedules: (v) => { schedules = v; } });
 const { renderProfileTab } = createProfileModule({ apiFetch, uploadImage, getImageUrl, ui, getLanguage, t, parseUserDescription, toggleBusyStatus, updateHeaderVendorName, getSchedules: () => schedules, refreshSchedules, deleteScheduleApi, formatScheduleTime, showScheduleModal, getDayName });
-const { refreshProducts, renderInventoryTab, showAddProductModal, buildProductDiscountControl, showEditProductModal } = createProductsModule({ apiFetch, uploadImage, getImageUrl, parseProductDescription, ui, getLanguage, t, getOwnerId: () => myMarketId, getProducts: () => marketProducts, setProducts: (v) => { marketProducts = v; }, getCategories: () => categories, getDiscounts: () => discounts, getActiveTab: () => activeTab, renderActiveTab });
+let productsLoaded = false;
+const { refreshProducts, renderInventoryTab, showAddProductModal, buildProductDiscountControl, showEditProductModal } = createProductsModule({ apiFetch, uploadImage, getImageUrl, parseProductDescription, ui, getLanguage, t, getOwnerId: () => myMarketId, getProducts: () => marketProducts, setProducts: (v) => { marketProducts = v; }, setProductsLoaded: (v) => { productsLoaded = v; }, getCategories: () => categories, getDiscounts: () => discounts, getActiveTab: () => activeTab, renderActiveTab });
 const { refreshOrders, updateStatus, renderOrdersTab, buildOrderCard } = createOrdersModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myMarketId, setOwnerId: (v) => { myMarketId = v; }, getProducts: () => marketProducts, refreshProducts, getOffers: () => offers, getOrders: () => orders, setOrders: (v) => { orders = v; }, getKnownOrderIds: () => knownOrderIds, setKnownOrderIds: (v) => { knownOrderIds = v; }, mapBackendStatusToLocal, mapLocalStatusToBackend, updateBadges, checkBuzzerAlarm, renderActiveTab });
 const { showMarketChatSelection, renderChatsTab, renderChatRoom, openDashboardChat, stopChatPolling } = createChatsModule({ apiFetch, getImageUrl, ui, getLanguage, t });
 let schedulesLoaded = false;
@@ -637,7 +638,21 @@ function renderActiveTab() {
 
     try {
         if (activeTab === 'inventory') {
-            renderInventoryTab(container);
+            const render = () => {
+                container.replaceChildren();
+                try { renderInventoryTab(container); } catch (e) { console.error('renderInventoryTab error:', e); }
+            };
+            if (marketProducts.length > 0 || productsLoaded) {
+                render();
+                refreshProducts().then(() => {
+                    if (activeTab === 'inventory') render();
+                });
+            } else {
+                ui.renderShimmerGrid(container);
+                refreshProducts().then(() => {
+                    if (activeTab === 'inventory') render();
+                });
+            }
         } else if (activeTab === 'orders') {
             renderOrdersTab(container);
         } else if (activeTab === 'categories') {

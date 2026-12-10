@@ -14,39 +14,48 @@ export function createProductsModule({
     getOwnerId,
     getProducts,
     setProducts,
+    setProductsLoaded,
     getCategories,
     getDiscounts,
     getActiveTab,
     renderActiveTab
 }) {
     async function refreshProducts() {
-        const myMarketId = getOwnerId();
-        if (!myMarketId) return;
+        let myMarketId = getOwnerId();
+        if (!myMarketId) {
+            const userJson = localStorage.getItem('qs_vendor_user');
+            if (userJson) {
+                try { myMarketId = parseInt(JSON.parse(userJson).id, 10); } catch (_) { }
+            }
+        }
+        const parsedOwnerId = parseInt(myMarketId, 10);
+        if (!parsedOwnerId || Number.isNaN(parsedOwnerId)) return;
         try {
             const data = await apiFetch('/api/v1/products/paginate', {
                 method: 'PATCH',
                 body: JSON.stringify({
                     pageNumber: 1, pageSize: 1000, enablePagination: false,
-                    filters: { creatorId: myMarketId }
+                    filters: { creatorId: parsedOwnerId }
                 })
             });
-            if (data && data.result) {
+            if (data && Array.isArray(data.result)) {
                 const categories = getCategories();
                 setProducts(data.result.map(p => {
                     const parsed = parseProductDescription(p.description);
                     const matchedCat = categories.find(c => c.id === p.categoryId);
                     const categoryName = matchedCat ? matchedCat.name : (parsed.category || p.category || '');
                     return {
-                        id: p.id.toString(),
-                        name: p.name,
-                        price: p.price,
+                        id: (p.id ?? '').toString(),
+                        name: p.name || '',
+                        price: Number(p.price || 0),
                         category: categoryName,
-                        description: parsed.desc,
-                        isOutOfStock: !p.isAvailable,
+                        description: parsed.desc || '',
+                        isOutOfStock: p.isAvailable === false,
                         image: p.photo || '',
                         rawProduct: p
                     };
                 }));
+                if (typeof setProductsLoaded === 'function') setProductsLoaded(true);
             }
         } catch (e) { console.error('Failed to load products:', e); }
     }
