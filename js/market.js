@@ -13,7 +13,7 @@ import { initSignalRNotificationService, stopSignalRConnection } from './signalr
 import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=49.0';
 import { renderSettingsTab } from './modules/market-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/market-schedules.js?v=1.2';
-import { createBranchesModule } from './modules/market-branches.js?v=1.1';
+import { createBranchesModule } from './modules/market-branches.js?v=1.2';
 import { createCategoriesModule } from './modules/market-categories.js?v=1.0';
 import { createDiscountsModule } from './modules/market-discounts.js?v=1.0';
 import { createOffersModule } from './modules/market-offers.js?v=1.3';
