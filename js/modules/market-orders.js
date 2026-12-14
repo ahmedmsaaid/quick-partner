@@ -275,9 +275,9 @@ export function createOrdersModule({
         }
 
         if (preparingOrders.length > 0) {
-            parent.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? 'طلبات قيد التجهيز والتجميع' : 'Active Orders in Preparation', [], { style: 'margin-bottom: 1rem; font-size: 1.05rem;' }));
+            parent.appendChild(ui.createElementWithText('h3', getLanguage() === 'ar' ? 'جاهز للاستلام (بانتظار المندوب)' : 'Ready for Driver Pickup', [], { style: 'margin-bottom: 1rem; font-size: 1.05rem;' }));
             const grid = ui.createElement('div', ['analytics-grid', 'qs-orders-grid'], { style: 'margin-bottom: 2rem;' });
-            preparingOrders.forEach(ord => buildOrderCard(grid, ord));
+            preparingOrders.forEach(ord => buildOrderCard(grid, ord, true));
             parent.appendChild(grid);
         }
 
@@ -294,14 +294,9 @@ export function createOrdersModule({
         let onAccept = null;
         let acceptText = isAr ? 'تأكيد القبول' : 'Accept Order';
 
-        if (!readonly) {
-            if (ord.status === 'confirmed') {
-                acceptText = isAr ? 'ابدأ التجهيز' : 'Start Preparing';
-                onAccept = () => updateStatus(ord.id, 'preparing');
-            } else if (ord.status === 'preparing') {
-                acceptText = isAr ? 'تسليم للطيار' : 'Hand to Captain';
-                onAccept = () => updateStatus(ord.id, 'on_the_way');
-            }
+        if (!readonly && ord.status === 'confirmed') {
+            acceptText = isAr ? 'الطلب جاهز للاستلام' : 'Order Ready for Pickup';
+            onAccept = () => updateStatus(ord.id, 'preparing');
         }
 
         const cardView = ui.renderDashboardOrderCard(ord, {

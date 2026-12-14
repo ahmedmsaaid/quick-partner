@@ -19,7 +19,7 @@ import { createOffersModule } from './modules/restaurant-offers.js?v=1.3';
 import { createProfileModule } from './modules/restaurant-profile.js?v=1.0';
 import { createChatsModule } from './modules/restaurant-chats.js?v=1.0';
 import { createMenuModule } from './modules/restaurant-menu.js?v=1.2';
-import { createOrdersModule } from './modules/restaurant-orders.js?v=1.3';
+import { createOrdersModule } from './modules/restaurant-orders.js?v=1.4';
 console.log('restaurant.js module loaded');
 
 function clearInvalid(inputEl) {

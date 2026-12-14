@@ -383,8 +383,8 @@ export function createOrdersModule({
         const orders = getOrders();
 
         const columns = [
-            { title: isAr ? 'طلبات مؤكدة (جديدة)' : 'Confirmed Orders', status: 'confirmed' },
-            { title: isAr ? 'قيد الطهي والتحضير' : 'Preparing in Kitchen', status: 'preparing' },
+            { title: isAr ? 'طلبات واردة (جديدة)' : 'Incoming Orders', status: 'confirmed' },
+            { title: isAr ? 'جاهز للاستلام (بانتظار المندوب)' : 'Ready for Pickup', status: 'preparing' },
             { title: isAr ? 'في الطريق مع المندوب' : 'Out for Delivery', status: 'on_the_way' },
             { title: isAr ? 'تم التسليم بنجاح' : 'Delivered', status: 'completed' }
         ];
@@ -480,28 +480,20 @@ export function createOrdersModule({
 
                     if (col.status === 'confirmed') {
                         const actionBtn = ui.createElement('button', ['kanban-action-btn'], { type: 'button' });
-                        actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'ابدأ التحضير' : 'Start Preparing'}</span>`;
+                        actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'الطلب جاهز للاستلام' : 'Order Ready'}</span>`;
                         actionBtn.addEventListener('click', async (e) => {
                             e.stopPropagation();
                             await updateStatus(ord.id, 'preparing');
                         });
                         footer.appendChild(actionBtn);
                     } else if (col.status === 'preparing') {
-                        const actionBtn = ui.createElement('button', ['kanban-action-btn'], { type: 'button' });
-                        actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'تسليم للمندوب' : 'Hand to Driver'}</span>`;
-                        actionBtn.addEventListener('click', async (e) => {
-                            e.stopPropagation();
-                            await updateStatus(ord.id, 'on_the_way');
-                        });
-                        footer.appendChild(actionBtn);
+                        footer.appendChild(ui.createElementWithText('span', isAr ? 'جاهز — بانتظار المندوب' : 'Ready — Awaiting Driver', ['kanban-delivered-pill'], {
+                            style: 'background: #fff7ed; color: #c2410c; border: 1px solid #fdba74;'
+                        }));
                     } else if (col.status === 'on_the_way') {
-                        const actionBtn = ui.createElement('button', ['kanban-action-btn'], { type: 'button' });
-                        actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'تأكيد التسليم' : 'Confirm Delivery'}</span>`;
-                        actionBtn.addEventListener('click', async (e) => {
-                            e.stopPropagation();
-                            await updateStatus(ord.id, 'completed');
-                        });
-                        footer.appendChild(actionBtn);
+                        footer.appendChild(ui.createElementWithText('span', isAr ? 'في الطريق مع المندوب' : 'With Driver', ['kanban-delivered-pill'], {
+                            style: 'background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;'
+                        }));
                     } else if (col.status === 'completed') {
                         footer.appendChild(ui.createElementWithText('span', isAr ? 'تم التسليم' : 'Delivered', ['kanban-delivered-pill']));
                     }
@@ -509,7 +501,7 @@ export function createOrdersModule({
                     card.appendChild(footer);
 
                     card.addEventListener('click', () => {
-                        ui.showOrderDetailsModal(ord, col.status === 'confirmed' ? () => updateStatus(ord.id, 'preparing') : null, isAr ? 'ابدأ التحضير' : 'Start Preparing');
+                        ui.showOrderDetailsModal(ord, col.status === 'confirmed' ? () => updateStatus(ord.id, 'preparing') : null, isAr ? 'الطلب جاهز للاستلام' : 'Order Ready');
                     });
 
                     cardList.appendChild(card);
@@ -527,11 +519,11 @@ export function createOrdersModule({
         const isConfirmed = order && order.status === 'confirmed';
         ui.showOrderDetailsModal(order, {
             readonly: !isConfirmed,
-            acceptText: getLanguage() === 'ar' ? 'بدء التحضير' : 'Start Preparing',
+            acceptText: getLanguage() === 'ar' ? 'الطلب جاهز للاستلام' : 'Order Ready for Pickup',
             onAccept: isConfirmed ? async () => {
                 ui.stopAlarmSound();
                 await updateStatus(order.id, 'preparing', { prepTime: 20 });
-                ui.showToast(getLanguage() === 'ar' ? 'تم بدء تحضير الطلب بنجاح!' : 'Order preparation started!', 'success');
+                ui.showToast(getLanguage() === 'ar' ? 'تم تجهيز الطلب — بانتظار استلام المندوب' : 'Order marked ready for driver pickup!', 'success');
             } : null
         });
     }
