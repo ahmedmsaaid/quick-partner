@@ -7,8 +7,8 @@
 import * as ui from './ui-utils.js?v=53.0';
 import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=49.0';
 import { ApiClient, ImageService, Logger } from './core.js?v=44.0';
-import { initFCMNotificationService } from './fcm-helper.js?v=44.0';
-import { initSignalRNotificationService, stopSignalRConnection } from './signalr-helper.js?v=44.0';
+import { initFCMNotificationService } from './fcm-helper.js?v=45.0';
+import { initSignalRNotificationService, stopSignalRConnection } from './signalr-helper.js?v=45.0';
 import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=50.0';
 import { renderSettingsTab } from './modules/restaurant-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/restaurant-schedules.js?v=1.2';
@@ -607,13 +607,27 @@ export async function initRestaurant() {
     }, 5000);
 }
 
-// Check if there are new pending orders for this store to sound alarm
+// Track orders that have already triggered the approval alarm so it only rings once per order when first needing approval
+const ALERTED_ORDERS_KEY = 'qs_rest_alerted_order_ids';
+const alertedPendingOrderIds = new Set((() => {
+    try { return JSON.parse(sessionStorage.getItem(ALERTED_ORDERS_KEY) || '[]'); } catch (_) { return []; }
+})());
+function persistAlertedOrders() {
+    try { sessionStorage.setItem(ALERTED_ORDERS_KEY, JSON.stringify(Array.from(alertedPendingOrderIds).slice(-200))); } catch (_) {}
+}
+
+// Check if there is a brand-new order awaiting approval for the first time
 function checkBuzzerAlarm() {
-    const hasIncoming = orders.some(o => o.status === 'confirmed');
-    if (hasIncoming) {
-        ui.startAlarmSound();
-    } else {
+    const pendingOrders = orders.filter(o => o.status === 'confirmed');
+    if (pendingOrders.length === 0) {
         ui.stopAlarmSound();
+        return;
+    }
+    const newPending = pendingOrders.filter(o => !alertedPendingOrderIds.has(String(o.id)));
+    if (newPending.length > 0) {
+        newPending.forEach(o => alertedPendingOrderIds.add(String(o.id)));
+        persistAlertedOrders();
+        ui.startAlarmSound();
     }
 }
 

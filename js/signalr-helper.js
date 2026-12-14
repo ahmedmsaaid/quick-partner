@@ -136,12 +136,11 @@ function handleIncomingSignalRNotification(notification, onNotificationCallback)
     const title = isAr ? 'إشعار جديد' : 'New Notification';
     const fullText = creatorName ? `${creatorName}: ${message}` : message;
 
-    // 1. Play Audio Alarm
-    if (typeof ui.startAlarmSound === 'function') {
-        ui.startAlarmSound();
-    }
+    // Note: Audio alarm is controlled exclusively by checkBuzzerAlarm() when a new order
+    // actually enters 'confirmed' (awaiting approval) for the first time, preventing
+    // post-accept / status-update SignalR events from re-triggering the buzzer.
 
-    // 2. Desktop Browser Notification
+    // 1. Desktop Browser Notification
     if (typeof ui.sendDesktopNotification === 'function') {
         ui.sendDesktopNotification(title, {
             body: fullText,

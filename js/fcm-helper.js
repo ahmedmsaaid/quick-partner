@@ -250,10 +250,10 @@ function handleIncomingPushNotification(payload, onOrderRefreshCallback) {
     const title = payload.notification?.title || payload.data?.title || payload.data?.Title || t('new_order_received') || 'طلب جديد وصل!';
     const body = payload.notification?.body || payload.data?.body || payload.data?.Body || t('rest_alarm_new') || 'لديك طلب جديد في القائمة!';
 
-    // 1. Play Audio Alarm
-    ui.startAlarmSound();
+    // Note: Audio alarm is controlled exclusively by checkBuzzerAlarm() after orders refresh
+    // so only brand-new orders awaiting approval trigger the sound once.
 
-    // 2. Trigger Desktop Notification
+    // 1. Trigger Desktop Notification
     ui.sendDesktopNotification(title, {
         body: body,
         icon: payload.notification?.image || payload.data?.icon || 'assets/images/home_logo.png',
