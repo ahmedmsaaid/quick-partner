@@ -253,6 +253,60 @@ export function createOrdersModule({
         }
     }
 
+    async function markOrderReady(orderId) {
+        const idStr = orderId.toString();
+        const orders = getOrders();
+        const order = orders.find(o => o.id === idStr);
+        const prevStatus = order ? order.status : null;
+
+        recentlyUpdatedStatuses.set(idStr, { status: 'on_the_way', expiresAt: Date.now() + 20000 });
+        if (order) order.status = 'on_the_way';
+        if (typeof ui.stopAlarmSound === 'function') ui.stopAlarmSound();
+        checkBuzzerAlarm();
+        updateBadges();
+
+        try {
+            let rowVersion = order && order.rawOrder ? order.rawOrder.rowVersion : null;
+            if (!prevStatus || prevStatus === 'confirmed') {
+                const res4 = await apiFetch('/api/v1/orders/status', {
+                    method: 'PUT',
+                    body: JSON.stringify({ id: parseInt(orderId, 10), status: 4, rowVersion })
+                });
+                if (res4 && res4.result && typeof res4.result === 'object' && res4.result.rowVersion !== undefined) {
+                    rowVersion = res4.result.rowVersion;
+                } else {
+                    await refreshOrders();
+                    const refreshed = getOrders().find(o => o.id === idStr);
+                    if (refreshed && refreshed.rawOrder && refreshed.rawOrder.rowVersion !== undefined) {
+                        rowVersion = refreshed.rawOrder.rowVersion;
+                    }
+                }
+            }
+
+            await apiFetch('/api/v1/orders/status', {
+                method: 'PUT',
+                body: JSON.stringify({ id: parseInt(orderId, 10), status: 6, rowVersion })
+            });
+
+            await refreshOrders();
+            updateBadges();
+            checkBuzzerAlarm();
+            renderActiveTab();
+
+            const updatedOrder = getOrders().find(o => o.id === idStr) || order;
+            if (updatedOrder && typeof ui.printOrderReceipt === 'function') {
+                setTimeout(() => ui.printOrderReceipt(updatedOrder), 150);
+            }
+        } catch (e) {
+            recentlyUpdatedStatuses.delete(idStr);
+            if (order && prevStatus) order.status = prevStatus;
+            checkBuzzerAlarm();
+            updateBadges();
+            console.error('Failed to mark order ready:', e);
+            ui.showToast(t('error_generic') + ': ' + e.message, 'error');
+        }
+    }
+
     function renderOrdersTab(parent) {
         const orders = getOrders();
         const incomingOrders = orders.filter(o => o.status === 'confirmed');
@@ -294,9 +348,9 @@ export function createOrdersModule({
         let onAccept = null;
         let acceptText = isAr ? 'تأكيد القبول' : 'Accept Order';
 
-        if (!readonly && ord.status === 'confirmed') {
+        if (!readonly && (ord.status === 'confirmed' || ord.status === 'preparing')) {
             acceptText = isAr ? 'الطلب جاهز للاستلام' : 'Order Ready for Pickup';
-            onAccept = () => updateStatus(ord.id, 'preparing');
+            onAccept = () => markOrderReady(ord.id);
         }
 
         const cardView = ui.renderDashboardOrderCard(ord, {

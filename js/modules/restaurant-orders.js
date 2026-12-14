@@ -277,6 +277,70 @@ export function createOrdersModule({
         }
     }
 
+    async function markOrderReady(orderId) {
+        const idStr = orderId.toString();
+        const orders = getOrders();
+        const order = orders.find(o => o.id === idStr);
+        const prevStatus = order ? order.status : null;
+
+        recentlyUpdatedStatuses.set(idStr, { status: 'on_the_way', expiresAt: Date.now() + 20000 });
+        if (order) order.status = 'on_the_way';
+        if (typeof ui.stopAlarmSound === 'function') ui.stopAlarmSound();
+        checkBuzzerAlarm();
+        updateBadges();
+
+        try {
+            let rowVersion = order && order.rawOrder ? order.rawOrder.rowVersion : null;
+            // Step 1: 3 -> 4 (Preparing) if not already 4
+            if (!prevStatus || prevStatus === 'confirmed') {
+                const res4 = await apiFetch('/api/v1/orders/status', {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        id: parseInt(orderId, 10),
+                        status: 4,
+                        rowVersion: rowVersion
+                    })
+                });
+                if (res4 && res4.result && typeof res4.result === 'object' && res4.result.rowVersion !== undefined) {
+                    rowVersion = res4.result.rowVersion;
+                } else {
+                    await refreshOrders();
+                    const refreshed = getOrders().find(o => o.id === idStr);
+                    if (refreshed && refreshed.rawOrder && refreshed.rawOrder.rowVersion !== undefined) {
+                        rowVersion = refreshed.rawOrder.rowVersion;
+                    }
+                }
+            }
+
+            // Step 2: 4 -> 6 (Ready / Handed off for Captain swipe pickup)
+            await apiFetch('/api/v1/orders/status', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    id: parseInt(orderId, 10),
+                    status: 6,
+                    rowVersion: rowVersion
+                })
+            });
+
+            await refreshOrders();
+            updateBadges();
+            checkBuzzerAlarm();
+            renderActiveTab();
+
+            const updatedOrder = getOrders().find(o => o.id === idStr) || order;
+            if (updatedOrder && typeof ui.printOrderReceipt === 'function') {
+                setTimeout(() => ui.printOrderReceipt(updatedOrder), 150);
+            }
+        } catch (e) {
+            recentlyUpdatedStatuses.delete(idStr);
+            if (order && prevStatus) order.status = prevStatus;
+            checkBuzzerAlarm();
+            updateBadges();
+            console.error('Failed to mark order ready:', e);
+            ui.showToast(t('error_generic') + ': ' + e.message, 'error');
+        }
+    }
+
     function renderQueueTab(parent) {
         const orders = getOrders();
         const incomingOrders = orders.filter(o => o.status === 'confirmed');
@@ -294,10 +358,8 @@ export function createOrdersModule({
         incomingOrders.forEach(ord => {
             const onAccept = async () => {
                 ui.stopAlarmSound();
-                const prepTime = 20;
-
-                await updateStatus(ord.id, 'preparing', { prepTime });
-                ui.showToast(getLanguage() === 'ar' ? 'تم بدء تحضير الطلب بنجاح!' : 'Order preparation started!', 'success');
+                await markOrderReady(ord.id);
+                ui.showToast(getLanguage() === 'ar' ? 'تم تجهيز الطلب — جاهز لاستلام المندوب' : 'Order marked ready for driver pickup!', 'success');
 
                 const targetTabBtn = document.getElementById('rest-menu-progress') || document.getElementById('rest-menu-queue');
                 if (targetTabBtn) targetTabBtn.click();
@@ -305,7 +367,7 @@ export function createOrdersModule({
 
             const cardView = ui.renderDashboardOrderCard(ord, {
                 readonly: false,
-                acceptText: getLanguage() === 'ar' ? 'قبول وبدء التحضير' : 'Accept & Start Preparing',
+                acceptText: getLanguage() === 'ar' ? 'الطلب جاهز للاستلام' : 'Order Ready for Pickup',
                 onAccept
             });
 
@@ -483,15 +545,19 @@ export function createOrdersModule({
                         actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'الطلب جاهز للاستلام' : 'Order Ready'}</span>`;
                         actionBtn.addEventListener('click', async (e) => {
                             e.stopPropagation();
-                            await updateStatus(ord.id, 'preparing');
+                            await markOrderReady(ord.id);
                         });
                         footer.appendChild(actionBtn);
                     } else if (col.status === 'preparing') {
-                        footer.appendChild(ui.createElementWithText('span', isAr ? 'جاهز — بانتظار المندوب' : 'Ready — Awaiting Driver', ['kanban-delivered-pill'], {
-                            style: 'background: #fff7ed; color: #c2410c; border: 1px solid #fdba74;'
-                        }));
+                        const actionBtn = ui.createElement('button', ['kanban-action-btn'], { type: 'button' });
+                        actionBtn.innerHTML = `${checkSvg}<span>${isAr ? 'الطلب جاهز للاستلام' : 'Order Ready'}</span>`;
+                        actionBtn.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            await markOrderReady(ord.id);
+                        });
+                        footer.appendChild(actionBtn);
                     } else if (col.status === 'on_the_way') {
-                        footer.appendChild(ui.createElementWithText('span', isAr ? 'في الطريق مع المندوب' : 'With Driver', ['kanban-delivered-pill'], {
+                        footer.appendChild(ui.createElementWithText('span', isAr ? 'جاهز / مع المندوب' : 'Ready / With Driver', ['kanban-delivered-pill'], {
                             style: 'background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;'
                         }));
                     } else if (col.status === 'completed') {
@@ -501,7 +567,8 @@ export function createOrdersModule({
                     card.appendChild(footer);
 
                     card.addEventListener('click', () => {
-                        ui.showOrderDetailsModal(ord, col.status === 'confirmed' ? () => updateStatus(ord.id, 'preparing') : null, isAr ? 'الطلب جاهز للاستلام' : 'Order Ready');
+                        const canMarkReady = col.status === 'confirmed' || col.status === 'preparing';
+                        ui.showOrderDetailsModal(ord, canMarkReady ? () => markOrderReady(ord.id) : null, isAr ? 'الطلب جاهز للاستلام' : 'Order Ready');
                     });
 
                     cardList.appendChild(card);
@@ -516,14 +583,14 @@ export function createOrdersModule({
     }
 
     function showOrderDetailModal(order) {
-        const isConfirmed = order && order.status === 'confirmed';
+        const canMarkReady = order && (order.status === 'confirmed' || order.status === 'preparing');
         ui.showOrderDetailsModal(order, {
-            readonly: !isConfirmed,
+            readonly: !canMarkReady,
             acceptText: getLanguage() === 'ar' ? 'الطلب جاهز للاستلام' : 'Order Ready for Pickup',
-            onAccept: isConfirmed ? async () => {
+            onAccept: canMarkReady ? async () => {
                 ui.stopAlarmSound();
-                await updateStatus(order.id, 'preparing', { prepTime: 20 });
-                ui.showToast(getLanguage() === 'ar' ? 'تم تجهيز الطلب — بانتظار استلام المندوب' : 'Order marked ready for driver pickup!', 'success');
+                await markOrderReady(order.id);
+                ui.showToast(getLanguage() === 'ar' ? 'تم تجهيز الطلب — جاهز لاستلام المندوب' : 'Order marked ready for driver pickup!', 'success');
             } : null
         });
     }
