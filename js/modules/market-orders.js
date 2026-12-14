@@ -23,6 +23,7 @@ export function createOrdersModule({
     checkBuzzerAlarm,
     renderActiveTab
 }) {
+    const recentlyUpdatedStatuses = new Map();
     async function refreshOrders() {
         let myMarketId = getOwnerId();
         if (!myMarketId) {
@@ -152,6 +153,18 @@ export function createOrdersModule({
                     }
                 }
 
+                const now = Date.now();
+                fetchedOrders.forEach(o => {
+                    const recent = recentlyUpdatedStatuses.get(o.id);
+                    if (recent) {
+                        if (now > recent.expiresAt || o.status === recent.status) {
+                            recentlyUpdatedStatuses.delete(o.id);
+                        } else if (o.status === 'confirmed' && recent.status !== 'confirmed') {
+                            o.status = recent.status;
+                        }
+                    }
+                });
+
                 const prevSig = orders.map(o => `${o.id}:${o.status}`).join('|');
                 const nextSig = fetchedOrders.map(o => `${o.id}:${o.status}`).join('|');
                 const hasChanges = prevSig !== nextSig;
@@ -163,10 +176,19 @@ export function createOrdersModule({
     }
 
     async function updateStatus(orderId, localStatus) {
+        const idStr = orderId.toString();
+        const orders = getOrders();
+        const order = orders.find(o => o.id === idStr);
+        const prevStatus = order ? order.status : null;
+
+        recentlyUpdatedStatuses.set(idStr, { status: localStatus, expiresAt: Date.now() + 15000 });
+        if (order) order.status = localStatus;
+        if (typeof ui.stopAlarmSound === 'function') ui.stopAlarmSound();
+        checkBuzzerAlarm();
+        updateBadges();
+
         try {
-            const orders = getOrders();
             let backendStatus = mapLocalStatusToBackend(localStatus);
-            const order = orders.find(o => o.id === orderId.toString());
             const shouldAutoPrint = (localStatus === 'preparing' || localStatus === 'waiting_for_driver' || localStatus === 'pending_payment');
 
             const rowVersion = order && order.rawOrder ? order.rawOrder.rowVersion : null;
@@ -180,12 +202,16 @@ export function createOrdersModule({
             renderActiveTab();
 
             if (shouldAutoPrint) {
-                const updatedOrder = getOrders().find(o => o.id === orderId.toString()) || order;
+                const updatedOrder = getOrders().find(o => o.id === idStr) || order;
                 if (updatedOrder && typeof ui.printOrderReceipt === 'function') {
                     setTimeout(() => ui.printOrderReceipt(updatedOrder), 150);
                 }
             }
         } catch (e) {
+            recentlyUpdatedStatuses.delete(idStr);
+            if (order && prevStatus) order.status = prevStatus;
+            checkBuzzerAlarm();
+            updateBadges();
             console.error('Failed to update order status:', e);
             ui.showToast(t('error_generic') + ': ' + e.message, 'error');
         }

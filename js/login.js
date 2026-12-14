@@ -7,7 +7,7 @@
 
 import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=49.0';
 import { ApiClient } from './core.js?v=44.0';
-import { initTheme, setInputInvalid, clearInputInvalid } from './ui-utils.js?v=52.0';
+import { initTheme, setInputInvalid, clearInputInvalid } from './ui-utils.js?v=53.0';
 
 export class LoginController {
     constructor() {
@@ -43,6 +43,7 @@ export class LoginController {
         }
 
         this.cacheDomElements();
+        initTheme();
         this.configureDynamicRole();
         initTranslations();
         this.setupLanguageSwitcher();

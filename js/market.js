@@ -5,12 +5,12 @@
  * Type = 1 (Supermarket)
  */
 
-import * as ui from './ui-utils.js?v=52.0';
+import * as ui from './ui-utils.js?v=53.0';
 import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=49.0';
 import { ApiClient, ImageService, Logger } from './core.js?v=44.0';
 import { initFCMNotificationService } from './fcm-helper.js?v=44.0';
 import { initSignalRNotificationService, stopSignalRConnection } from './signalr-helper.js?v=44.0';
-import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=49.0';
+import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=50.0';
 import { renderSettingsTab } from './modules/market-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/market-schedules.js?v=1.2';
 import { createBranchesModule } from './modules/market-branches.js?v=1.2';
@@ -19,8 +19,8 @@ import { createDiscountsModule } from './modules/market-discounts.js?v=1.0';
 import { createOffersModule } from './modules/market-offers.js?v=1.3';
 import { createProfileModule } from './modules/market-profile.js?v=1.0';
 import { createChatsModule } from './modules/market-chats.js?v=1.0';
-import { createProductsModule } from './modules/market-products.js?v=1.1';
-import { createOrdersModule } from './modules/market-orders.js?v=1.0';
+import { createProductsModule } from './modules/market-products.js?v=1.2';
+import { createOrdersModule } from './modules/market-orders.js?v=1.1';
 console.log('market.js module loaded');
 
 function clearInvalid(inputEl) {

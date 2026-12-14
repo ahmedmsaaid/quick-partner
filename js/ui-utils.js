@@ -439,9 +439,7 @@ export function showOrderReceiptModal(order) {
         overlay.style.display = 'none';
     };
     closeBtn.addEventListener('click', closeModal);
-    overlay.onclick = (e) => {
-        if (e.target === overlay) closeModal();
-    };
+    overlay.onclick = null;
     header.appendChild(closeBtn);
     card.appendChild(header);
 
@@ -557,15 +555,38 @@ export function showOrderReceiptModal(order) {
 
     paper.appendChild(createElement('div', ['receipt-dashed-line']));
 
-    // Financial Breakdown
+    // Financial Breakdown (with clear Promo Code / Discount row)
+    const rawNotes = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
+    const promoPctMatch = rawNotes.match(/-(\d+(?:\.\d+)?)%/);
+    const detectedPromoPct = Number(order.promoPct || (promoPctMatch ? parseFloat(promoPctMatch[1]) : 0) || 0);
+    const detectedFreeDelivery = Boolean(order.hasFreeDelivery) || /free\s*delivery|توصيل\s*مجاني/i.test(rawNotes);
+    const promoCodeName = order.promoCode || (order.rawOrder && (order.rawOrder.promoCode || order.rawOrder.couponCode)) || '';
+
     const subtotalRow = createElement('div', ['receipt-meta-row']);
     subtotalRow.appendChild(createElementWithText('span', isAr ? 'المجموع الفرعي:' : 'Subtotal:'));
     subtotalRow.appendChild(createElementWithText('span', `${subtotal.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
     paper.appendChild(subtotalRow);
 
+    if (detectedPromoPct > 0) {
+        const discountVal = Number(((subtotal * detectedPromoPct) / 100).toFixed(2));
+        const promoRow = createElement('div', ['receipt-meta-row'], { style: 'color: #b45309; font-weight: 700;' });
+        const promoLabel = promoCodeName
+            ? (isAr ? `كود خصم (${promoCodeName} - ${detectedPromoPct}%):` : `Promo (${promoCodeName} - ${detectedPromoPct}%):`)
+            : (isAr ? `كود خصم (${detectedPromoPct}%):` : `Promo Discount (${detectedPromoPct}%):`);
+        promoRow.appendChild(createElementWithText('span', promoLabel));
+        promoRow.appendChild(createElementWithText('span', `- ${discountVal.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
+        paper.appendChild(promoRow);
+    }
+
     const deliveryRow = createElement('div', ['receipt-meta-row']);
     deliveryRow.appendChild(createElementWithText('span', isAr ? 'رسوم التوصيل:' : 'Delivery Fee:'));
-    deliveryRow.appendChild(createElementWithText('span', `${deliveryFee.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
+    deliveryRow.appendChild(createElementWithText(
+        'span',
+        detectedFreeDelivery
+            ? (isAr ? 'مجاني (كود خصم)' : 'Free (Promo)')
+            : `${deliveryFee.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`,
+        ['font-bold']
+    ));
     paper.appendChild(deliveryRow);
 
     const finalTotal = parseFloat(order.finalTotal || order.totalPrice || (order.rawOrder && order.rawOrder.totalPrice) || (subtotal + deliveryFee) || 0);
@@ -587,12 +608,15 @@ export function showOrderReceiptModal(order) {
     }));
     paper.appendChild(payRow);
 
-    // Notes if present
-    const notes = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
-    if (notes) {
+    // Clean customer notes (strip raw auto-appended -XX% tag if already shown as Promo row)
+    const cleanedNotes = rawNotes
+        .replace(/\(?\s*-\d+(?:\.\d+)?%\s*\)?/g, '')
+        .replace(/^\s*[-|•,:]+\s*|\s*[-|•,:]+\s*$/g, '')
+        .trim();
+    if (cleanedNotes) {
         const notesBox = createElement('div', ['receipt-notes-box']);
         notesBox.appendChild(createElementWithText('div', isAr ? 'ملاحظات العميل:' : 'Customer Notes:', ['font-bold']));
-        notesBox.appendChild(createElementWithText('div', notes));
+        notesBox.appendChild(createElementWithText('div', cleanedNotes));
         paper.appendChild(notesBox);
     }
 
@@ -756,12 +780,8 @@ export function showFullScreenOrderAlert(orderCode = '', onAcknowledgeCallback =
         };
     }
 
-    // Dismiss when clicking outside the card on the backdrop
-    overlay.onclick = (e) => {
-        if (e.target === overlay) {
-            closeAlert();
-        }
-    };
+    // Prevent accidental dismissal when clicking outside the alert card
+    overlay.onclick = null;
 
     overlay.classList.remove('hidden');
 }
@@ -867,10 +887,8 @@ export function showModal(title, bodyNode, buttons = []) {
         });
     }
 
-    // Backdrop click to close
-    overlay.onclick = (e) => {
-        if (e.target === overlay) closeModal();
-    };
+    // Prevent accidental modal close when clicking on empty backdrop
+    overlay.onclick = null;
 
     const titleId = 'modal-dialog-title';
     titleEl.id = titleId;
@@ -1359,26 +1377,31 @@ export function toggleTheme() {
 }
 
 export function updateThemeButtonsUI(theme) {
-    const btns = document.querySelectorAll('.btn-theme-toggle');
+    const btns = document.querySelectorAll('.btn-theme-toggle, #btn-theme-toggle');
+    const isAr = (typeof getLanguage === 'function' ? getLanguage() : (localStorage.getItem('portal_lang') || 'ar')) === 'ar';
     btns.forEach(btn => {
         const labelEl = btn.querySelector('.theme-btn-label') || btn.querySelector('#mobile-drawer-theme-text');
         if (labelEl) {
-            const isAr = (typeof getLanguage === 'function' ? getLanguage() : (localStorage.getItem('portal_lang') || 'ar')) === 'ar';
             labelEl.textContent = theme === 'dark' ? (isAr ? 'الوضع الفاتح' : 'Light Mode') : (isAr ? 'الوضع الليلي' : 'Dark Mode');
+        } else if (btn.querySelector('svg')) {
+            btn.setAttribute('aria-label', theme === 'dark' ? (isAr ? 'الوضع الفاتح' : 'Light Mode') : (isAr ? 'الوضع الليلي' : 'Dark Mode'));
+            btn.innerHTML = theme === 'dark'
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+                : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
         } else {
-            btn.textContent = theme === 'dark' ? 'فاتح' : 'داكن';
+            btn.textContent = theme === 'dark' ? (isAr ? 'فاتح' : 'Light') : (isAr ? 'داكن' : 'Dark');
         }
         btn.title = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
     });
 }
 
 export function wireThemeToggleButtons() {
-    const btns = document.querySelectorAll('.btn-theme-toggle');
+    const btns = document.querySelectorAll('.btn-theme-toggle, #btn-theme-toggle');
     btns.forEach(btn => {
         const newBtn = btn.cloneNode(true);
         if (btn.parentNode) btn.parentNode.replaceChild(newBtn, btn);
     });
-    const freshBtns = document.querySelectorAll('.btn-theme-toggle');
+    const freshBtns = document.querySelectorAll('.btn-theme-toggle, #btn-theme-toggle');
     freshBtns.forEach(btn => {
         btn.addEventListener('click', () => toggleTheme());
     });
@@ -2089,13 +2112,20 @@ export function showOrderDetailsModal(order, onAcceptCallback = null, customAcce
     modalContainer.style.padding = '0';
     modalContainer.style.maxWidth = '480px';
     modalContainer.style.width = '100%';
-    modalContainer.style.maxHeight = '92vh';
+    modalContainer.style.maxHeight = '88dvh';
     modalContainer.style.overflowY = 'auto';
+    modalContainer.style.webkitOverflowScrolling = 'touch';
+    modalContainer.style.overscrollBehavior = 'contain';
+    modalContainer.style.touchAction = 'pan-y';
+    modalContainer.style.margin = 'auto';
 
-    // Click outside backdrop to close
-    overlay.onclick = (e) => {
-        if (e.target === overlay) closeModal();
-    };
+    overlay.style.overflowY = 'auto';
+    overlay.style.webkitOverflowScrolling = 'touch';
+    overlay.style.alignItems = 'flex-start';
+    overlay.style.padding = '16px';
+
+    // Prevent accidental modal close when clicking outside on empty backdrop
+    overlay.onclick = null;
 
     const orderView = renderOrderView(order, {
         showHeader: true,

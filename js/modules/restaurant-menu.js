@@ -214,15 +214,18 @@ export function createMenuModule({
         const select = ui.createElement('select', ['select-input'], { style: 'width: 100%; font-size: 0.85rem;' });
         select.appendChild(ui.createElementWithText('option', isAr ? '-- بدون خصم --' : '-- No Discount --', [], { value: '' }));
 
+        // Only percentage product discounts (type === 0) can be applied to products; exclude Free Delivery (type === 1)
+        const productDiscounts = discounts.filter(d => Number(d.type ?? 0) !== 1);
+
         let activeId = '';
         if (currentDiscountIds && currentDiscountIds.length > 0) {
             activeId = currentDiscountIds[0].toString();
-        } else if (currentDiscountPct && discounts.length > 0) {
-            const found = discounts.find(d => d.percentage === currentDiscountPct);
+        } else if (currentDiscountPct && productDiscounts.length > 0) {
+            const found = productDiscounts.find(d => Number(d.percentage) === Number(currentDiscountPct));
             if (found) activeId = found.id.toString();
         }
 
-        discounts.forEach(d => {
+        productDiscounts.forEach(d => {
             const opt = ui.createElementWithText('option', `${d.name} (${d.percentage}%)`, [], { value: d.id.toString() });
             if (d.id.toString() === activeId) opt.selected = true;
             select.appendChild(opt);
@@ -429,7 +432,7 @@ export function createMenuModule({
                         await apiFetch('/api/v1/products', {
                             method: 'PUT',
                             body: JSON.stringify({
-                                id: parseInt(item.id),
+                                id: parseInt(item.id, 10),
                                 name: newName,
                                 englishName: newEnglishName,
                                 photo: newPhoto,
@@ -441,7 +444,6 @@ export function createMenuModule({
                                 size: null,
                                 type: 0,
                                 categoryId: categoryId,
-                                creatorId: item.rawProduct ? item.rawProduct.creatorId : (myRestaurantId || 0),
                                 discountIds: resolvedDiscountIds
                             })
                         });

@@ -260,7 +260,9 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             const d = res?.result || {};
 
             const totalSalesVal = Number(d.totalSales ?? d.totalRevenue ?? d.totalSalesAmount ?? 0);
-            const appFee = Number(d.quickCommission ?? 0);
+            const hasCommissionField = d.quickCommission !== undefined || d.commission !== undefined;
+            const appFee = Number(d.quickCommission ?? d.commission ?? 0);
+            const settledVal = Number(d.settledAmount ?? 0);
             const duePayoutVal = Number(d.remainingDues ?? d.duePayout ?? 0);
             const deliveredCount = d.completedOrdersCount ?? d.ordersCount ?? 0;
 
@@ -280,23 +282,32 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
                 accentClass: 'accent-green'
             }));
 
-            kpiGrid.appendChild(createKpiCard({
-                icon: '',
-                label: t('merchant_kpi_commission'),
-                value: formatCurrency(appFee),
-                subtext: t('stat_commission_desc'),
-                accentClass: 'accent-orange'
-            }));
+            if (hasCommissionField) {
+                kpiGrid.appendChild(createKpiCard({
+                    icon: '',
+                    label: t('merchant_kpi_commission'),
+                    value: formatCurrency(appFee),
+                    subtext: t('stat_commission_desc'),
+                    accentClass: 'accent-orange'
+                }));
 
-            // Net Merchant Earnings
-            const netEarnings = Math.max(0, totalSalesVal - appFee);
-            kpiGrid.appendChild(createKpiCard({
-                icon: '',
-                label: getLanguage() === 'ar' ? 'صافي أرباح المتجر' : 'Net Store Earnings',
-                value: formatCurrency(netEarnings),
-                subtext: getLanguage() === 'ar' ? 'الأرباح بعد خصم عمولة المنصة' : 'Earnings after platform fees',
-                accentClass: 'accent-teal'
-            }));
+                const netEarnings = Math.max(0, totalSalesVal - appFee);
+                kpiGrid.appendChild(createKpiCard({
+                    icon: '',
+                    label: getLanguage() === 'ar' ? 'صافي أرباح المتجر' : 'Net Store Earnings',
+                    value: formatCurrency(netEarnings),
+                    subtext: getLanguage() === 'ar' ? 'الأرباح بعد خصم عمولة المنصة' : 'Earnings after platform fees',
+                    accentClass: 'accent-teal'
+                }));
+            } else {
+                kpiGrid.appendChild(createKpiCard({
+                    icon: '',
+                    label: getLanguage() === 'ar' ? 'المبالغ المسوّاة' : 'Settled Amount',
+                    value: formatCurrency(settledVal),
+                    subtext: getLanguage() === 'ar' ? 'إجمالي المبالغ التي تم صرفها' : 'Total payouts settled',
+                    accentClass: 'accent-teal'
+                }));
+            }
 
             kpiGrid.appendChild(createKpiCard({
                 icon: '',

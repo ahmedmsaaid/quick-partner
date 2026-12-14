@@ -30,8 +30,50 @@
         }
 
         [data-theme="dark"] body.login-page-body {
-            background-color: var(--bg, #0E1614);
-            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-color: #0B1210;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            color: #F1F5F4;
+        }
+
+        [data-theme="dark"] .login-box {
+            background: #131E1B;
+            border-color: #243631;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="dark"] .login-heading {
+            color: #F1F5F4;
+        }
+
+        [data-theme="dark"] .login-field label,
+        [data-theme="dark"] .remember-label,
+        [data-theme="dark"] .login-util-btn {
+            color: #B4C4BF;
+        }
+
+        [data-theme="dark"] .login-input {
+            background: #0E1715 !important;
+            border-color: #2B403A !important;
+            color: #F1F5F4 !important;
+        }
+
+        [data-theme="dark"] .login-input::placeholder {
+            color: #6B7F79;
+        }
+
+        [data-theme="dark"] .password-eye-btn {
+            color: #9FB2AC;
+        }
+
+        [data-theme="dark"] .password-eye-btn:hover,
+        [data-theme="dark"] .login-util-btn:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        [data-theme="dark"] .login-footer-copy,
+        [data-theme="dark"] .forgot-btn {
+            color: #7D918B;
         }
 
         .login-shell {
@@ -405,13 +447,13 @@
 
     <div class="login-bottom-bar">
         <button id="btn-lang-toggle" class="login-util-btn" type="button">English</button>
-        <button id="btn-theme-toggle" class="login-util-btn" type="button" title="Toggle Theme">
+        <button id="btn-theme-toggle" class="login-util-btn btn-theme-toggle" type="button" title="Toggle Theme">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
     </div>
     <p class="login-footer-copy" data-i18n="portal_footer">&copy; 2026 كويك سيرفيس مصر. جميع الحقوق محفوظة.</p>
 
     <script src="js/pretty-logger.js?v=46.0"></script>
-    <script type="module" src="js/login.js?v=22.0"></script>
+    <script type="module" src="js/login.js?v=23.0"></script>
 </body>
 </html>
