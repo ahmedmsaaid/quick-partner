@@ -18,7 +18,7 @@ import { createDiscountsModule } from './modules/restaurant-discounts.js?v=1.0';
 import { createOffersModule } from './modules/restaurant-offers.js?v=1.3';
 import { createProfileModule } from './modules/restaurant-profile.js?v=1.0';
 import { createChatsModule } from './modules/restaurant-chats.js?v=1.0';
-import { createMenuModule } from './modules/restaurant-menu.js?v=1.2';
+import { createMenuModule } from './modules/restaurant-menu.js?v=1.3';
 import { createOrdersModule } from './modules/restaurant-orders.js?v=1.5';
 console.log('restaurant.js module loaded');
 
@@ -577,8 +577,8 @@ export async function initRestaurant() {
     try {
         const container = document.getElementById('rest-tab-container');
         if (container) ui.renderShimmerGrid(container);
+        await refreshCategories();
         await Promise.all([
-            refreshCategories(),
             refreshMenu(),
             refreshOrders(),
             refreshDiscounts(),

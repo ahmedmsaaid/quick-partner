@@ -152,24 +152,29 @@ export function createMenuModule({
                 switchInput.addEventListener('change', async (e) => {
                     const isChecked = e.target.checked;
                     try {
-                        const matchedCategory = getCategories().find(c => c.name === item.category);
-                        const categoryId = matchedCategory ? matchedCategory.id : 3;
-                        await apiFetch('/api/v1/products', {
+                        const matchedCategory = getCategories().find(c => c.id === item.rawProduct?.categoryId || c.name === item.category);
+                        const categoryId = Number(item.rawProduct?.categoryId) || (matchedCategory ? matchedCategory.id : 0);
+                        const toggleRes = await apiFetch('/api/v1/products', {
                             method: 'PUT',
                             body: JSON.stringify({
-                                id: parseInt(item.id),
+                                id: parseInt(item.id, 10),
                                 name: item.name,
-                                photo: item.image,
-                                description: item.description,
-                                quantity: isChecked ? 999 : 0,
-                                limit: false,
-                                price: item.price,
-                                size: null,
-                                type: 0,
+                                englishName: item.rawProduct?.englishName || null,
+                                photo: item.rawProduct?.photo ?? item.image ?? '',
+                                description: item.description || '',
+                                englishDescription: item.rawProduct?.englishDescription || null,
+                                quantity: isChecked ? (Number(item.rawProduct?.quantity) > 0 ? Number(item.rawProduct.quantity) : 999) : 0,
+                                limit: Boolean(item.rawProduct?.limit ?? false),
+                                price: Number(item.price),
+                                size: item.rawProduct?.size ?? null,
+                                type: item.rawProduct?.type ?? 0,
                                 categoryId: categoryId,
-                                discountIds: []
+                                discountIds: Array.isArray(item.rawProduct?.discountIds) ? item.rawProduct.discountIds : []
                             })
                         });
+                        if (toggleRes && toggleRes.success === false) {
+                            throw new Error(toggleRes.message || (getLanguage() === 'ar' ? 'تعذر تحديث حالة التوفر' : 'Failed to update availability'));
+                        }
                         item.isOutOfStock = !isChecked;
                         renderActiveTab();
                     } catch (err) {
@@ -311,16 +316,32 @@ export function createMenuModule({
 
         modalBody.appendChild(ui.createElementWithText('label', t('rest_add_modal_category'), [], { style: 'font-size: 0.85rem;' }));
         const catSel = ui.createElement('select', ['select-input'], { style: 'width: 100%' });
+        const rawCatId = Number(item.rawProduct?.categoryId) || 0;
+        let hasCurrentCatOption = false;
         if (categories.length === 0) {
-            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_burgers'), [], { value: 'Burgers' }));
-            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_sides'), [], { value: 'Sides' }));
-            catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_beverages'), [], { value: 'Beverages' }));
+            if (rawCatId > 0) {
+                catSel.appendChild(ui.createElementWithText('option', item.category || `#${rawCatId}`, [], { value: String(rawCatId) }));
+                hasCurrentCatOption = true;
+            } else {
+                catSel.appendChild(ui.createElementWithText('option', t('rest_menu_cat_burgers'), [], { value: '' }));
+            }
         } else {
             categories.forEach(c => {
-                catSel.appendChild(ui.createElementWithText('option', c.name, [], { value: c.name }));
+                const cId = String(c.id);
+                if (rawCatId > 0 && Number(c.id) === rawCatId) hasCurrentCatOption = true;
+                catSel.appendChild(ui.createElementWithText('option', c.name, [], { value: cId }));
             });
+            if (rawCatId > 0 && !hasCurrentCatOption) {
+                catSel.appendChild(ui.createElementWithText('option', item.category || `#${rawCatId}`, [], { value: String(rawCatId) }));
+                hasCurrentCatOption = true;
+            }
         }
-        catSel.value = item.category || 'Burgers';
+        if (hasCurrentCatOption && rawCatId > 0) {
+            catSel.value = String(rawCatId);
+        } else {
+            const matchedByName = categories.find(c => c.name === item.category);
+            if (matchedByName) catSel.value = String(matchedByName.id);
+        }
         modalBody.appendChild(catSel);
 
         modalBody.appendChild(ui.createElementWithText('label', t('rest_add_modal_image'), [], { style: 'font-size: 0.85rem;' }));
@@ -376,20 +397,26 @@ export function createMenuModule({
                     const newDescText = descIn.value.trim();
                     const newEnglishDesc = engDescIn.value.trim() || null;
 
+                    // Clear previous validation states before re-validating
+                    [nameIn, priceIn, descIn, qtyIn].forEach(el => {
+                        if (typeof ui.clearInputInvalid === 'function') {
+                            ui.clearInputInvalid(el);
+                        } else {
+                            el.classList.remove('input-invalid');
+                        }
+                    });
+                    modalBody.querySelectorAll('.validation-error-msg').forEach(el => el.remove());
+
                     let isValid = true;
                     if (!newName) {
                         ui.setInputInvalid(nameIn, getLanguage() === 'ar' ? 'الاسم مطلوب' : 'Name is required');
                         isValid = false;
                     }
-                    if (!priceVal || parseFloat(priceVal) <= 0) {
+                    if (!priceVal || Number.isNaN(parseFloat(priceVal)) || parseFloat(priceVal) <= 0) {
                         ui.setInputInvalid(priceIn, getLanguage() === 'ar' ? 'السعر يجب أن يكون أكبر من 0' : 'Price must be greater than 0');
                         isValid = false;
                     }
-                    if (!newDescText) {
-                        ui.setInputInvalid(descIn, getLanguage() === 'ar' ? 'الوصف مطلوب' : 'Description is required');
-                        isValid = false;
-                    }
-                    if (!qtyVal || parseInt(qtyVal) < 0) {
+                    if (qtyVal === '' || Number.isNaN(parseInt(qtyVal, 10)) || parseInt(qtyVal, 10) < 0) {
                         ui.setInputInvalid(qtyIn, getLanguage() === 'ar' ? 'الكمية يجب أن تكون 0 أو أكثر' : 'Quantity must be 0 or more');
                         isValid = false;
                     }
@@ -397,13 +424,15 @@ export function createMenuModule({
                     if (!isValid) return;
 
                     const newPrice = parseFloat(priceVal);
-                    const quantity = parseInt(qtyVal);
+                    const quantity = parseInt(qtyVal, 10);
                     const newPhoto = uploadedPhotoKey;
-                    const selectedCatName = catSel.value;
-                    const matchedCategory = getCategories().find(c => c.name === selectedCatName);
-                    const categoryId = matchedCategory ? matchedCategory.id : 3;
+                    const selectedCatId = parseInt(catSel.value, 10);
+                    const matchedCategory = getCategories().find(c => Number(c.id) === selectedCatId);
+                    const categoryId = (!Number.isNaN(selectedCatId) && selectedCatId > 0)
+                        ? selectedCatId
+                        : (Number(item.rawProduct?.categoryId) || 0);
+                    const selectedCatName = matchedCategory ? matchedCategory.name : (item.category || '');
                     const resolvedDiscountIds = await discountCtrl.resolveDiscountIds();
-                    const myRestaurantId = getOwnerId();
 
                     const originalMenu = [...getMenu()];
                     const current = getMenu();
@@ -420,6 +449,13 @@ export function createMenuModule({
                             isOutOfStock: quantity === 0,
                             rawProduct: {
                                 ...current[index].rawProduct,
+                                name: newName,
+                                englishName: newEnglishName,
+                                description: newDescText,
+                                englishDescription: newEnglishDesc,
+                                photo: newPhoto,
+                                price: newPrice,
+                                categoryId: categoryId,
                                 quantity: quantity,
                                 discountIds: resolvedDiscountIds
                             }
@@ -429,7 +465,7 @@ export function createMenuModule({
                     ui.closeModal();
 
                     try {
-                        await apiFetch('/api/v1/products', {
+                        const updateRes = await apiFetch('/api/v1/products', {
                             method: 'PUT',
                             body: JSON.stringify({
                                 id: parseInt(item.id, 10),
@@ -439,14 +475,17 @@ export function createMenuModule({
                                 description: newDescText,
                                 englishDescription: newEnglishDesc,
                                 quantity: quantity,
-                                limit: false,
+                                limit: Boolean(item.rawProduct?.limit ?? false),
                                 price: newPrice,
-                                size: null,
-                                type: 0,
+                                size: item.rawProduct?.size ?? null,
+                                type: item.rawProduct?.type ?? 0,
                                 categoryId: categoryId,
                                 discountIds: resolvedDiscountIds
                             })
                         });
+                        if (updateRes && updateRes.success === false) {
+                            throw new Error(updateRes.message || (getLanguage() === 'ar' ? 'رفض الخادم تحديث المنتج' : 'Server rejected product update'));
+                        }
                         ui.showToast(getLanguage() === 'ar' ? 'تم تحديث المنتج بنجاح' : 'Product updated successfully', 'success');
                         await refreshMenu();
                         if (getActiveTab() === 'menu') renderActiveTab();
@@ -469,9 +508,12 @@ export function createMenuModule({
                         ui.closeModal();
 
                         try {
-                            await apiFetch(`/api/v1/products/${item.id}`, {
+                            const delRes = await apiFetch(`/api/v1/products/${item.id}`, {
                                 method: 'DELETE'
                             });
+                            if (delRes && delRes.success === false) {
+                                throw new Error(delRes.message || (getLanguage() === 'ar' ? 'رفض الخادم حذف المنتج' : 'Server rejected product deletion'));
+                            }
                             ui.showToast(getLanguage() === 'ar' ? 'تم حذف المنتج بنجاح' : 'Product deleted successfully', 'success');
                             await refreshMenu();
                             if (getActiveTab() === 'menu') renderActiveTab();
@@ -676,7 +718,7 @@ export function createMenuModule({
                     ui.closeModal();
 
                     try {
-                        await apiFetch('/api/v1/products', {
+                        const createRes = await apiFetch('/api/v1/products', {
                             method: 'POST',
                             body: JSON.stringify({
                                 id: 0,
@@ -695,6 +737,9 @@ export function createMenuModule({
                                 discountIds: resolvedDiscountIds
                             })
                         });
+                        if (createRes && createRes.success === false) {
+                            throw new Error(createRes.message || (getLanguage() === 'ar' ? 'رفض الخادم إضافة المنتج' : 'Server rejected product creation'));
+                        }
                         ui.showToast(getLanguage() === 'ar' ? 'تمت إضافة الوجبة بنجاح' : 'Dish added successfully', 'success');
                         await refreshMenu();
                         if (getActiveTab() === 'menu') renderActiveTab();

@@ -19,7 +19,7 @@ import { createDiscountsModule } from './modules/market-discounts.js?v=1.0';
 import { createOffersModule } from './modules/market-offers.js?v=1.3';
 import { createProfileModule } from './modules/market-profile.js?v=1.0';
 import { createChatsModule } from './modules/market-chats.js?v=1.0';
-import { createProductsModule } from './modules/market-products.js?v=1.2';
+import { createProductsModule } from './modules/market-products.js?v=1.3';
 import { createOrdersModule } from './modules/market-orders.js?v=1.4';
 console.log('market.js module loaded');
 

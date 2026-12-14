@@ -162,22 +162,27 @@ export function createProductsModule({
                 switchInput.addEventListener('change', async (e) => {
                     const isChecked = e.target.checked;
                     try {
-                        await apiFetch('/api/v1/products', {
+                        const toggleRes = await apiFetch('/api/v1/products', {
                             method: 'PUT',
                             body: JSON.stringify({
-                                id: parseInt(item.id),
+                                id: parseInt(item.id, 10),
                                 name: item.name,
-                                photo: item.image,
-                                description: item.description,
-                                quantity: isChecked ? 999 : 0,
-                                limit: false,
-                                price: item.price,
-                                size: null,
-                                type: 1,
-                                categoryId: item.rawProduct ? item.rawProduct.categoryId : 0,
-                                discountIds: []
+                                englishName: item.rawProduct?.englishName || null,
+                                photo: item.rawProduct?.photo ?? item.image ?? '',
+                                description: item.description || '',
+                                englishDescription: item.rawProduct?.englishDescription || null,
+                                quantity: isChecked ? (Number(item.rawProduct?.quantity) > 0 ? Number(item.rawProduct.quantity) : 999) : 0,
+                                limit: Boolean(item.rawProduct?.limit ?? false),
+                                price: Number(item.price),
+                                size: item.rawProduct?.size ?? null,
+                                type: item.rawProduct?.type ?? 1,
+                                categoryId: Number(item.rawProduct?.categoryId) || 0,
+                                discountIds: Array.isArray(item.rawProduct?.discountIds) ? item.rawProduct.discountIds : []
                             })
                         });
+                        if (toggleRes && toggleRes.success === false) {
+                            throw new Error(toggleRes.message || (getLanguage() === 'ar' ? 'تعذر تحديث حالة التوفر' : 'Failed to update availability'));
+                        }
                         item.isOutOfStock = !isChecked;
                         renderActiveTab();
                     } catch (err) {
@@ -498,12 +503,29 @@ export function createProductsModule({
 
         modalBody.appendChild(ui.createElementWithText('label', t('mkt_add_modal_category'), [], { style: 'font-size: 0.85rem;' }));
         const catSel = ui.createElement('select', ['select-input'], { style: 'width: 100%' });
+        const rawCatId = Number(item.rawProduct?.categoryId) || 0;
+        let hasCurrentCatOption = false;
         if (categories.length === 0) {
-            ['Dairy', 'Bakery', 'Canned', 'Produce', 'Beverages'].forEach(c => catSel.appendChild(ui.createElementWithText('option', c, [], { value: c })));
+            if (rawCatId > 0) {
+                catSel.appendChild(ui.createElementWithText('option', item.category || `#${rawCatId}`, [], { value: String(rawCatId) }));
+                hasCurrentCatOption = true;
+            }
         } else {
-            categories.forEach(c => catSel.appendChild(ui.createElementWithText('option', c.name, [], { value: c.name })));
+            categories.forEach(c => {
+                if (rawCatId > 0 && Number(c.id) === rawCatId) hasCurrentCatOption = true;
+                catSel.appendChild(ui.createElementWithText('option', c.name, [], { value: String(c.id) }));
+            });
+            if (rawCatId > 0 && !hasCurrentCatOption) {
+                catSel.appendChild(ui.createElementWithText('option', item.category || `#${rawCatId}`, [], { value: String(rawCatId) }));
+                hasCurrentCatOption = true;
+            }
         }
-        catSel.value = item.category || '';
+        if (hasCurrentCatOption && rawCatId > 0) {
+            catSel.value = String(rawCatId);
+        } else {
+            const matchedByName = categories.find(c => c.name === item.category);
+            if (matchedByName) catSel.value = String(matchedByName.id);
+        }
         modalBody.appendChild(catSel);
 
         modalBody.appendChild(ui.createElementWithText('label', t('mkt_add_modal_image'), [], { style: 'font-size: 0.85rem;' }));
@@ -550,20 +572,25 @@ export function createProductsModule({
                     const newDescText = descIn.value.trim();
                     const newEnglishDesc = engDescIn.value.trim() || null;
 
+                    [nameIn, priceIn, descIn, qtyIn].forEach(el => {
+                        if (typeof ui.clearInputInvalid === 'function') {
+                            ui.clearInputInvalid(el);
+                        } else {
+                            el.classList.remove('input-invalid');
+                        }
+                    });
+                    modalBody.querySelectorAll('.validation-error-msg').forEach(el => el.remove());
+
                     let isValid = true;
                     if (!newName) {
                         ui.setInputInvalid(nameIn, getLanguage() === 'ar' ? 'الاسم مطلوب' : 'Name is required');
                         isValid = false;
                     }
-                    if (!priceVal || parseFloat(priceVal) <= 0) {
+                    if (!priceVal || Number.isNaN(parseFloat(priceVal)) || parseFloat(priceVal) <= 0) {
                         ui.setInputInvalid(priceIn, getLanguage() === 'ar' ? 'السعر يجب أن يكون أكبر من 0' : 'Price must be greater than 0');
                         isValid = false;
                     }
-                    if (!newDescText) {
-                        ui.setInputInvalid(descIn, getLanguage() === 'ar' ? 'الوصف مطلوب' : 'Description is required');
-                        isValid = false;
-                    }
-                    if (!qtyVal || parseInt(qtyVal) < 0) {
+                    if (qtyVal === '' || Number.isNaN(parseInt(qtyVal, 10)) || parseInt(qtyVal, 10) < 0) {
                         ui.setInputInvalid(qtyIn, getLanguage() === 'ar' ? 'الكمية يجب أن تكون 0 أو أكثر' : 'Quantity must be 0 or more');
                         isValid = false;
                     }
@@ -571,32 +598,38 @@ export function createProductsModule({
                     if (!isValid) return;
 
                     const newPrice = parseFloat(priceVal);
-                    const quantity = parseInt(qtyVal);
-                    const selectedCatName = catSel.value;
-                    const matchedCat = getCategories().find(c => c.name === selectedCatName);
-                    const categoryId = matchedCat ? matchedCat.id : (item.rawProduct ? item.rawProduct.categoryId : 0);
+                    const quantity = parseInt(qtyVal, 10);
+                    const selectedCatId = parseInt(catSel.value, 10);
+                    const matchedCat = getCategories().find(c => Number(c.id) === selectedCatId);
+                    const categoryId = (!Number.isNaN(selectedCatId) && selectedCatId > 0)
+                        ? selectedCatId
+                        : (Number(item.rawProduct?.categoryId) || 0);
+                    const selectedCatName = matchedCat ? matchedCat.name : (item.category || '');
                     const resolvedDiscountIds = await discountCtrl.resolveDiscountIds();
-                    const myMarketId = getOwnerId();
 
                     const originalProducts = [...getProducts()];
                     const current = getProducts();
                     const index = current.findIndex(p => p.id === item.id);
                     if (index !== -1) {
-                        current[index] = { ...current[index], name: newName, price: newPrice, category: selectedCatName, description: newDescText, image: uploadedPhotoKey, isOutOfStock: quantity === 0, rawProduct: { ...current[index].rawProduct, quantity, discountIds: resolvedDiscountIds } };
+                        current[index] = { ...current[index], name: newName, price: newPrice, category: selectedCatName, description: newDescText, image: uploadedPhotoKey, isOutOfStock: quantity === 0, rawProduct: { ...current[index].rawProduct, name: newName, englishName: newEnglishName, description: newDescText, englishDescription: newEnglishDesc, photo: uploadedPhotoKey, price: newPrice, categoryId, quantity, discountIds: resolvedDiscountIds } };
                         renderActiveTab();
                     }
                     ui.closeModal();
 
                     try {
-                        await apiFetch('/api/v1/products', {
+                        const updateRes = await apiFetch('/api/v1/products', {
                             method: 'PUT',
                             body: JSON.stringify({
                                 id: parseInt(item.id, 10), name: newName, englishName: newEnglishName, photo: uploadedPhotoKey,
-                                description: newDescText, englishDescription: newEnglishDesc, quantity, limit: false, price: newPrice,
-                                size: null, type: 1, categoryId,
+                                description: newDescText, englishDescription: newEnglishDesc, quantity,
+                                limit: Boolean(item.rawProduct?.limit ?? false), price: newPrice,
+                                size: item.rawProduct?.size ?? null, type: item.rawProduct?.type ?? 1, categoryId,
                                 discountIds: resolvedDiscountIds
                             })
                         });
+                        if (updateRes && updateRes.success === false) {
+                            throw new Error(updateRes.message || (getLanguage() === 'ar' ? 'رفض الخادم تحديث المنتج' : 'Server rejected product update'));
+                        }
                         ui.showToast(getLanguage() === 'ar' ? 'تم تحديث المنتج بنجاح' : 'Product updated successfully', 'success');
                         await refreshProducts();
                         if (getActiveTab() === 'inventory') renderActiveTab();
