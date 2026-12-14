@@ -4,7 +4,7 @@
  * menu customizer modifiers, and emergency closure overlays.
  */
 
-import * as ui from './ui-utils.js?v=53.0';
+import * as ui from './ui-utils.js?v=54.0';
 import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=49.0';
 import { ApiClient, ImageService, Logger } from './core.js?v=44.0';
 import { initFCMNotificationService } from './fcm-helper.js?v=45.0';
@@ -19,7 +19,7 @@ import { createOffersModule } from './modules/restaurant-offers.js?v=1.3';
 import { createProfileModule } from './modules/restaurant-profile.js?v=1.0';
 import { createChatsModule } from './modules/restaurant-chats.js?v=1.0';
 import { createMenuModule } from './modules/restaurant-menu.js?v=1.2';
-import { createOrdersModule } from './modules/restaurant-orders.js?v=1.2';
+import { createOrdersModule } from './modules/restaurant-orders.js?v=1.3';
 console.log('restaurant.js module loaded');
 
 function clearInvalid(inputEl) {

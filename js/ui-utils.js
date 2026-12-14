@@ -286,9 +286,24 @@ export function printOrderReceipt(order = {}, options = {}) {
                 <span>${isAr ? 'المجموع الفرعي:' : 'Subtotal:'}</span>
                 <span style="font-weight: 700;">${subtotal.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}</span>
             </div>
+            ${(() => {
+                const _rawN = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
+                const _m = _rawN.match(/-(\d+(?:\.\d+)?)%/);
+                const _pct = Number(order.promoPct || (_m ? parseFloat(_m[1]) : 0) || 0);
+                const _disc = Number(order.promoDiscountAmount || (_pct > 0 ? (subtotal * _pct) / 100 : Math.max(0, subtotal - (finalTotal - deliveryFee - parseFloat(order.orderFee || (order.rawOrder && order.rawOrder.orderFee) || 0)))) || 0);
+                const _code = order.promoCode || (order.rawOrder && (order.rawOrder.promoCode || order.rawOrder.couponCode)) || '';
+                if (_disc > 0.5 || _pct > 0) {
+                    const _effPct = _pct > 0 ? _pct : (subtotal > 0 ? Math.round((_disc / subtotal) * 100) : 0);
+                    return `<div style="display: flex; justify-content: space-between; font-weight: 700;">
+                        <span>${isAr ? `كود خصم${_code ? ` (${_code})` : ''}${_effPct > 0 ? ` (${_effPct}%)` : ''}:` : `Promo${_code ? ` (${_code})` : ''}${_effPct > 0 ? ` (${_effPct}%)` : ''}:`}</span>
+                        <span>- ${_disc.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}</span>
+                    </div>`;
+                }
+                return '';
+            })()}
             <div style="display: flex; justify-content: space-between;">
                 <span>${isAr ? 'رسوم التوصيل:' : 'Delivery Fee:'}</span>
-                <span style="font-weight: 700;">${deliveryFee.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}</span>
+                <span style="font-weight: 700;">${order.hasFreeDelivery ? (isAr ? 'مجاني (كود خصم)' : 'Free (Promo)') : `${deliveryFee.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`}</span>
             </div>
             
             <div style="border-top: 1px solid #000; margin: 4px 0;"></div>
@@ -555,24 +570,31 @@ export function showOrderReceiptModal(order) {
 
     paper.appendChild(createElement('div', ['receipt-dashed-line']));
 
-    // Financial Breakdown (with clear Promo Code / Discount row)
+    // Financial Breakdown (with clear Promo Code / Discount row — also infers discount when backend pre-discounted totalPrice)
     const rawNotes = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
     const promoPctMatch = rawNotes.match(/-(\d+(?:\.\d+)?)%/);
-    const detectedPromoPct = Number(order.promoPct || (promoPctMatch ? parseFloat(promoPctMatch[1]) : 0) || 0);
     const detectedFreeDelivery = Boolean(order.hasFreeDelivery) || /free\s*delivery|توصيل\s*مجاني/i.test(rawNotes);
     const promoCodeName = order.promoCode || (order.rawOrder && (order.rawOrder.promoCode || order.rawOrder.couponCode)) || '';
+    const rawOrderFee = parseFloat(order.orderFee || (order.rawOrder && order.rawOrder.orderFee) || 0);
+    const finalTotalPreview = parseFloat(order.finalTotal || order.totalPrice || (order.rawOrder && order.rawOrder.totalPrice) || (subtotal + deliveryFee) || 0);
+    const inferredDiscount = Math.max(0, Number((subtotal - Math.max(0, finalTotalPreview - deliveryFee - rawOrderFee)).toFixed(2)));
+    const detectedDiscountAmt = Number(order.promoDiscountAmount || (inferredDiscount > 0.5 ? inferredDiscount : 0) || 0);
+    let detectedPromoPct = Number(order.promoPct || (promoPctMatch ? parseFloat(promoPctMatch[1]) : 0) || 0);
+    if (detectedPromoPct <= 0 && detectedDiscountAmt > 0.5 && subtotal > 0) {
+        detectedPromoPct = Math.round((detectedDiscountAmt / subtotal) * 100);
+    }
 
     const subtotalRow = createElement('div', ['receipt-meta-row']);
-    subtotalRow.appendChild(createElementWithText('span', isAr ? 'المجموع الفرعي:' : 'Subtotal:'));
+    subtotalRow.appendChild(createElementWithText('span', isAr ? 'المجموع الفرعي (قبل الخصم):' : 'Subtotal (Before Discount):'));
     subtotalRow.appendChild(createElementWithText('span', `${subtotal.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
     paper.appendChild(subtotalRow);
 
-    if (detectedPromoPct > 0) {
-        const discountVal = Number(((subtotal * detectedPromoPct) / 100).toFixed(2));
+    if (detectedDiscountAmt > 0.5 || detectedPromoPct > 0) {
+        const discountVal = detectedDiscountAmt > 0.5 ? detectedDiscountAmt : Number(((subtotal * detectedPromoPct) / 100).toFixed(2));
         const promoRow = createElement('div', ['receipt-meta-row'], { style: 'color: #b45309; font-weight: 700;' });
         const promoLabel = promoCodeName
-            ? (isAr ? `كود خصم (${promoCodeName} - ${detectedPromoPct}%):` : `Promo (${promoCodeName} - ${detectedPromoPct}%):`)
-            : (isAr ? `كود خصم (${detectedPromoPct}%):` : `Promo Discount (${detectedPromoPct}%):`);
+            ? (isAr ? `كود خصم (${promoCodeName}${detectedPromoPct > 0 ? ' - ' + detectedPromoPct + '%' : ''}):` : `Promo (${promoCodeName}${detectedPromoPct > 0 ? ' - ' + detectedPromoPct + '%' : ''}):`)
+            : (isAr ? `كود خصم${detectedPromoPct > 0 ? ' (' + detectedPromoPct + '%)' : ''}:` : `Promo Discount${detectedPromoPct > 0 ? ' (' + detectedPromoPct + '%)' : ''}:`);
         promoRow.appendChild(createElementWithText('span', promoLabel));
         promoRow.appendChild(createElementWithText('span', `- ${discountVal.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
         paper.appendChild(promoRow);
@@ -1826,10 +1848,52 @@ export function renderOrderView(order, options = {}) {
     const finances = calculateOrderFinancials(order, isMarketView);
     const currText = isAr ? 'ج.م' : 'EGP';
 
+    const rawServiceFee = order.orderFee !== undefined && order.orderFee !== null ? order.orderFee : (order.rawOrder && order.rawOrder.orderFee !== undefined ? order.rawOrder.orderFee : 0);
+    const serviceFeeVal = parseFloat(rawServiceFee) || 0;
+
+    // Detect promo code / discount (explicit OR inferred from itemsSubtotal vs backend customerTotal)
+    const rawNotesForPromo = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
+    const promoMatchView = rawNotesForPromo.match(/-(\d+(?:\.\d+)?)%/);
+    const viewFreeDelivery = Boolean(order.hasFreeDelivery) || /free\s*delivery|توصيل\s*مجاني/i.test(rawNotesForPromo);
+    const viewPromoCode = order.promoCode || (order.rawOrder && (order.rawOrder.promoCode || order.rawOrder.couponCode)) || '';
+    const inferredViewDiscount = Math.max(0, Number((finances.subtotal - Math.max(0, finances.customerTotal - finances.deliveryFee - serviceFeeVal)).toFixed(2)));
+    const viewDiscountAmt = Number(order.promoDiscountAmount || (inferredViewDiscount > 0.5 ? inferredViewDiscount : 0) || 0);
+    let viewPromoPct = Number(order.promoPct || (promoMatchView ? parseFloat(promoMatchView[1]) : 0) || 0);
+    if (viewPromoPct <= 0 && viewDiscountAmt > 0.5 && finances.subtotal > 0) {
+        viewPromoPct = Math.round((viewDiscountAmt / finances.subtotal) * 100);
+    }
+    const viewHasPromo = viewDiscountAmt > 0.5 || viewPromoPct > 0 || viewFreeDelivery || Boolean(viewPromoCode);
+
+    if (viewHasPromo) {
+        const promoBanner = createElement('div', [], {
+            style: 'margin: 8px 0 10px; padding: 8px 10px; border-radius: 8px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 0.82rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px;'
+        });
+        const bannerTitle = viewFreeDelivery && viewDiscountAmt <= 0.5
+            ? (isAr ? `تم استخدام كود خصم${viewPromoCode ? ` (${viewPromoCode})` : ''}: توصيل مجاني` : `Promo Applied${viewPromoCode ? ` (${viewPromoCode})` : ''}: Free Delivery`)
+            : (isAr ? `تم استخدام كود خصم${viewPromoCode ? ` (${viewPromoCode})` : ''}${viewPromoPct > 0 ? ` (${viewPromoPct}%)` : ''}` : `Promo Code Applied${viewPromoCode ? ` (${viewPromoCode})` : ''}${viewPromoPct > 0 ? ` (${viewPromoPct}%)` : ''}`);
+        promoBanner.appendChild(createElementWithText('span', bannerTitle));
+        if (viewDiscountAmt > 0.5) {
+            promoBanner.appendChild(createElementWithText('span', `- ${viewDiscountAmt.toFixed(2)} ${currText}`, ['num']));
+        }
+        card2.appendChild(promoBanner);
+    }
+
     const subtotalRow = createElement('div', ['qs-order-summary-row']);
-    subtotalRow.appendChild(createElementWithText('span', isAr ? 'قيمة الأصناف (المجموع الفرعي)' : 'Items Subtotal'));
+    subtotalRow.appendChild(createElementWithText('span', viewHasPromo ? (isAr ? 'قيمة الأصناف (قبل الخصم)' : 'Items Subtotal (Before Discount)') : (isAr ? 'قيمة الأصناف (المجموع الفرعي)' : 'Items Subtotal')));
     subtotalRow.appendChild(createElementWithText('span', `${finances.subtotal.toFixed(2)} ${currText}`));
     card2.appendChild(subtotalRow);
+
+    if (viewDiscountAmt > 0.5) {
+        const promoSummaryRow = createElement('div', ['qs-order-summary-row'], { style: 'color: #c2410c; font-weight: 700;' });
+        promoSummaryRow.appendChild(createElementWithText('span', isAr ? `خصم البروموكود${viewPromoPct > 0 ? ` (${viewPromoPct}%)` : ''}` : `Promo Discount${viewPromoPct > 0 ? ` (${viewPromoPct}%)` : ''}`));
+        promoSummaryRow.appendChild(createElementWithText('span', `- ${viewDiscountAmt.toFixed(2)} ${currText}`, ['font-bold', 'num']));
+        card2.appendChild(promoSummaryRow);
+
+        const afterDiscountRow = createElement('div', ['qs-order-summary-row'], { style: 'font-weight: 700;' });
+        afterDiscountRow.appendChild(createElementWithText('span', isAr ? 'قيمة الأصناف بعد الخصم' : 'Items After Discount'));
+        afterDiscountRow.appendChild(createElementWithText('span', `${Math.max(0, finances.subtotal - viewDiscountAmt).toFixed(2)} ${currText}`, ['num']));
+        card2.appendChild(afterDiscountRow);
+    }
 
     const commRow = createElement('div', ['qs-order-summary-row', 'commission-row']);
     const commLabel = isAr
@@ -1845,15 +1909,13 @@ export function renderOrderView(order, options = {}) {
     netBox.appendChild(createElementWithText('span', `${finances.storeNet.toFixed(2)} ${currText}`, ['font-bold']));
     // Net Store Payout box removed per user request
 
-    if (finances.deliveryFee > 0) {
+    if (finances.deliveryFee > 0 || viewFreeDelivery) {
         const deliveryRow = createElement('div', ['qs-order-summary-row']);
         deliveryRow.appendChild(createElementWithText('span', isAr ? 'رسوم التوصيل (للمندوب)' : 'Delivery Fee (Captain)'));
-        deliveryRow.appendChild(createElementWithText('span', `${finances.deliveryFee.toFixed(2)} ${currText}`));
+        deliveryRow.appendChild(createElementWithText('span', viewFreeDelivery ? (isAr ? 'مجاني (كود خصم)' : 'Free (Promo)') : `${finances.deliveryFee.toFixed(2)} ${currText}`));
         card2.appendChild(deliveryRow);
     }
 
-    const rawServiceFee = order.orderFee !== undefined && order.orderFee !== null ? order.orderFee : (order.rawOrder && order.rawOrder.orderFee !== undefined ? order.rawOrder.orderFee : 0);
-    const serviceFeeVal = parseFloat(rawServiceFee) || 0;
     const serviceFeeRow = createElement('div', ['qs-order-summary-row']);
     serviceFeeRow.appendChild(createElementWithText('span', isAr ? 'رسوم الخدمة' : 'Service Fee'));
     serviceFeeRow.appendChild(createElementWithText('span', `${serviceFeeVal.toFixed(2)} ${currText}`));

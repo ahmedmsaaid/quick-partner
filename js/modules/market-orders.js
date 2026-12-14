@@ -91,26 +91,62 @@ export function createOrdersModule({
                         };
                     });
                     const notesStr = ord.notes || ord.note || ord.Notes || ord.Note || ord.description || ord.customerNotes || '';
-                    const promoMatch = notesStr.match(/\[Promo:[^\]]*-(\d+(?:\.\d+)?)%\]/);
-                    const promoPct = promoMatch ? parseFloat(promoMatch[1]) : 0;
-                    const hasFreeDelivery = /\[Promo:[^\]]*(?:توصيل مجاني|Free Delivery)[^\]]*\]/i.test(notesStr);
-                    const hasPromo = promoPct > 0 || hasFreeDelivery;
-                    const rawItemsTotal = ord.totalPrice - (ord.deliveryFee || 0) - (ord.orderFee || 0);
-                    const effectiveItemsTotal = promoPct > 0 ? (rawItemsTotal * (1 - promoPct / 100)) : rawItemsTotal;
-                    const effectiveDeliveryFee = hasFreeDelivery ? 0 : (ord.deliveryFee || 0);
-                    const effectiveFinalTotal = Math.max(
-                        0,
-                        (promoPct > 0 ? (ord.totalPrice * (1 - promoPct / 100)) : ord.totalPrice) -
-                            (hasFreeDelivery ? (ord.deliveryFee || 0) : 0)
-                    );
-                    const cleanNotes = notesStr.replace(/\s*\|\s*\[Promo:[^\]]*\]|\[Promo:[^\]]*\]\s*\|\s*|\[Promo:[^\]]*\]/g, '').trim();
+                    const promoCodeMatch = notesStr.match(/\[Promo:\s*([^\-\]]+?)(?:\s*-\d+(?:\.\d+)?%|\s*\])/i);
+                    const promoCode = (ord.promoCode || ord.couponCode || ord.discountCode || (promoCodeMatch ? promoCodeMatch[1].trim() : '') || '').trim();
+                    const promoMatch = notesStr.match(/\[Promo:[^\]]*-(\d+(?:\.\d+)?)%\]/) || notesStr.match(/(?:^|\s|\()-(\d+(?:\.\d+)?)%/);
+                    const notesPromoPct = promoMatch ? parseFloat(promoMatch[1]) : 0;
+                    const hasFreeDelivery = /\[Promo:[^\]]*(?:توصيل مجاني|Free Delivery)[^\]]*\]/i.test(notesStr) || Boolean(ord.isFreeDelivery);
+
+                    const deliveryFeeRaw = parseFloat(ord.deliveryFee || 0);
+                    const orderFeeRaw = parseFloat(ord.orderFee || 0);
+                    const backendTotal = parseFloat(ord.totalPrice || 0);
+                    const itemsSum = items.reduce((acc, it) => acc + (Number(it.price || 0) * Number(it.qty || 1)), 0);
+                    const backendItemsTotal = Math.max(0, backendTotal - deliveryFeeRaw - orderFeeRaw);
+
+                    const backendDiscountDiff = itemsSum > 0 ? Number((itemsSum - backendItemsTotal).toFixed(2)) : 0;
+                    const explicitDiscountAmt = parseFloat(ord.discountAmount || ord.promoDiscount || 0);
+
+                    let originalItemsPrice = itemsSum > 0 ? itemsSum : backendItemsTotal;
+                    let promoDiscountAmount = 0;
+                    let promoPct = Number(ord.discountPercentage || notesPromoPct || 0);
+                    let effectiveItemsTotal = backendItemsTotal;
+                    let effectiveFinalTotal = backendTotal;
+
+                    if (explicitDiscountAmt > 0.01) {
+                        promoDiscountAmount = explicitDiscountAmt;
+                        originalItemsPrice = itemsSum > backendItemsTotal ? itemsSum : (backendItemsTotal + explicitDiscountAmt);
+                        if (promoPct <= 0 && originalItemsPrice > 0) promoPct = Math.round((promoDiscountAmount / originalItemsPrice) * 100);
+                        effectiveItemsTotal = Math.max(0, originalItemsPrice - promoDiscountAmount);
+                        effectiveFinalTotal = backendTotal;
+                    } else if (backendDiscountDiff > 0.5) {
+                        promoDiscountAmount = backendDiscountDiff;
+                        originalItemsPrice = itemsSum;
+                        if (promoPct <= 0 && itemsSum > 0) promoPct = Math.round((backendDiscountDiff / itemsSum) * 100);
+                        effectiveItemsTotal = backendItemsTotal;
+                        effectiveFinalTotal = backendTotal;
+                    } else if (promoPct > 0) {
+                        promoDiscountAmount = Number(((originalItemsPrice * promoPct) / 100).toFixed(2));
+                        effectiveItemsTotal = Math.max(0, originalItemsPrice - promoDiscountAmount);
+                        effectiveFinalTotal = Math.max(0, backendTotal - promoDiscountAmount - (hasFreeDelivery ? deliveryFeeRaw : 0));
+                    } else if (hasFreeDelivery) {
+                        effectiveFinalTotal = Math.max(0, backendTotal - deliveryFeeRaw);
+                    }
+
+                    const hasPromo = promoDiscountAmount > 0.01 || promoPct > 0 || hasFreeDelivery || Boolean(promoCode);
+                    const effectiveDeliveryFee = hasFreeDelivery ? 0 : deliveryFeeRaw;
+                    const cleanNotes = notesStr
+                        .replace(/\s*\|\s*\[Promo:[^\]]*\]|\[Promo:[^\]]*\]\s*\|\s*|\[Promo:[^\]]*\]/g, '')
+                        .replace(/\(?\s*-\d+(?:\.\d+)?%\s*\)?/g, '')
+                        .trim();
 
                     return {
                         id: ord.id.toString(),
                         status: mapBackendStatusToLocal(ord.status),
                         items,
-                        originalPrice: rawItemsTotal,
+                        originalPrice: originalItemsPrice,
                         totalPrice: effectiveItemsTotal,
+                        promoDiscountAmount,
+                        promoCode,
                         deliveryFee: effectiveDeliveryFee,
                         orderFee: parseFloat(ord.orderFee || (ord.rawOrder && ord.rawOrder.orderFee) || 0),
                         commission: parseFloat(ord.commission || (ord.rawOrder && ord.rawOrder.commission) || ord.orderFee || (ord.rawOrder && ord.rawOrder.orderFee) || 0),
