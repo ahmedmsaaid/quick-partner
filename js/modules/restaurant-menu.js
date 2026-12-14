@@ -123,7 +123,18 @@ export function createMenuModule({
             }
 
             filtered.forEach(item => {
-                const card = ui.createElement('div', ['summary-card'], { style: item.isOutOfStock ? 'opacity: 0.65;' : '' });
+                const isArLang = getLanguage() === 'ar';
+                const rawQty = item.rawProduct?.quantity;
+                const qty = (rawQty !== null && rawQty !== undefined && rawQty !== '') ? Number(rawQty) : null;
+                const hasLimit = Boolean(item.rawProduct?.limit) || (qty !== null && qty < 999);
+                const isOut = Boolean(item.isOutOfStock) || (hasLimit && qty !== null && qty <= 0);
+                const isLowStock = !isOut && hasLimit && qty !== null && qty > 0 && qty <= 5;
+
+                const cardStyle = [
+                    isOut ? 'opacity: 0.65;' : '',
+                    isLowStock ? 'border: 1.5px solid #f59e0b; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.14);' : ''
+                ].filter(Boolean).join(' ');
+                const card = ui.createElement('div', ['summary-card'], { style: cardStyle });
 
                 if (item.image) {
                     const img = ui.createElement('img', [], {
@@ -138,9 +149,37 @@ export function createMenuModule({
                 }
 
                 card.appendChild(ui.createElementWithText('strong', item.name || '', [], { style: 'font-size: 1.05rem; display: block; margin-bottom: 0.25rem;' }));
-                const currencyLabel = getLanguage() === 'ar' ? 'ج.م' : 'EGP';
+                const currencyLabel = isArLang ? 'ج.م' : 'EGP';
                 card.appendChild(ui.createElementWithText('div', `${Number(item.price || 0).toFixed(2)} ${currencyLabel}`, [], { style: 'font-weight: 800; color: var(--color-success); margin-bottom: 0.5rem;' }));
-                card.appendChild(ui.createElementWithText('p', item.description || '', ['text-muted'], { style: 'font-size: 0.8rem; margin-bottom: 0.75rem; line-height: 1.4;' }));
+                card.appendChild(ui.createElementWithText('p', item.description || '', ['text-muted'], { style: 'font-size: 0.8rem; margin-bottom: 0.65rem; line-height: 1.4;' }));
+
+                // Stock Flag Badge
+                const stockWrap = ui.createElement('div', [], { style: 'margin-bottom: 0.65rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;' });
+                if (isOut) {
+                    stockWrap.appendChild(ui.createElementWithText(
+                        'span',
+                        isArLang ? 'نفذ المخزون (0)' : 'Out of Stock (0)',
+                        ['badge', 'badge-danger'],
+                        { style: 'font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.6rem;' }
+                    ));
+                } else if (isLowStock) {
+                    stockWrap.appendChild(ui.createElementWithText(
+                        'span',
+                        isArLang ? `مخزون قليل • متبقي ${qty}` : `Low Stock • ${qty} left`,
+                        ['badge'],
+                        { style: 'background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; font-weight: 800; font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 999px;' }
+                    ));
+                } else if (hasLimit && qty !== null) {
+                    stockWrap.appendChild(ui.createElementWithText(
+                        'span',
+                        isArLang ? `المخزون: ${qty}` : `Stock: ${qty}`,
+                        ['badge', 'badge-success'],
+                        { style: 'font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.55rem;' }
+                    ));
+                }
+                if (stockWrap.childNodes.length > 0) {
+                    card.appendChild(stockWrap);
+                }
 
                 const actions = ui.createElement('div', [], { style: 'display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.75rem;' });
 

@@ -114,10 +114,18 @@ export function createProductsModule({
             }
 
             filtered.forEach(item => {
-                const qty = item.rawProduct ? (item.rawProduct.quantity || 0) : 0;
-                const stockStatus = qty === 0 ? 'out' : qty < 5 ? 'low' : 'ok';
+                const isArLang = getLanguage() === 'ar';
+                const rawQty = item.rawProduct?.quantity;
+                const qty = (rawQty !== null && rawQty !== undefined && rawQty !== '') ? Number(rawQty) : null;
+                const hasLimit = Boolean(item.rawProduct?.limit) || (qty !== null && qty < 999);
+                const isOut = Boolean(item.isOutOfStock) || (hasLimit && qty !== null && qty <= 0);
+                const isLowStock = !isOut && hasLimit && qty !== null && qty > 0 && qty <= 5;
 
-                const card = ui.createElement('div', ['summary-card'], { style: item.isOutOfStock ? 'opacity: 0.65;' : '' });
+                const cardStyle = [
+                    isOut ? 'opacity: 0.65;' : '',
+                    isLowStock ? 'border: 1.5px solid #f59e0b; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.14);' : ''
+                ].filter(Boolean).join(' ');
+                const card = ui.createElement('div', ['summary-card'], { style: cardStyle });
 
                 if (item.image) {
                     const img = ui.createElement('img', [], {
@@ -134,7 +142,8 @@ export function createProductsModule({
                 }
 
                 card.appendChild(ui.createElementWithText('strong', item.name, [], { style: 'font-size: 1.05rem; display: block; margin-bottom: 0.25rem;' }));
-                card.appendChild(ui.createElementWithText('div', `$${(parseFloat(item.price) || 0).toFixed(2)}`, [], { style: 'font-weight: 800; color: var(--color-success); margin-bottom: 0.5rem;' }));
+                const currencyLabel = isArLang ? 'ج.م' : 'EGP';
+                card.appendChild(ui.createElementWithText('div', `${(parseFloat(item.price) || 0).toFixed(2)} ${currencyLabel}`, [], { style: 'font-weight: 800; color: var(--color-success); margin-bottom: 0.5rem;' }));
 
                 if (item.category) {
                     card.appendChild(ui.createElementWithText('span', item.category, ['badge', 'badge-info'], { style: 'margin-bottom: 0.5rem;' }));
@@ -143,12 +152,34 @@ export function createProductsModule({
                 card.appendChild(ui.createElementWithText('p', item.description || '', ['text-muted'], { style: 'font-size: 0.8rem; margin-bottom: 0.75rem; line-height: 1.4;' }));
 
                 const stockBadge = ui.createElement('div', [], { style: 'margin-bottom: 0.75rem;' });
-                if (stockStatus === 'out') {
-                    stockBadge.appendChild(ui.createElementWithText('span', t('mkt_inventory_level_out'), ['badge', 'badge-danger']));
-                } else if (stockStatus === 'low') {
-                    stockBadge.appendChild(ui.createElementWithText('span', `${t('mkt_inventory_level_low')} (${qty})`, ['badge', 'badge-pending']));
+                if (isOut) {
+                    stockBadge.appendChild(ui.createElementWithText(
+                        'span',
+                        isArLang ? 'نفذ المخزون (0)' : 'Out of Stock (0)',
+                        ['badge', 'badge-danger'],
+                        { style: 'font-weight: 700; font-size: 0.75rem; padding: 0.25rem 0.6rem;' }
+                    ));
+                } else if (isLowStock) {
+                    stockBadge.appendChild(ui.createElementWithText(
+                        'span',
+                        isArLang ? `مخزون قليل • متبقي ${qty}` : `Low Stock • ${qty} left`,
+                        ['badge'],
+                        { style: 'background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; font-weight: 800; font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 999px;' }
+                    ));
+                } else if (hasLimit && qty !== null) {
+                    stockBadge.appendChild(ui.createElementWithText(
+                        'span',
+                        isArLang ? `المخزون: ${qty}` : `Stock: ${qty}`,
+                        ['badge', 'badge-success'],
+                        { style: 'font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.55rem;' }
+                    ));
                 } else {
-                    stockBadge.appendChild(ui.createElementWithText('span', `${t('mkt_inventory_level_ok')} (${qty})`, ['badge', 'badge-success']));
+                    stockBadge.appendChild(ui.createElementWithText(
+                        'span',
+                        isArLang ? 'متوفر' : 'In Stock',
+                        ['badge', 'badge-success'],
+                        { style: 'font-weight: 700; font-size: 0.75rem; padding: 0.2rem 0.55rem;' }
+                    ));
                 }
                 card.appendChild(stockBadge);
 
