@@ -5,7 +5,7 @@
  * Type = 1 (Supermarket)
  */
 
-import * as ui from './ui-utils.js?v=55.0';
+import * as ui from './ui-utils.js?v=56.0';
 import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=49.0';
 import { ApiClient, ImageService, Logger } from './core.js?v=44.0';
 import { initFCMNotificationService } from './fcm-helper.js?v=45.0';
@@ -20,7 +20,7 @@ import { createOffersModule } from './modules/market-offers.js?v=1.3';
 import { createProfileModule } from './modules/market-profile.js?v=1.0';
 import { createChatsModule } from './modules/market-chats.js?v=1.0';
 import { createProductsModule } from './modules/market-products.js?v=1.4';
-import { createOrdersModule } from './modules/market-orders.js?v=1.4';
+import { createOrdersModule } from './modules/market-orders.js?v=1.5';
 console.log('market.js module loaded');
 
 function clearInvalid(inputEl) {

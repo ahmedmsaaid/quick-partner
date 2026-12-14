@@ -91,22 +91,24 @@ export function createOrdersModule({
                         };
                     });
                     const notesStr = ord.notes || ord.note || ord.Notes || ord.Note || ord.description || ord.customerNotes || '';
-                    const promoCodeMatch = notesStr.match(/\[Promo:\s*([^\-\]]+?)(?:\s*-\d+(?:\.\d+)?%|\s*\])/i);
+                    const promoCodeMatch = notesStr.match(/\[Promo:\s*([^\(\-\]]+?)(?:\s*\(\s*-?\d+(?:\.\d+)?%\s*\)|\s*-\d+(?:\.\d+)?%|\s*\([^\)]*\)|\s*\])/i);
                     const promoCode = (ord.promoCode || ord.couponCode || ord.discountCode || (promoCodeMatch ? promoCodeMatch[1].trim() : '') || '').trim();
-                    const promoMatch = notesStr.match(/\[Promo:[^\]]*-(\d+(?:\.\d+)?)%\]/) || notesStr.match(/(?:^|\s|\()-(\d+(?:\.\d+)?)%/);
+                    const promoMatch = notesStr.match(/\[Promo:[^\]]*-(\d+(?:\.\d+)?)%[^\]]*\]/) || notesStr.match(/(?:^|\s|\()-(\d+(?:\.\d+)?)%/);
                     const notesPromoPct = promoMatch ? parseFloat(promoMatch[1]) : 0;
                     const hasFreeDelivery = /\[Promo:[^\]]*(?:توصيل مجاني|Free Delivery)[^\]]*\]/i.test(notesStr) || Boolean(ord.isFreeDelivery);
 
+                    // Unified Pricing Formula (matches Flutter CheckoutScreen):
+                    // Mobile app already applies promo discount to item prices & totalPrice and sets deliveryFee=0 for Free Delivery.
                     const deliveryFeeRaw = parseFloat(ord.deliveryFee || 0);
                     const orderFeeRaw = parseFloat(ord.orderFee || 0);
                     const backendTotal = parseFloat(ord.totalPrice || 0);
-                    const itemsSum = items.reduce((acc, it) => acc + (Number(it.price || 0) * Number(it.qty || 1)), 0);
-                    const backendItemsTotal = Math.max(0, backendTotal - deliveryFeeRaw - orderFeeRaw);
+                    const itemsSum = Number(items.reduce((acc, it) => acc + (Number(it.price || 0) * Number(it.qty || 1)), 0).toFixed(2));
+                    const backendItemsTotal = Math.max(0, Number((backendTotal - deliveryFeeRaw - orderFeeRaw).toFixed(2)));
 
                     const backendDiscountDiff = itemsSum > 0 ? Number((itemsSum - backendItemsTotal).toFixed(2)) : 0;
                     const explicitDiscountAmt = parseFloat(ord.discountAmount || ord.promoDiscount || 0);
 
-                    let originalItemsPrice = itemsSum > 0 ? itemsSum : backendItemsTotal;
+                    let originalItemsPrice = backendItemsTotal > 0 ? backendItemsTotal : itemsSum;
                     let promoDiscountAmount = 0;
                     let promoPct = Number(ord.discountPercentage || notesPromoPct || 0);
                     let effectiveItemsTotal = backendItemsTotal;
@@ -114,26 +116,19 @@ export function createOrdersModule({
 
                     if (explicitDiscountAmt > 0.01) {
                         promoDiscountAmount = explicitDiscountAmt;
-                        originalItemsPrice = itemsSum > backendItemsTotal ? itemsSum : (backendItemsTotal + explicitDiscountAmt);
+                        originalItemsPrice = itemsSum > backendItemsTotal + 0.5 ? itemsSum : Number((backendItemsTotal + explicitDiscountAmt).toFixed(2));
                         if (promoPct <= 0 && originalItemsPrice > 0) promoPct = Math.round((promoDiscountAmount / originalItemsPrice) * 100);
-                        effectiveItemsTotal = Math.max(0, originalItemsPrice - promoDiscountAmount);
-                        effectiveFinalTotal = backendTotal;
                     } else if (backendDiscountDiff > 0.5) {
                         promoDiscountAmount = backendDiscountDiff;
                         originalItemsPrice = itemsSum;
                         if (promoPct <= 0 && itemsSum > 0) promoPct = Math.round((backendDiscountDiff / itemsSum) * 100);
-                        effectiveItemsTotal = backendItemsTotal;
-                        effectiveFinalTotal = backendTotal;
-                    } else if (promoPct > 0) {
-                        promoDiscountAmount = Number(((originalItemsPrice * promoPct) / 100).toFixed(2));
-                        effectiveItemsTotal = Math.max(0, originalItemsPrice - promoDiscountAmount);
-                        effectiveFinalTotal = Math.max(0, backendTotal - promoDiscountAmount - (hasFreeDelivery ? deliveryFeeRaw : 0));
-                    } else if (hasFreeDelivery) {
-                        effectiveFinalTotal = Math.max(0, backendTotal - deliveryFeeRaw);
+                    } else if (promoPct > 0 && promoPct < 100 && backendItemsTotal > 0) {
+                        originalItemsPrice = Number((backendItemsTotal / (1 - promoPct / 100)).toFixed(2));
+                        promoDiscountAmount = Number((originalItemsPrice - backendItemsTotal).toFixed(2));
                     }
 
                     const hasPromo = promoDiscountAmount > 0.01 || promoPct > 0 || hasFreeDelivery || Boolean(promoCode);
-                    const effectiveDeliveryFee = hasFreeDelivery ? 0 : deliveryFeeRaw;
+                    const effectiveDeliveryFee = deliveryFeeRaw;
                     const cleanNotes = notesStr
                         .replace(/\s*\|\s*\[Promo:[^\]]*\]|\[Promo:[^\]]*\]\s*\|\s*|\[Promo:[^\]]*\]/g, '')
                         .replace(/\(?\s*-\d+(?:\.\d+)?%\s*\)?/g, '')

@@ -282,24 +282,37 @@ export function printOrderReceipt(order = {}, options = {}) {
             
             <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
             
-            <div style="display: flex; justify-content: space-between;">
-                <span>${isAr ? 'المجموع الفرعي:' : 'Subtotal:'}</span>
-                <span style="font-weight: 700;">${subtotal.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}</span>
-            </div>
             ${(() => {
                 const _rawN = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
                 const _m = _rawN.match(/-(\d+(?:\.\d+)?)%/);
                 const _pct = Number(order.promoPct || (_m ? parseFloat(_m[1]) : 0) || 0);
-                const _disc = Number(order.promoDiscountAmount || (_pct > 0 ? (subtotal * _pct) / 100 : Math.max(0, subtotal - (finalTotal - deliveryFee - parseFloat(order.orderFee || (order.rawOrder && order.rawOrder.orderFee) || 0)))) || 0);
+                const _orderFee = parseFloat(order.orderFee || (order.rawOrder && order.rawOrder.orderFee) || 0);
+                const _itemsAfter = Math.max(0, Number((finalTotal - deliveryFee - _orderFee).toFixed(2)));
+                const _itemsBefore = Number(order.originalPrice || (_pct > 0 && _pct < 100 ? (_itemsAfter / (1 - _pct / 100)) : subtotal));
+                const _disc = Number(order.promoDiscountAmount || Math.max(0, _itemsBefore - _itemsAfter) || 0);
                 const _code = order.promoCode || (order.rawOrder && (order.rawOrder.promoCode || order.rawOrder.couponCode)) || '';
-                if (_disc > 0.5 || _pct > 0) {
-                    const _effPct = _pct > 0 ? _pct : (subtotal > 0 ? Math.round((_disc / subtotal) * 100) : 0);
-                    return `<div style="display: flex; justify-content: space-between; font-weight: 700;">
+                let html = `<div style="display: flex; justify-content: space-between;">
+                    <span>${_disc > 0.01 ? (isAr ? 'قيمة الأصناف (قبل الخصم):' : 'Items (Before Discount):') : (isAr ? 'المجموع الفرعي:' : 'Subtotal:')}</span>
+                    <span style="font-weight: 700;">${_itemsBefore.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}</span>
+                </div>`;
+                if (_disc > 0.01) {
+                    const _effPct = _pct > 0 ? _pct : (_itemsBefore > 0 ? Math.round((_disc / _itemsBefore) * 100) : 0);
+                    html += `<div style="display: flex; justify-content: space-between; font-weight: 700;">
                         <span>${isAr ? `كود خصم${_code ? ` (${_code})` : ''}${_effPct > 0 ? ` (${_effPct}%)` : ''}:` : `Promo${_code ? ` (${_code})` : ''}${_effPct > 0 ? ` (${_effPct}%)` : ''}:`}</span>
                         <span>- ${_disc.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}</span>
                     </div>`;
+                    html += `<div style="display: flex; justify-content: space-between;">
+                        <span>${isAr ? 'قيمة الأصناف بعد الخصم:' : 'Items After Discount:'}</span>
+                        <span style="font-weight: 700;">${_itemsAfter.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}</span>
+                    </div>`;
                 }
-                return '';
+                if (_orderFee > 0) {
+                    html += `<div style="display: flex; justify-content: space-between;">
+                        <span>${isAr ? 'رسوم الخدمة:' : 'Service Fee:'}</span>
+                        <span style="font-weight: 700;">${_orderFee.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}</span>
+                    </div>`;
+                }
+                return html;
             })()}
             <div style="display: flex; justify-content: space-between;">
                 <span>${isAr ? 'رسوم التوصيل:' : 'Delivery Fee:'}</span>
@@ -570,34 +583,46 @@ export function showOrderReceiptModal(order) {
 
     paper.appendChild(createElement('div', ['receipt-dashed-line']));
 
-    // Financial Breakdown (with clear Promo Code / Discount row — also infers discount when backend pre-discounted totalPrice)
+    // Financial Breakdown (Unified with Flutter CheckoutScreen — never double-discount)
     const rawNotes = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
     const promoPctMatch = rawNotes.match(/-(\d+(?:\.\d+)?)%/);
     const detectedFreeDelivery = Boolean(order.hasFreeDelivery) || /free\s*delivery|توصيل\s*مجاني/i.test(rawNotes);
     const promoCodeName = order.promoCode || (order.rawOrder && (order.rawOrder.promoCode || order.rawOrder.couponCode)) || '';
     const rawOrderFee = parseFloat(order.orderFee || (order.rawOrder && order.rawOrder.orderFee) || 0);
-    const finalTotalPreview = parseFloat(order.finalTotal || order.totalPrice || (order.rawOrder && order.rawOrder.totalPrice) || (subtotal + deliveryFee) || 0);
-    const inferredDiscount = Math.max(0, Number((subtotal - Math.max(0, finalTotalPreview - deliveryFee - rawOrderFee)).toFixed(2)));
-    const detectedDiscountAmt = Number(order.promoDiscountAmount || (inferredDiscount > 0.5 ? inferredDiscount : 0) || 0);
+    const finalTotalPreview = parseFloat(order.finalTotal || (order.rawOrder && order.rawOrder.totalPrice) || order.totalPrice || (subtotal + deliveryFee) || 0);
+    const previewItemsAfter = Math.max(0, Number((finalTotalPreview - deliveryFee - rawOrderFee).toFixed(2)));
     let detectedPromoPct = Number(order.promoPct || (promoPctMatch ? parseFloat(promoPctMatch[1]) : 0) || 0);
-    if (detectedPromoPct <= 0 && detectedDiscountAmt > 0.5 && subtotal > 0) {
-        detectedPromoPct = Math.round((detectedDiscountAmt / subtotal) * 100);
+    const previewItemsBefore = Number(order.originalPrice || (detectedPromoPct > 0 && detectedPromoPct < 100 ? (previewItemsAfter / (1 - detectedPromoPct / 100)) : previewItemsAfter));
+    const detectedDiscountAmt = Number(order.promoDiscountAmount || Math.max(0, Number((previewItemsBefore - previewItemsAfter).toFixed(2))) || 0);
+    if (detectedPromoPct <= 0 && detectedDiscountAmt > 0.01 && previewItemsBefore > 0) {
+        detectedPromoPct = Math.round((detectedDiscountAmt / previewItemsBefore) * 100);
     }
 
     const subtotalRow = createElement('div', ['receipt-meta-row']);
-    subtotalRow.appendChild(createElementWithText('span', isAr ? 'المجموع الفرعي (قبل الخصم):' : 'Subtotal (Before Discount):'));
-    subtotalRow.appendChild(createElementWithText('span', `${subtotal.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
+    subtotalRow.appendChild(createElementWithText('span', detectedDiscountAmt > 0.01 ? (isAr ? 'المجموع الفرعي (قبل الخصم):' : 'Subtotal (Before Discount):') : (isAr ? 'المجموع الفرعي:' : 'Subtotal:')));
+    subtotalRow.appendChild(createElementWithText('span', `${previewItemsBefore.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
     paper.appendChild(subtotalRow);
 
-    if (detectedDiscountAmt > 0.5 || detectedPromoPct > 0) {
-        const discountVal = detectedDiscountAmt > 0.5 ? detectedDiscountAmt : Number(((subtotal * detectedPromoPct) / 100).toFixed(2));
+    if (detectedDiscountAmt > 0.01) {
         const promoRow = createElement('div', ['receipt-meta-row'], { style: 'color: #b45309; font-weight: 700;' });
         const promoLabel = promoCodeName
             ? (isAr ? `كود خصم (${promoCodeName}${detectedPromoPct > 0 ? ' - ' + detectedPromoPct + '%' : ''}):` : `Promo (${promoCodeName}${detectedPromoPct > 0 ? ' - ' + detectedPromoPct + '%' : ''}):`)
             : (isAr ? `كود خصم${detectedPromoPct > 0 ? ' (' + detectedPromoPct + '%)' : ''}:` : `Promo Discount${detectedPromoPct > 0 ? ' (' + detectedPromoPct + '%)' : ''}:`);
         promoRow.appendChild(createElementWithText('span', promoLabel));
-        promoRow.appendChild(createElementWithText('span', `- ${discountVal.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
+        promoRow.appendChild(createElementWithText('span', `- ${detectedDiscountAmt.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
         paper.appendChild(promoRow);
+
+        const afterRow = createElement('div', ['receipt-meta-row']);
+        afterRow.appendChild(createElementWithText('span', isAr ? 'قيمة الأصناف بعد الخصم:' : 'Items After Discount:'));
+        afterRow.appendChild(createElementWithText('span', `${previewItemsAfter.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
+        paper.appendChild(afterRow);
+    }
+
+    if (rawOrderFee > 0) {
+        const feeRow = createElement('div', ['receipt-meta-row']);
+        feeRow.appendChild(createElementWithText('span', isAr ? 'رسوم الخدمة:' : 'Service Fee:'));
+        feeRow.appendChild(createElementWithText('span', `${rawOrderFee.toFixed(2)} ${isAr ? 'ج.م' : 'EGP'}`, ['font-bold']));
+        paper.appendChild(feeRow);
     }
 
     const deliveryRow = createElement('div', ['receipt-meta-row']);
@@ -1852,39 +1877,40 @@ export function renderOrderView(order, options = {}) {
     const rawServiceFee = order.orderFee !== undefined && order.orderFee !== null ? order.orderFee : (order.rawOrder && order.rawOrder.orderFee !== undefined ? order.rawOrder.orderFee : 0);
     const serviceFeeVal = parseFloat(rawServiceFee) || 0;
 
-    // Detect promo code / discount (explicit OR inferred from itemsSubtotal vs backend customerTotal)
+    // Unified Promo Breakdown (matches Flutter CheckoutScreen — never double-discount)
     const rawNotesForPromo = (order.notes || order.note || (order.rawOrder && (order.rawOrder.notes || order.rawOrder.note)) || '').trim();
     const promoMatchView = rawNotesForPromo.match(/-(\d+(?:\.\d+)?)%/);
     const viewFreeDelivery = Boolean(order.hasFreeDelivery) || /free\s*delivery|توصيل\s*مجاني/i.test(rawNotesForPromo);
     const viewPromoCode = order.promoCode || (order.rawOrder && (order.rawOrder.promoCode || order.rawOrder.couponCode)) || '';
-    const inferredViewDiscount = Math.max(0, Number((finances.subtotal - Math.max(0, finances.customerTotal - finances.deliveryFee - serviceFeeVal)).toFixed(2)));
-    const viewDiscountAmt = Number(order.promoDiscountAmount || (inferredViewDiscount > 0.5 ? inferredViewDiscount : 0) || 0);
+    const viewItemsAfter = Math.max(0, Number((finances.customerTotal - finances.deliveryFee - serviceFeeVal).toFixed(2)));
     let viewPromoPct = Number(order.promoPct || (promoMatchView ? parseFloat(promoMatchView[1]) : 0) || 0);
-    if (viewPromoPct <= 0 && viewDiscountAmt > 0.5 && finances.subtotal > 0) {
-        viewPromoPct = Math.round((viewDiscountAmt / finances.subtotal) * 100);
+    const viewItemsBefore = Number(order.originalPrice || (viewPromoPct > 0 && viewPromoPct < 100 ? Number((viewItemsAfter / (1 - viewPromoPct / 100)).toFixed(2)) : viewItemsAfter));
+    const viewDiscountAmt = Number(order.promoDiscountAmount || Math.max(0, Number((viewItemsBefore - viewItemsAfter).toFixed(2))) || 0);
+    if (viewPromoPct <= 0 && viewDiscountAmt > 0.01 && viewItemsBefore > 0) {
+        viewPromoPct = Math.round((viewDiscountAmt / viewItemsBefore) * 100);
     }
-    const viewHasPromo = viewDiscountAmt > 0.5 || viewPromoPct > 0 || viewFreeDelivery || Boolean(viewPromoCode);
+    const viewHasPromo = viewDiscountAmt > 0.01 || viewPromoPct > 0 || viewFreeDelivery || Boolean(viewPromoCode);
 
     if (viewHasPromo) {
         const promoBanner = createElement('div', [], {
             style: 'margin: 8px 0 10px; padding: 8px 10px; border-radius: 8px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 0.82rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px;'
         });
-        const bannerTitle = viewFreeDelivery && viewDiscountAmt <= 0.5
+        const bannerTitle = viewFreeDelivery && viewDiscountAmt <= 0.01
             ? (isAr ? `تم استخدام كود خصم${viewPromoCode ? ` (${viewPromoCode})` : ''}: توصيل مجاني` : `Promo Applied${viewPromoCode ? ` (${viewPromoCode})` : ''}: Free Delivery`)
             : (isAr ? `تم استخدام كود خصم${viewPromoCode ? ` (${viewPromoCode})` : ''}${viewPromoPct > 0 ? ` (${viewPromoPct}%)` : ''}` : `Promo Code Applied${viewPromoCode ? ` (${viewPromoCode})` : ''}${viewPromoPct > 0 ? ` (${viewPromoPct}%)` : ''}`);
         promoBanner.appendChild(createElementWithText('span', bannerTitle));
-        if (viewDiscountAmt > 0.5) {
+        if (viewDiscountAmt > 0.01) {
             promoBanner.appendChild(createElementWithText('span', `- ${viewDiscountAmt.toFixed(2)} ${currText}`, ['num']));
         }
         card2.appendChild(promoBanner);
     }
 
     const subtotalRow = createElement('div', ['qs-order-summary-row']);
-    subtotalRow.appendChild(createElementWithText('span', viewHasPromo ? (isAr ? 'قيمة الأصناف (قبل الخصم)' : 'Items Subtotal (Before Discount)') : (isAr ? 'قيمة الأصناف (المجموع الفرعي)' : 'Items Subtotal')));
-    subtotalRow.appendChild(createElementWithText('span', `${finances.subtotal.toFixed(2)} ${currText}`));
+    subtotalRow.appendChild(createElementWithText('span', viewDiscountAmt > 0.01 ? (isAr ? 'قيمة الأصناف (قبل الخصم)' : 'Items Subtotal (Before Discount)') : (isAr ? 'قيمة الأصناف (المجموع الفرعي)' : 'Items Subtotal')));
+    subtotalRow.appendChild(createElementWithText('span', `${viewItemsBefore.toFixed(2)} ${currText}`));
     card2.appendChild(subtotalRow);
 
-    if (viewDiscountAmt > 0.5) {
+    if (viewDiscountAmt > 0.01) {
         const promoSummaryRow = createElement('div', ['qs-order-summary-row'], { style: 'color: #c2410c; font-weight: 700;' });
         promoSummaryRow.appendChild(createElementWithText('span', isAr ? `خصم البروموكود${viewPromoPct > 0 ? ` (${viewPromoPct}%)` : ''}` : `Promo Discount${viewPromoPct > 0 ? ` (${viewPromoPct}%)` : ''}`));
         promoSummaryRow.appendChild(createElementWithText('span', `- ${viewDiscountAmt.toFixed(2)} ${currText}`, ['font-bold', 'num']));
@@ -1892,7 +1918,7 @@ export function renderOrderView(order, options = {}) {
 
         const afterDiscountRow = createElement('div', ['qs-order-summary-row'], { style: 'font-weight: 700;' });
         afterDiscountRow.appendChild(createElementWithText('span', isAr ? 'قيمة الأصناف بعد الخصم' : 'Items After Discount'));
-        afterDiscountRow.appendChild(createElementWithText('span', `${Math.max(0, finances.subtotal - viewDiscountAmt).toFixed(2)} ${currText}`, ['num']));
+        afterDiscountRow.appendChild(createElementWithText('span', `${viewItemsAfter.toFixed(2)} ${currText}`, ['num']));
         card2.appendChild(afterDiscountRow);
     }
 
