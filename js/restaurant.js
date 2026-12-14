@@ -4,7 +4,7 @@
  * menu customizer modifiers, and emergency closure overlays.
  */
 
-import * as ui from './ui-utils.js?v=54.0';
+import * as ui from './ui-utils.js?v=55.0';
 import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } from './translations.js?v=49.0';
 import { ApiClient, ImageService, Logger } from './core.js?v=44.0';
 import { initFCMNotificationService } from './fcm-helper.js?v=45.0';

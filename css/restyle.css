@@ -766,6 +766,22 @@ table.data-table tbody tr:last-child td,
     max-width: 700px !important;
 }
 
+.modal-card.order-details-modal {
+    display: block !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    max-height: 90dvh !important;
+    padding: 0 !important;
+}
+
+.modal-card.order-details-modal .qs-order-view {
+    overflow: visible !important;
+    max-height: none !important;
+}
+
 .modal-header {
     padding: 18px 20px 10px !important;
     border-bottom: 1px solid var(--border-color) !important;

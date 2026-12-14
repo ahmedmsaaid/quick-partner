@@ -853,6 +853,7 @@ export function showModal(title, bodyNode, buttons = []) {
     }
 
     // Reset container styles in case they were modified by other custom modals
+    container.classList.remove('order-details-modal');
     container.style.background = '';
     container.style.border = '';
     container.style.borderTop = '';
@@ -2167,6 +2168,7 @@ export function showOrderDetailsModal(order, onAcceptCallback = null, customAcce
     }
 
     modalContainer.replaceChildren();
+    modalContainer.classList.add('order-details-modal');
     modalContainer.style.background = 'transparent';
     modalContainer.style.border = 'none';
     modalContainer.style.borderTop = 'none';
@@ -2174,8 +2176,9 @@ export function showOrderDetailsModal(order, onAcceptCallback = null, customAcce
     modalContainer.style.padding = '0';
     modalContainer.style.maxWidth = '480px';
     modalContainer.style.width = '100%';
-    modalContainer.style.maxHeight = '88dvh';
-    modalContainer.style.overflowY = 'auto';
+    modalContainer.style.setProperty('max-height', '90dvh', 'important');
+    modalContainer.style.setProperty('overflow-y', 'auto', 'important');
+    modalContainer.style.setProperty('display', 'block', 'important');
     modalContainer.style.webkitOverflowScrolling = 'touch';
     modalContainer.style.overscrollBehavior = 'contain';
     modalContainer.style.touchAction = 'pan-y';
