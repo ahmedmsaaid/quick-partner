@@ -154,6 +154,10 @@ export function createMenuModule({
                     try {
                         const matchedCategory = getCategories().find(c => c.id === item.rawProduct?.categoryId || c.name === item.category);
                         const categoryId = Number(item.rawProduct?.categoryId) || (matchedCategory ? matchedCategory.id : 0);
+                        const prevLimit = Boolean(item.rawProduct?.limit);
+                        const prevQty = Number(item.rawProduct?.quantity);
+                        const nextLimit = isChecked ? (prevLimit && prevQty > 0) : true;
+                        const nextQty = isChecked ? (nextLimit ? prevQty : null) : 0;
                         const toggleRes = await apiFetch('/api/v1/products', {
                             method: 'PUT',
                             body: JSON.stringify({
@@ -163,8 +167,8 @@ export function createMenuModule({
                                 photo: item.rawProduct?.photo ?? item.image ?? '',
                                 description: item.description || '',
                                 englishDescription: item.rawProduct?.englishDescription || null,
-                                quantity: isChecked ? (Number(item.rawProduct?.quantity) > 0 ? Number(item.rawProduct.quantity) : 999) : 0,
-                                limit: Boolean(item.rawProduct?.limit ?? false),
+                                quantity: nextQty,
+                                limit: nextLimit,
                                 price: Number(item.price),
                                 size: item.rawProduct?.size ?? null,
                                 type: item.rawProduct?.type ?? 0,
@@ -299,9 +303,37 @@ export function createMenuModule({
         const engDescIn = ui.createElement('input', ['search-input'], { value: item.rawProduct?.englishDescription || '', type: 'text', placeholder: 'Dish description in English...', style: 'width: 100%' });
         modalBody.appendChild(engDescIn);
 
-        const currentQty = item.rawProduct && item.rawProduct.quantity !== undefined ? item.rawProduct.quantity : 999;
+        const rawQty = item.rawProduct?.quantity;
+        const initialHasLimit = Boolean(item.rawProduct?.limit) || (rawQty !== null && rawQty !== undefined && Number(rawQty) < 999);
+        const currentQty = initialHasLimit && rawQty !== null && rawQty !== undefined ? rawQty : '';
+
+        const limitLabel = ui.createElement('label', ['switch-container'], { style: 'margin-top: 0.25rem;' });
+        const limitInput = ui.createElement('input', ['switch-input'], { type: 'checkbox' });
+        limitInput.checked = initialHasLimit;
+        limitLabel.appendChild(limitInput);
+        limitLabel.appendChild(ui.createElement('div', ['switch-slider']));
+        limitLabel.appendChild(ui.createElementWithText('span', getLanguage() === 'ar' ? 'تحديد كمية محدودة (Limit)' : 'Limited Quantity', [], { style: 'font-size: 0.85rem; font-weight: 600;' }));
+        modalBody.appendChild(limitLabel);
+
         modalBody.appendChild(ui.createElementWithText('label', t('rest_add_modal_quantity'), [], { style: 'font-size: 0.85rem;' }));
-        const qtyIn = ui.createElement('input', ['search-input'], { value: currentQty, type: 'number', style: 'width: 100%', min: '0', step: '1' });
+        const qtyIn = ui.createElement('input', ['search-input'], {
+            value: currentQty,
+            type: 'number',
+            style: 'width: 100%',
+            min: '0',
+            step: '1',
+            placeholder: getLanguage() === 'ar' ? 'غير محدود (اتركه فارغاً)' : 'Unlimited (leave empty)'
+        });
+        qtyIn.addEventListener('input', () => {
+            limitInput.checked = qtyIn.value.trim() !== '';
+        });
+        limitInput.addEventListener('change', () => {
+            if (!limitInput.checked) {
+                qtyIn.value = '';
+            } else if (qtyIn.value.trim() === '') {
+                qtyIn.focus();
+            }
+        });
         modalBody.appendChild(qtyIn);
 
         const currentDiscountIds = item.rawProduct ? item.rawProduct.discountIds : [];
@@ -416,7 +448,8 @@ export function createMenuModule({
                         ui.setInputInvalid(priceIn, getLanguage() === 'ar' ? 'السعر يجب أن يكون أكبر من 0' : 'Price must be greater than 0');
                         isValid = false;
                     }
-                    if (qtyVal === '' || Number.isNaN(parseInt(qtyVal, 10)) || parseInt(qtyVal, 10) < 0) {
+                    const hasLimit = limitInput.checked || qtyVal !== '';
+                    if (hasLimit && (qtyVal === '' || Number.isNaN(parseInt(qtyVal, 10)) || parseInt(qtyVal, 10) < 0)) {
                         ui.setInputInvalid(qtyIn, getLanguage() === 'ar' ? 'الكمية يجب أن تكون 0 أو أكثر' : 'Quantity must be 0 or more');
                         isValid = false;
                     }
@@ -424,7 +457,7 @@ export function createMenuModule({
                     if (!isValid) return;
 
                     const newPrice = parseFloat(priceVal);
-                    const quantity = parseInt(qtyVal, 10);
+                    const quantity = hasLimit ? parseInt(qtyVal, 10) : null;
                     const newPhoto = uploadedPhotoKey;
                     const selectedCatId = parseInt(catSel.value, 10);
                     const matchedCategory = getCategories().find(c => Number(c.id) === selectedCatId);
@@ -446,7 +479,7 @@ export function createMenuModule({
                             description: newDescText,
                             image: newPhoto,
                             modifiers: [],
-                            isOutOfStock: quantity === 0,
+                            isOutOfStock: hasLimit && quantity === 0,
                             rawProduct: {
                                 ...current[index].rawProduct,
                                 name: newName,
@@ -457,6 +490,7 @@ export function createMenuModule({
                                 price: newPrice,
                                 categoryId: categoryId,
                                 quantity: quantity,
+                                limit: hasLimit,
                                 discountIds: resolvedDiscountIds
                             }
                         };
@@ -475,7 +509,7 @@ export function createMenuModule({
                                 description: newDescText,
                                 englishDescription: newEnglishDesc,
                                 quantity: quantity,
-                                limit: Boolean(item.rawProduct?.limit ?? false),
+                                limit: hasLimit,
                                 price: newPrice,
                                 size: item.rawProduct?.size ?? null,
                                 type: item.rawProduct?.type ?? 0,
@@ -583,7 +617,13 @@ export function createMenuModule({
 
         const qtyWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
         qtyWrap.appendChild(ui.createElementWithText('label', t('rest_add_modal_quantity'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-        const qtyIn = ui.createElement('input', ['search-input'], { type: 'number', step: '1', min: '0', value: '999' });
+        const qtyIn = ui.createElement('input', ['search-input'], {
+            type: 'number',
+            step: '1',
+            min: '0',
+            value: '',
+            placeholder: getLanguage() === 'ar' ? 'غير محدود (اتركه فارغاً)' : 'Unlimited (leave empty)'
+        });
         qtyWrap.appendChild(qtyIn);
 
         const row2 = ui.createElement('div', [], { style: 'display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;' });
@@ -644,7 +684,7 @@ export function createMenuModule({
             if (!e.target.checked) {
                 qtyIn.value = '0';
             } else if (qtyIn.value === '0') {
-                qtyIn.value = '999';
+                qtyIn.value = '';
             }
         });
 
@@ -683,7 +723,8 @@ export function createMenuModule({
                         ui.setInputInvalid(descIn, getLanguage() === 'ar' ? 'الوصف مطلوب' : 'Description is required');
                         isValid = false;
                     }
-                    if (availInput.checked && (!qtyVal || parseInt(qtyVal) < 0)) {
+                    const hasLimit = !availInput.checked || qtyVal !== '';
+                    if (availInput.checked && qtyVal !== '' && (Number.isNaN(parseInt(qtyVal, 10)) || parseInt(qtyVal, 10) < 0)) {
                         ui.setInputInvalid(qtyIn, getLanguage() === 'ar' ? 'الكمية يجب أن تكون 0 أو أكثر' : 'Quantity must be 0 or more');
                         isValid = false;
                     }
@@ -691,7 +732,7 @@ export function createMenuModule({
                     if (!isValid) return;
 
                     const price = parseFloat(priceVal);
-                    const quantity = availInput.checked ? parseInt(qtyVal) : 0;
+                    const quantity = !availInput.checked ? 0 : (qtyVal !== '' ? parseInt(qtyVal, 10) : null);
 
                     const selectedCatName = catSel.value;
                     const matchedCategory = getCategories().find(c => c.name === selectedCatName);
@@ -705,11 +746,12 @@ export function createMenuModule({
                         price: price,
                         category: selectedCatName,
                         description: description,
-                        isOutOfStock: !availInput.checked || quantity === 0,
+                        isOutOfStock: !availInput.checked || (hasLimit && quantity === 0),
                         image: uploadedPhotoKey,
                         modifiers: [],
                         rawProduct: {
                             quantity: quantity,
+                            limit: hasLimit,
                             discountIds: resolvedDiscountIds
                         }
                     };
@@ -728,7 +770,7 @@ export function createMenuModule({
                                 description: description,
                                 englishDescription: englishDescription,
                                 quantity: quantity,
-                                limit: false,
+                                limit: hasLimit,
                                 price: price,
                                 size: null,
                                 type: 0,

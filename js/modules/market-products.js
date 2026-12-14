@@ -162,6 +162,10 @@ export function createProductsModule({
                 switchInput.addEventListener('change', async (e) => {
                     const isChecked = e.target.checked;
                     try {
+                        const prevLimit = Boolean(item.rawProduct?.limit);
+                        const prevQty = Number(item.rawProduct?.quantity);
+                        const nextLimit = isChecked ? (prevLimit && prevQty > 0) : true;
+                        const nextQty = isChecked ? (nextLimit ? prevQty : null) : 0;
                         const toggleRes = await apiFetch('/api/v1/products', {
                             method: 'PUT',
                             body: JSON.stringify({
@@ -171,8 +175,8 @@ export function createProductsModule({
                                 photo: item.rawProduct?.photo ?? item.image ?? '',
                                 description: item.description || '',
                                 englishDescription: item.rawProduct?.englishDescription || null,
-                                quantity: isChecked ? (Number(item.rawProduct?.quantity) > 0 ? Number(item.rawProduct.quantity) : 999) : 0,
-                                limit: Boolean(item.rawProduct?.limit ?? false),
+                                quantity: nextQty,
+                                limit: nextLimit,
                                 price: Number(item.price),
                                 size: item.rawProduct?.size ?? null,
                                 type: item.rawProduct?.type ?? 1,
@@ -413,7 +417,8 @@ export function createProductsModule({
                         ui.setInputInvalid(descIn, getLanguage() === 'ar' ? 'الوصف مطلوب' : 'Description is required');
                         isValid = false;
                     }
-                    if (availInput.checked && (!qtyVal || parseInt(qtyVal) < 0)) {
+                    const hasLimit = !availInput.checked || qtyVal !== '';
+                    if (availInput.checked && qtyVal !== '' && (Number.isNaN(parseInt(qtyVal, 10)) || parseInt(qtyVal, 10) < 0)) {
                         ui.setInputInvalid(qtyIn, getLanguage() === 'ar' ? 'الكمية يجب أن تكون 0 أو أكثر' : 'Quantity must be 0 or more');
                         isValid = false;
                     }
@@ -421,7 +426,7 @@ export function createProductsModule({
                     if (!isValid) return;
 
                     const price = parseFloat(priceVal);
-                    const quantity = availInput.checked ? parseInt(qtyVal) : 0;
+                    const quantity = !availInput.checked ? 0 : (qtyVal !== '' ? parseInt(qtyVal, 10) : null);
                     const selectedCatName = catSel.value;
                     const matchedCat = getCategories().find(c => c.name === selectedCatName);
                     const categoryId = matchedCat ? matchedCat.id : 0;
@@ -430,23 +435,26 @@ export function createProductsModule({
 
                     const tempItem = {
                         id: 'temp-' + Date.now(), name, price, category: selectedCatName,
-                        description, isOutOfStock: !availInput.checked || quantity === 0,
-                        image: uploadedPhotoKey, rawProduct: { quantity, discountIds: resolvedDiscountIds }
+                        description, isOutOfStock: !availInput.checked || (hasLimit && quantity === 0),
+                        image: uploadedPhotoKey, rawProduct: { quantity, limit: hasLimit, discountIds: resolvedDiscountIds }
                     };
                     getProducts().push(tempItem);
                     renderActiveTab();
                     ui.closeModal();
 
                     try {
-                        await apiFetch('/api/v1/products', {
+                        const createRes = await apiFetch('/api/v1/products', {
                             method: 'POST',
                             body: JSON.stringify({
                                 id: 0, name, englishName, photo: uploadedPhotoKey, description, englishDescription,
-                                quantity, limit: false, price, size: null, type: 1,
+                                quantity, limit: hasLimit, price, size: null, type: 1,
                                 categoryId, creatorId: myMarketId || 0,
                                 discountIds: resolvedDiscountIds
                             })
                         });
+                        if (createRes && createRes.success === false) {
+                            throw new Error(createRes.message || (getLanguage() === 'ar' ? 'رفض الخادم إضافة المنتج' : 'Server rejected product creation'));
+                        }
                         ui.showToast(getLanguage() === 'ar' ? 'تمت إضافة المنتج بنجاح' : 'Product added successfully', 'success');
                         await refreshProducts();
                         if (getActiveTab() === 'inventory') renderActiveTab();
@@ -486,9 +494,37 @@ export function createProductsModule({
         const engDescIn = ui.createElement('input', ['search-input'], { value: item.rawProduct?.englishDescription || '', type: 'text', placeholder: 'Product description in English...', style: 'width: 100%' });
         modalBody.appendChild(engDescIn);
 
-        const currentQty = item.rawProduct && item.rawProduct.quantity !== undefined ? item.rawProduct.quantity : 50;
+        const rawQty = item.rawProduct?.quantity;
+        const initialHasLimit = Boolean(item.rawProduct?.limit) || (rawQty !== null && rawQty !== undefined && Number(rawQty) < 999);
+        const currentQty = initialHasLimit && rawQty !== null && rawQty !== undefined ? rawQty : '';
+
+        const limitLabel = ui.createElement('label', ['switch-container'], { style: 'margin-top: 0.25rem;' });
+        const limitInput = ui.createElement('input', ['switch-input'], { type: 'checkbox' });
+        limitInput.checked = initialHasLimit;
+        limitLabel.appendChild(limitInput);
+        limitLabel.appendChild(ui.createElement('div', ['switch-slider']));
+        limitLabel.appendChild(ui.createElementWithText('span', getLanguage() === 'ar' ? 'تحديد كمية محدودة (Limit)' : 'Limited Quantity', [], { style: 'font-size: 0.85rem; font-weight: 600;' }));
+        modalBody.appendChild(limitLabel);
+
         modalBody.appendChild(ui.createElementWithText('label', t('rest_add_modal_quantity'), [], { style: 'font-size: 0.85rem;' }));
-        const qtyIn = ui.createElement('input', ['search-input'], { value: currentQty, type: 'number', style: 'width: 100%', min: '0' });
+        const qtyIn = ui.createElement('input', ['search-input'], {
+            value: currentQty,
+            type: 'number',
+            style: 'width: 100%',
+            min: '0',
+            step: '1',
+            placeholder: getLanguage() === 'ar' ? 'غير محدود (اتركه فارغاً)' : 'Unlimited (leave empty)'
+        });
+        qtyIn.addEventListener('input', () => {
+            limitInput.checked = qtyIn.value.trim() !== '';
+        });
+        limitInput.addEventListener('change', () => {
+            if (!limitInput.checked) {
+                qtyIn.value = '';
+            } else if (qtyIn.value.trim() === '') {
+                qtyIn.focus();
+            }
+        });
         modalBody.appendChild(qtyIn);
 
         const currentDiscountIds = item.rawProduct ? item.rawProduct.discountIds : [];
@@ -590,7 +626,8 @@ export function createProductsModule({
                         ui.setInputInvalid(priceIn, getLanguage() === 'ar' ? 'السعر يجب أن يكون أكبر من 0' : 'Price must be greater than 0');
                         isValid = false;
                     }
-                    if (qtyVal === '' || Number.isNaN(parseInt(qtyVal, 10)) || parseInt(qtyVal, 10) < 0) {
+                    const hasLimit = limitInput.checked || qtyVal !== '';
+                    if (hasLimit && (qtyVal === '' || Number.isNaN(parseInt(qtyVal, 10)) || parseInt(qtyVal, 10) < 0)) {
                         ui.setInputInvalid(qtyIn, getLanguage() === 'ar' ? 'الكمية يجب أن تكون 0 أو أكثر' : 'Quantity must be 0 or more');
                         isValid = false;
                     }
@@ -598,7 +635,7 @@ export function createProductsModule({
                     if (!isValid) return;
 
                     const newPrice = parseFloat(priceVal);
-                    const quantity = parseInt(qtyVal, 10);
+                    const quantity = hasLimit ? parseInt(qtyVal, 10) : null;
                     const selectedCatId = parseInt(catSel.value, 10);
                     const matchedCat = getCategories().find(c => Number(c.id) === selectedCatId);
                     const categoryId = (!Number.isNaN(selectedCatId) && selectedCatId > 0)
@@ -611,7 +648,7 @@ export function createProductsModule({
                     const current = getProducts();
                     const index = current.findIndex(p => p.id === item.id);
                     if (index !== -1) {
-                        current[index] = { ...current[index], name: newName, price: newPrice, category: selectedCatName, description: newDescText, image: uploadedPhotoKey, isOutOfStock: quantity === 0, rawProduct: { ...current[index].rawProduct, name: newName, englishName: newEnglishName, description: newDescText, englishDescription: newEnglishDesc, photo: uploadedPhotoKey, price: newPrice, categoryId, quantity, discountIds: resolvedDiscountIds } };
+                        current[index] = { ...current[index], name: newName, price: newPrice, category: selectedCatName, description: newDescText, image: uploadedPhotoKey, isOutOfStock: hasLimit && quantity === 0, rawProduct: { ...current[index].rawProduct, name: newName, englishName: newEnglishName, description: newDescText, englishDescription: newEnglishDesc, photo: uploadedPhotoKey, price: newPrice, categoryId, quantity, limit: hasLimit, discountIds: resolvedDiscountIds } };
                         renderActiveTab();
                     }
                     ui.closeModal();
@@ -622,7 +659,7 @@ export function createProductsModule({
                             body: JSON.stringify({
                                 id: parseInt(item.id, 10), name: newName, englishName: newEnglishName, photo: uploadedPhotoKey,
                                 description: newDescText, englishDescription: newEnglishDesc, quantity,
-                                limit: Boolean(item.rawProduct?.limit ?? false), price: newPrice,
+                                limit: hasLimit, price: newPrice,
                                 size: item.rawProduct?.size ?? null, type: item.rawProduct?.type ?? 1, categoryId,
                                 discountIds: resolvedDiscountIds
                             })
