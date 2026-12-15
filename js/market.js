@@ -10,7 +10,7 @@ import { t, getLanguage, setLanguage, initTranslations, subscribeLangChange } fr
 import { ApiClient, ImageService, Logger } from './core.js?v=44.0';
 import { initFCMNotificationService } from './fcm-helper.js?v=45.0';
 import { initSignalRNotificationService, stopSignalRConnection } from './signalr-helper.js?v=45.0';
-import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=50.0';
+import { renderMerchantOverview, renderMerchantSettlements, renderMerchantWallet } from './modules/merchant-financial.js?v=51.0';
 import { renderSettingsTab } from './modules/market-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/market-schedules.js?v=1.2';
 import { createBranchesModule } from './modules/market-branches.js?v=1.2';
@@ -752,11 +752,11 @@ function renderActiveTab() {
         } else if (activeTab === 'chats') {
             renderChatsTab(container);
         } else if (activeTab === 'overview') {
-            renderMerchantOverview(container, apiClient);
+            renderMerchantOverview(container, apiClient, myMarketId);
         } else if (activeTab === 'settlements') {
-            renderMerchantSettlements(container, apiClient);
+            renderMerchantSettlements(container, apiClient, myMarketId);
         } else if (activeTab === 'wallet') {
-            renderMerchantWallet(container, apiClient);
+            renderMerchantWallet(container, apiClient, myMarketId);
         } else if (activeTab === 'schedule') {
             renderScheduleTab(container);
         } else if (activeTab === 'settings') {

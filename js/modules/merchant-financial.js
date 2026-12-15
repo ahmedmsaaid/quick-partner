@@ -8,8 +8,33 @@
  * - Modern Fintech UI with clean Cairo typography
  */
 
-import * as ui from '../ui-utils.js?v=51.0';
-import { t, getLanguage } from '../translations.js?v=48.0';
+import * as ui from '../ui-utils.js?v=56.0';
+import { t, getLanguage } from '../translations.js?v=49.0';
+
+function resolveCurrentMerchantId(explicitId, apiClient) {
+    const parsedExplicit = Number(explicitId);
+    if (parsedExplicit > 0) return parsedExplicit;
+    try {
+        const userKey = apiClient && typeof apiClient.getUserKey === 'function'
+            ? apiClient.getUserKey()
+            : 'qs_vendor_user';
+        const rawUser = localStorage.getItem(userKey) || localStorage.getItem('qs_vendor_user');
+        if (rawUser) {
+            const parsed = JSON.parse(rawUser);
+            const uid = Number(parsed?.id || parsed?.userId || 0);
+            if (uid > 0) return uid;
+        }
+    } catch (_) { }
+    try {
+        const token = apiClient && typeof apiClient.getToken === 'function' ? apiClient.getToken() : null;
+        if (token && token.split('.').length === 3) {
+            const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            const sub = Number(payload?.sub || payload?.nameid || payload?.userId || 0);
+            if (sub > 0) return sub;
+        }
+    } catch (_) { }
+    return 0;
+}
 
 /**
  * Formats a number as currency (EGP / ج.م)
@@ -246,10 +271,10 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
 
         try {
             const params = new URLSearchParams();
-            params.append('FilterType', state.filterType);
+            params.append('filterType', state.filterType);
             if (state.filterType === 3 && state.fromDate && state.toDate) {
-                params.append('FromDate', state.fromDate);
-                params.append('ToDate', state.toDate);
+                params.append('fromDate', state.fromDate);
+                params.append('toDate', state.toDate);
             }
 
             const res = await apiClient.fetch(`/api/v1/dashboard/merchant?${params.toString()}`, {
@@ -342,17 +367,21 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
         ordersBody.appendChild(loadingEl);
 
         try {
+            const resolvedMerchantId = resolveCurrentMerchantId(merchantId, apiClient);
+            if (!resolvedMerchantId) {
+                ordersBody.replaceChildren();
+                ordersBody.appendChild(ui.createEmptyState(t('empty_state_orders')));
+                return;
+            }
             const ordersReqBody = {
                 pageNumber: state.ordersPage,
                 pageSize: state.ordersPageSize,
                 enablePagination: true,
                 filters: {
-                    status: 7 // Delivered = 7
+                    status: 7, // Delivered = 7
+                    userId: resolvedMerchantId
                 }
             };
-            if (merchantId) {
-                ordersReqBody.filters.userId = Number(merchantId);
-            }
 
             const ordersRes = await apiClient.fetch('/api/v1/orders', {
                 method: 'PATCH',
@@ -360,7 +389,14 @@ export async function renderMerchantOverview(container, apiClient, merchantId) {
             });
 
             ordersBody.replaceChildren();
-            const { items: orders, totalCount, totalPages } = extractPaginatedItems(ordersRes);
+            const extracted = extractPaginatedItems(ordersRes);
+            // Defensive client-side isolation: ensure only this merchant's own orders are ever rendered
+            const orders = extracted.items.filter(o => {
+                const ownerId = Number(o.userId ?? o.vendorId ?? o.restaurantId ?? o.storeId ?? 0);
+                return ownerId === 0 || ownerId === resolvedMerchantId;
+            });
+            const totalCount = orders.length !== extracted.items.length ? orders.length : extracted.totalCount;
+            const totalPages = extracted.totalPages;
 
             const badgeEl = document.getElementById('delivered-orders-count-badge');
             if (badgeEl) badgeEl.textContent = `${totalCount} ${getLanguage() === 'ar' ? 'طلب' : 'orders'}`;
