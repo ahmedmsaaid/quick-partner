@@ -294,7 +294,34 @@ async function loadNotificationsList(page = 1) {
                 itemEl.className = 'notification-item' + (!item.read ? ' unread' : '');
                 itemEl.setAttribute('data-id', item.id);
 
-                const msg = (isAr ? (item.recipientMessage?.ar || item.recipientMessage?.en) : (item.recipientMessage?.en || item.recipientMessage?.ar)) || item.content || '';
+                const pick = (...vals) => vals.find(v => typeof v === 'string' && v.trim().length > 0)?.trim() || '';
+                const entityType = Number(item.entityType ?? 0);
+                const rawContent = pick(item.content, item.body);
+                const recMsg = pick(isAr ? item.recipientMessage?.ar : item.recipientMessage?.en, item.recipientMessage?.ar, item.recipientMessage?.en);
+                const creMsg = pick(isAr ? item.creatorMessage?.ar : item.creatorMessage?.en, item.creatorMessage?.ar, item.creatorMessage?.en);
+                const explicitTitle = pick(item.title);
+
+                let notifTitle = '';
+                let notifBody = '';
+                if (entityType === 1) {
+                    notifTitle = explicitTitle || recMsg || (isAr ? 'طلب' : 'Order');
+                    notifBody = rawContent || recMsg || creMsg;
+                } else if (entityType === 3) {
+                    notifTitle = explicitTitle || (isAr ? 'المحفظة' : 'Wallet');
+                    notifBody = recMsg || rawContent || creMsg;
+                } else {
+                    if (explicitTitle) {
+                        notifTitle = explicitTitle;
+                        notifBody = rawContent || recMsg || creMsg;
+                    } else if (recMsg && rawContent && recMsg !== rawContent) {
+                        notifTitle = recMsg.length <= rawContent.length ? recMsg : rawContent;
+                        notifBody = recMsg.length <= rawContent.length ? rawContent : recMsg;
+                    } else {
+                        notifTitle = isAr ? 'إشعار' : 'Notification';
+                        notifBody = recMsg || rawContent || creMsg;
+                    }
+                }
+
                 const timeText = new Date(item.createdOn).toLocaleString(isAr ? 'ar-EG' : 'en-US', {
                     month: 'short',
                     day: 'numeric',
@@ -303,7 +330,8 @@ async function loadNotificationsList(page = 1) {
                 });
 
                 itemEl.innerHTML = `
-                    <div class="notification-text">${escapeHtml(msg)}</div>
+                    <div class="notification-title" style="font-weight: 700; font-size: 0.85rem; color: var(--brand-teal, #033E3B); margin-bottom: 2px;">${escapeHtml(notifTitle)}</div>
+                    <div class="notification-text">${escapeHtml(notifBody)}</div>
                     <div class="notification-time">${timeText}</div>
                 `;
 
