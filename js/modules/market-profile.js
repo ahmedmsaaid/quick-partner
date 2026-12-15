@@ -270,22 +270,30 @@ export function createProfileModule({
         avatarRow.appendChild(avatarBtnGroup);
         infoPanel.appendChild(avatarRow);
 
+        const lockHint = ui.createElementWithText(
+            'div',
+            isAr ? 'ملاحظة: يمكنك تعديل صورة الغلاف والأفاتار فقط. لتعديل الاسم أو الوصف أو القسم يرجى التواصل مع الإدارة.' : 'Note: Only Cover Image and Avatar can be edited. Contact Admin to update name, description, or category.',
+            [],
+            { style: 'font-size: 0.8rem; color: var(--text-muted); background: rgba(0,0,0,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.6rem 0.85rem; margin-bottom: 1rem;' }
+        );
+        infoPanel.appendChild(lockHint);
+
         const nameWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem;' });
         nameWrap.appendChild(ui.createElementWithText('label', t('rest_profile_name_label'), [], { style: 'font-size: 0.85rem; font-weight: 600;' }));
-        const nameIn = ui.createElement('input', ['search-input'], { type: 'text', value: user.name || '', placeholder: isAr ? 'اسم المتجر' : 'Supermarket name' });
+        const nameIn = ui.createElement('input', ['search-input'], { type: 'text', value: user.name || '', placeholder: isAr ? 'اسم المتجر' : 'Supermarket name', disabled: 'disabled', style: 'opacity: 0.7; cursor: not-allowed;' });
         nameWrap.appendChild(nameIn);
         infoPanel.appendChild(nameWrap);
 
         const descWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.25rem;' });
         descWrap.appendChild(ui.createElementWithText('label', t('rest_profile_desc_label'), [], { style: 'font-size: 0.85rem; font-weight: 600;' }));
-        const descIn = ui.createElement('textarea', ['search-input'], { placeholder: t('rest_profile_desc_placeholder'), style: 'min-height: 80px; font-family: inherit; resize: vertical;' });
+        const descIn = ui.createElement('textarea', ['search-input'], { placeholder: t('rest_profile_desc_placeholder'), disabled: 'disabled', style: 'min-height: 80px; font-family: inherit; resize: none; opacity: 0.7; cursor: not-allowed;' });
         descIn.value = user.description || '';
         descWrap.appendChild(descIn);
         infoPanel.appendChild(descWrap);
 
         const catWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.25rem;' });
         catWrap.appendChild(ui.createElementWithText('label', isAr ? 'القسم الرئيسي للمتجر ' : 'Main Store Category ', [], { style: 'font-size: 0.85rem; font-weight: 600;' }));
-        const catSelect = ui.createElement('select', ['select-input'], { style: 'width: 100%; font-size: 0.9rem; padding: 0.6rem;' });
+        const catSelect = ui.createElement('select', ['select-input'], { disabled: 'disabled', style: 'width: 100%; font-size: 0.9rem; padding: 0.6rem; opacity: 0.7; cursor: not-allowed;' });
         catSelect.innerHTML = `<option value="">${isAr ? 'جاري تحميل الأقسام...' : 'Loading categories...'}</option>`;
         catWrap.appendChild(catSelect);
         infoPanel.appendChild(catWrap);
@@ -336,7 +344,7 @@ export function createProfileModule({
             }
         })();
 
-        const saveInfoBtn = ui.createElementWithText('button', t('rest_profile_save_btn'), ['btn', 'btn-primary']);
+        const saveInfoBtn = ui.createElementWithText('button', isAr ? 'حفظ الصور' : 'Save Images', ['btn', 'btn-primary']);
         const infoFeedback = ui.createElement('span', [], { style: 'font-size: 0.85rem; margin-left: 1rem;' });
         const infoFooter = ui.createElement('div', [], { style: 'display: flex; align-items: center;' });
         infoFooter.appendChild(saveInfoBtn);
@@ -344,22 +352,19 @@ export function createProfileModule({
         infoPanel.appendChild(infoFooter);
 
         saveInfoBtn.addEventListener('click', async () => {
-            const name = nameIn.value.trim();
-            if (!name) { nameIn.style.borderColor = 'var(--color-danger)'; nameIn.focus(); return; }
-            nameIn.style.borderColor = '';
+            const name = (user.name || '').trim();
             saveInfoBtn.disabled = true;
             saveInfoBtn.textContent = isAr ? 'جارٍ الحفظ...' : 'Saving...';
-            const newRawDesc = descIn.value.trim();
-            const selectedCatId = catSelect.value ? parseInt(catSelect.value, 10) : null;
+            const lockedDesc = user.description || '';
+            const lockedCatId = user.categoryId || user.mainCategoryId ? parseInt(user.categoryId || user.mainCategoryId, 10) : null;
             try {
                 const currentBusy = bSwInput ? bSwInput.checked : !!(user.busy === true || user.busy === 1);
-                const body = { name, photo: currentPhoto, avatar: currentAvatar, description: newRawDesc, busy: currentBusy };
-                if (selectedCatId) body.categoryId = selectedCatId;
+                const body = { name, photo: currentPhoto, avatar: currentAvatar, description: lockedDesc, busy: currentBusy };
+                if (lockedCatId) body.categoryId = lockedCatId;
 
                 await apiFetch('/api/v1/users/update-profile', { method: 'PUT', body: JSON.stringify(body) });
                 const profile = JSON.parse(localStorage.getItem('qs_vendor_user') || '{}');
-                profile.name = name; profile.photo = currentPhoto; profile.avatar = currentAvatar; profile.description = newRawDesc; profile.busy = currentBusy;
-                if (selectedCatId) profile.categoryId = selectedCatId;
+                profile.photo = currentPhoto; profile.avatar = currentAvatar; profile.busy = currentBusy;
                 localStorage.setItem('qs_vendor_user', JSON.stringify(profile));
                 updateHeaderVendorName();
                 infoFeedback.textContent = ' ' + t('rest_profile_saved');
@@ -370,7 +375,7 @@ export function createProfileModule({
                 infoFeedback.style.color = 'var(--color-danger)';
             } finally {
                 saveInfoBtn.disabled = false;
-                saveInfoBtn.textContent = t('rest_profile_save_btn');
+                saveInfoBtn.textContent = isAr ? 'حفظ الصور' : 'Save Images';
             }
         });
 
