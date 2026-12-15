@@ -455,7 +455,7 @@ function updateHeaderVendorName() {
     const profile = JSON.parse(localStorage.getItem('qs_vendor_user') || '{}');
     
     if (headerEl) {
-        const name = profile.name || profile.storeName || (getLanguage() === 'ar' ? 'سوبر ماركت' : 'Market');
+        const name = profile.name || profile.storeName || (getLanguage() === 'ar' ? 'متجر' : 'Market');
         headerEl.textContent = name;
     }
 

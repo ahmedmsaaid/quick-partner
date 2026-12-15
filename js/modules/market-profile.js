@@ -272,7 +272,7 @@ export function createProfileModule({
 
         const nameWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem;' });
         nameWrap.appendChild(ui.createElementWithText('label', t('rest_profile_name_label'), [], { style: 'font-size: 0.85rem; font-weight: 600;' }));
-        const nameIn = ui.createElement('input', ['search-input'], { type: 'text', value: user.name || '', placeholder: isAr ? 'اسم السوبر ماركت' : 'Supermarket name' });
+        const nameIn = ui.createElement('input', ['search-input'], { type: 'text', value: user.name || '', placeholder: isAr ? 'اسم المتجر' : 'Supermarket name' });
         nameWrap.appendChild(nameIn);
         infoPanel.appendChild(nameWrap);
 

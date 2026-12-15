@@ -47,7 +47,7 @@ export const translations = {
         "portal_rest_btn": "Launch Kitchen Hub",
         
         "portal_market_title": "Supermarket Logistics",
-        "portal_market_ar": "لوحة تحكم السوبر ماركت",
+        "portal_market_ar": "لوحة تحكم المتجر",
         "portal_market_desc": "Control product listings and stock level alerts, import catalog updates via CSV sheets, process digital picking baskets, and generate barcodes tags.",
         "portal_market_btn": "Launch Supermarket",
         
@@ -890,8 +890,8 @@ export const translations = {
 
         "rest_login_title": "تسجيل دخول لوحة تحكم المطعم",
         "rest_login_subtitle": "قم بتسجيل الدخول لإدارة طلبات المطبخ، قائمة الطعام، وأوقات التحضير",
-        "mkt_login_title": "تسجيل دخول لوحة تحكم السوبر ماركت",
-        "mkt_login_subtitle": "قم بتسجيل الدخول لإدارة المنتجات، المخزون، وطلبات السوبر ماركت",
+        "mkt_login_title": "تسجيل دخول لوحة تحكم المتجر",
+        "mkt_login_subtitle": "قم بتسجيل الدخول لإدارة المنتجات، المخزون، وطلبات المتجر",
         "admin_login_title": "تسجيل دخول لوحة تحكم الأدمن العام",
         "admin_login_subtitle": "قم بتسجيل الدخول لمراقبة مؤشرات النظام والتحكم بالشائعات والشركاء",
 
@@ -908,10 +908,10 @@ export const translations = {
         "portal_rest_desc": "استقبال طلبات الطعام الواردة مع إنذارات صوتية متكررة، وتقدير أوقات التحضير، وتتبع مراحل الطهي على لوحة كانبان المطبخ، وتكوين القوائم مع خيارات إضافية للمأكولات.",
         "portal_rest_btn": "تشغيل لوحة المطبخ",
         
-        "portal_market_title": "لوحة تحكم السوبر ماركت",
-        "portal_market_ar": "لوحة تحكم السوبر ماركت",
+        "portal_market_title": "لوحة تحكم المتجر",
+        "portal_market_ar": "لوحة تحكم المتجر",
         "portal_market_desc": "التحكم في قوائم المنتجات وتنبيهات مستويات المخزون، واستيراد تحديثات الدليل عبر ملفات CSV، ومعالجة سلال التجميع الرقمية، وإنشاء ملصقات الباركود.",
-        "portal_market_btn": "تشغيل السوبر ماركت",
+        "portal_market_btn": "تشغيل المتجر",
         
         "portal_footer": "حقوق الطبع والنشر 2026 كويك سيرفيس مصر. جميع الحقوق محفوظة.",
         
@@ -932,7 +932,7 @@ export const translations = {
         "notifications_clear_all": "تحديد الكل كمقروء",
         "notifications_empty": "لا توجد إشعارات بعد",
         "rest_alarm_new": "طلب طعام جديد!",
-        "mkt_alarm_new": "طلب سوبر ماركت جديد!",
+        "mkt_alarm_new": "طلب متجر جديد!",
         "rest_alarm_loop": "صوت التنبيه قيد التشغيل...",
         "rest_alarm_dismiss": "تأكيد واستلام",
         "new_order_received": "وصل طلب جديد!",
@@ -947,7 +947,7 @@ export const translations = {
         "sa_menu_offers": "العروض الترويجية",
         "sa_menu_cms": "صفحات المحتوى والسياسات",
         "sa_section_offers_title": "إدارة العروض الترويجية",
-        "sa_section_offers_sub": "إدارة وتعديل وإضافة العروض الترويجية النشطة للمطاعم والماركت",
+        "sa_section_offers_sub": "إدارة وتعديل وإضافة العروض الترويجية النشطة للمطاعم والمتاجر",
         "sa_section_cms_title": "إدارة صفحات المحتوى والسياسات",
         "sa_section_cms_sub": "إدارة وتعديل الشروط والأحكام، سياسة الخصوصية، من نحن، وبيانات تواصل معنا",
         "cms_tab_terms": "الشروط والأحكام",
@@ -1165,8 +1165,8 @@ export const translations = {
         "rest_section_chats_sub": "تحدث في الوقت الفعلي مع العملاء وسائقي التوصيل بشأن الطلبات النشطة",
         "mkt_section_chats_title": "المحادثات وغرفة الدردشة",
         "mkt_section_chats_sub": "تحدث في الوقت الفعلي مع العملاء وسائقي التوصيل بشأن الطلبات النشطة",
-        "mkt_section_branches_title": "فروع السوبر ماركت",
-        "mkt_section_branches_sub": "إضافة وإدارة فروع السوبر ماركت الجغرافية المختلفة لتلقي الطلبات منها",
+        "mkt_section_branches_title": "فروع المتجر",
+        "mkt_section_branches_sub": "إضافة وإدارة فروع المتجر الجغرافية المختلفة لتلقي الطلبات منها",
         "branch_add_btn": "إضافة فرع جديد",
         "branch_col_name": "اسم الفرع",
         "branch_col_address": "العنوان الجغرافي",
@@ -1366,7 +1366,7 @@ export const translations = {
         "rest_profile_section_sched": "ساعات العمل والإغلاق",
         
         // Supermarket Logistics Sidebar
-        "mkt_sidebar_title": "إدارة السوبرماركت",
+        "mkt_sidebar_title": "إدارة المتجر",
         "mkt_menu_inventory": "جرد المنتجات والمخزون",
         "mkt_menu_orders": "طابور الطلبات",
         "mkt_menu_categories": "الأقسام",
@@ -1380,7 +1380,7 @@ export const translations = {
         "mkt_section_orders_title": "طابور الطلبات",
         "mkt_section_orders_sub": "إدارة طلبات البقالة الواردة وتحديث حالة التجهيز",
         "mkt_section_categories_title": "أقسام المنتجات",
-        "mkt_section_categories_sub": "إدارة أقسام منتجات السوبرماركت (إضافة وتعديل وحذف)",
+        "mkt_section_categories_sub": "إدارة أقسام منتجات المتجر (إضافة وتعديل وحذف)",
         "mkt_section_discounts_title": "العروض والخصومات",
         "mkt_section_discounts_sub": "إنشاء وإدارة حملات خصم المنتجات",
         "mkt_section_offers_title": "العروض الترويجية",
@@ -1515,8 +1515,8 @@ export const translations = {
         "admin_login_subtitle": "سجل الدخول بشكل آمن لتشغيل مراقب العمليات",
         "rest_login_title": "تسجيل دخول مطبخ المطعم",
         "rest_login_subtitle": "سجل الدخول بشكل آمن لتشغيل لوحة تحكم المطبخ",
-        "mkt_login_title": "تسجيل دخول السوبرماركت",
-        "mkt_login_subtitle": "سجل الدخول بشكل آمن لتشغيل لوحة تحكم السوبرماركت",
+        "mkt_login_title": "تسجيل دخول المتجر",
+        "mkt_login_subtitle": "سجل الدخول بشكل آمن لتشغيل لوحة تحكم المتجر",
         "identifier_label": "رقم الجوال / البريد الإلكتروني",
         "identifier_placeholder": "مثال: 01012345678 أو البريد الإلكتروني",
         "otp_phone_label": "رقم الجوال",
@@ -1552,7 +1552,7 @@ export const translations = {
         "vendor_placeholder_desc": "نبذة مختصرة عن المتجر وقائمة الطعام",
         "vendor_label_type": "نوع تصنيف المتجر:",
         "vendor_label_type_rest": "مطعم ",
-        "vendor_label_type_mkt": "سوبرماركت ",
+        "vendor_label_type_mkt": "متجر ",
         "vendor_label_delivery_price": "سعر التوصيل الأساسي ($):",
         "vendor_label_address": "العنوان الفعلي للمتجر:",
         "vendor_placeholder_address": "مثال: طريق الملك فهد، الرياض",
@@ -1739,13 +1739,13 @@ export const translations = {
         "rest_section_wallet_title": "المحفظة الرقمية للمطعم",
         "rest_section_wallet_sub": "عرض الرصيد الحالي وكشف حساب الحركات المالية",
         "mkt_menu_overview": "التقارير المالية والإحصائيات",
-        "mkt_section_overview_title": "الإحصائيات المالية وأداء الماركت",
+        "mkt_section_overview_title": "الإحصائيات المالية وأداء المتجر",
         "mkt_section_overview_sub": "متابعة حية للمبيعات والعمولات وصافي الأرباح",
         "mkt_menu_settlements": "سجل التسويات والمستحقات",
         "mkt_section_settlements_title": "سجل التسويات والتحويلات المالية",
-        "mkt_section_settlements_sub": "متابعة الحوالات البنكية والتسويات المالية للماركت",
+        "mkt_section_settlements_sub": "متابعة الحوالات البنكية والتسويات المالية للمتجر",
         "mkt_menu_wallet": "المحفظة الرقمية",
-        "mkt_section_wallet_title": "المحفظة الرقمية للماركت",
+        "mkt_section_wallet_title": "المحفظة الرقمية للمتجر",
         "mkt_section_wallet_sub": "عرض الرصيد الحالي وكشف حساب الحركات المالية"
     }
 };
