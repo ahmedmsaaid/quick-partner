@@ -224,8 +224,10 @@ function attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn) {
             const initialLng = parseFloat(lngIn.value) || 31.2357;
             mapInstance = L.map(mapDiv).setView([initialLat, initialLng], 14);
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: 'OpenStreetMap contributors'
+            L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+                subdomains: ['0', '1', '2', '3'],
+                maxZoom: 20,
+                attribution: 'Google Maps'
             }).addTo(mapInstance);
 
             markerInstance = L.marker([initialLat, initialLng], { draggable: true }).addTo(mapInstance);

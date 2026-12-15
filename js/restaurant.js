@@ -12,7 +12,7 @@ import { initSignalRNotificationService, stopSignalRConnection } from './signalr
 import { renderMerchantOverview, renderMerchantWallet } from './modules/merchant-financial.js?v=51.0';
 import { renderSettingsTab } from './modules/restaurant-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/restaurant-schedules.js?v=1.2';
-import { createBranchesModule } from './modules/restaurant-branches.js?v=1.2';
+import { createBranchesModule } from './modules/restaurant-branches.js?v=1.3';
 import { createCategoriesModule } from './modules/restaurant-categories.js?v=1.0';
 import { createDiscountsModule } from './modules/restaurant-discounts.js?v=1.0';
 import { createOffersModule } from './modules/restaurant-offers.js?v=1.3';
