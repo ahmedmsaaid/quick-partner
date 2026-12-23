@@ -52,8 +52,8 @@ function renderBranchesTab(parent) {
         const limitNotice = ui.createElementWithText(
             'div',
             isAr
-                ? 'حالياً مسموح بفرع واحد فقط — يمكنك تعديل بيانات الفرع الحالي.'
-                : 'Currently limited to 1 branch — you can edit your existing branch.',
+                ? 'حالياً مسموح بفرع واحد فقط — لتغيير الفرع قم بحذف الفرع الحالي وإضافة فرع جديد.'
+                : 'Currently limited to 1 branch — to change it, delete the current branch and add a new one.',
             ['text-secondary'],
             { style: 'font-size: 0.85rem; padding: 0.5rem 0.85rem; background: var(--bg-surface, rgba(0,0,0,0.03)); border: 1px solid var(--border-color); border-radius: 8px;' }
         );
@@ -103,16 +103,12 @@ function renderBranchesTab(parent) {
 
             card.appendChild(content);
 
-            // Action Buttons
+            // Action Buttons (Delete only — editing disabled)
             const actions = ui.createElement('div', [], { style: 'display: flex; gap: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: auto;' });
-
-            const editBtn = ui.createElementWithText('button', t('rest_menu_btn_edit'), ['btn', 'btn-secondary', 'btn-sm']);
-            editBtn.addEventListener('click', () => showEditBranchModal(b));
 
             const deleteBtn = ui.createElementWithText('button', isAr ? 'حذف' : 'Delete', ['btn', 'btn-danger', 'btn-sm']);
             deleteBtn.addEventListener('click', () => handleDeleteBranch(b));
 
-            actions.appendChild(editBtn);
             actions.appendChild(deleteBtn);
             card.appendChild(actions);
 
@@ -431,173 +427,6 @@ function showAddBranchModal() {
     ]);
 }
 
-function showEditBranchModal(b) {
-    const isAr = getLanguage() === 'ar';
-    const form = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 1rem; min-width: 320px; max-width: 500px;' });
-
-    const nameWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
-    nameWrap.appendChild(ui.createElementWithText('label', t('branch_modal_name'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-    const nameIn = ui.createElement('input', ['search-input'], { type: 'text', value: b.name || '' });
-    nameWrap.appendChild(nameIn);
-
-    const addrWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
-    addrWrap.appendChild(ui.createElementWithText('label', t('branch_modal_address'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-    const addrIn = ui.createElement('input', ['search-input'], { type: 'text', value: b.address || '' });
-    addrWrap.appendChild(addrIn);
-
-    const streetWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
-    streetWrap.appendChild(ui.createElementWithText('label', isAr ? 'اسم الشارع *' : 'Street Name *', [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-    const streetIn = ui.createElement('input', ['search-input'], { type: 'text', value: b.streetName || '' });
-    streetWrap.appendChild(streetIn);
-
-    const floorWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
-    floorWrap.appendChild(ui.createElementWithText('label', isAr ? 'رقم الدور *' : 'Floor Number *', [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-    const floorIn = ui.createElement('input', ['search-input'], { type: 'text', value: b.floorNumber || '' });
-    floorWrap.appendChild(floorIn);
-
-    const aptWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
-    aptWrap.appendChild(ui.createElementWithText('label', isAr ? 'رقم المحل / الوحدة *' : 'Unit / Apartment No. *', [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-    const aptIn = ui.createElement('input', ['search-input'], { type: 'text', value: b.apartmentNumber || '' });
-    aptWrap.appendChild(aptIn);
-
-    const floorAptRow = ui.createElement('div', [], { style: 'display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;' });
-    floorAptRow.appendChild(floorWrap);
-    floorAptRow.appendChild(aptWrap);
-
-    const landmarkWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
-    landmarkWrap.appendChild(ui.createElementWithText('label', isAr ? 'علامة مميزة (اختياري)' : 'Landmark (Optional)', [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-    const landmarkIn = ui.createElement('input', ['search-input'], { type: 'text', value: b.landmark || '' });
-    landmarkWrap.appendChild(landmarkIn);
-
-    const latWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
-    latWrap.appendChild(ui.createElementWithText('label', t('branch_modal_lat'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-    const latIn = ui.createElement('input', ['search-input'], { type: 'number', step: 'any', value: b.latitude });
-    latWrap.appendChild(latIn);
-
-    const lngWrap = ui.createElement('div', [], { style: 'display: flex; flex-direction: column; gap: 0.35rem;' });
-    lngWrap.appendChild(ui.createElementWithText('label', t('branch_modal_lng'), [], { style: 'font-weight: 600; font-size: 0.85rem;' }));
-    const lngIn = ui.createElement('input', ['search-input'], { type: 'number', step: 'any', value: b.longitude });
-    lngWrap.appendChild(lngIn);
-
-    const coordsRow = ui.createElement('div', [], { style: 'display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;' });
-    coordsRow.appendChild(latWrap);
-    coordsRow.appendChild(lngWrap);
-
-    const locateBtn = ui.createElementWithText('button', t('branch_modal_locate_btn'), ['btn', 'btn-secondary'], { type: 'button', style: 'margin-top: 0.25rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;' });
-    const mapPickerWrapper = attachBranchInteractiveMapPicker(latIn, lngIn, locateBtn);
-
-    const baseLabel = ui.createElement('label', ['switch-container'], { style: 'margin-top: 0.5rem;' });
-    const baseInput = ui.createElement('input', ['switch-input'], { type: 'checkbox', checked: b.base ? 'checked' : '' });
-    baseLabel.appendChild(baseInput);
-    baseLabel.appendChild(ui.createElement('span', ['switch-slider']));
-    baseLabel.appendChild(ui.createElementWithText('span', t('branch_modal_base'), [], { style: 'font-size: 0.85rem;' }));
-
-    form.appendChild(nameWrap);
-    form.appendChild(addrWrap);
-    form.appendChild(streetWrap);
-    form.appendChild(floorAptRow);
-    form.appendChild(landmarkWrap);
-    form.appendChild(coordsRow);
-    form.appendChild(locateBtn);
-    form.appendChild(mapPickerWrapper);
-    form.appendChild(baseLabel);
-
-    ui.showModal(t('branch_modal_edit_title'), form, [
-        {
-            text: t('save'),
-            type: 'success',
-            closeOnClick: false,
-            onClick: async () => {
-                const name = nameIn.value.trim();
-                const address = addrIn.value.trim();
-                const streetName = streetIn.value.trim();
-                const floorNumber = floorIn.value.trim();
-                const apartmentNumber = aptIn.value.trim();
-                const landmark = landmarkIn.value.trim();
-                const latVal = latIn.value.trim();
-                const lngVal = lngIn.value.trim();
-
-                let isValid = true;
-                if (!name) {
-                    ui.setInputInvalid(nameIn, isAr ? 'الاسم مطلوب' : 'Name is required');
-                    isValid = false;
-                }
-                if (!address) {
-                    ui.setInputInvalid(addrIn, isAr ? 'العنوان مطلوب' : 'Address is required');
-                    isValid = false;
-                }
-                if (!streetName) {
-                    ui.setInputInvalid(streetIn, isAr ? 'اسم الشارع مطلوب' : 'Street name is required');
-                    isValid = false;
-                }
-                if (!floorNumber) {
-                    ui.setInputInvalid(floorIn, isAr ? 'رقم الدور مطلوب' : 'Floor number is required');
-                    isValid = false;
-                }
-                if (!apartmentNumber) {
-                    ui.setInputInvalid(aptIn, isAr ? 'رقم المحل / الوحدة مطلوب' : 'Unit / apartment number is required');
-                    isValid = false;
-                }
-                if (!latVal || isNaN(parseFloat(latVal))) {
-                    ui.setInputInvalid(latIn, isAr ? 'خط العرض غير صحيح' : 'Invalid latitude');
-                    isValid = false;
-                }
-                if (!lngVal || isNaN(parseFloat(lngVal))) {
-                    ui.setInputInvalid(lngIn, isAr ? 'خط الطول غير صحيح' : 'Invalid longitude');
-                    isValid = false;
-                }
-
-                if (!isValid) return;
-
-                const latitude = parseFloat(latVal);
-                const longitude = parseFloat(lngVal);
-                const base = baseInput.checked;
-
-                // Optimistic edit
-                const oldBranch = { ...b };
-                b.name = name;
-                b.address = address;
-                b.streetName = streetName;
-                b.floorNumber = floorNumber;
-                b.apartmentNumber = apartmentNumber;
-                b.landmark = landmark;
-                b.latitude = latitude;
-                b.longitude = longitude;
-                b.base = base;
-                renderActiveTab();
-                ui.closeModal();
-
-                try {
-                    await apiFetch('/api/v1/locations', {
-                        method: 'PUT',
-                        body: JSON.stringify({
-                            id: b.id,
-                            name,
-                            address,
-                            streetName,
-                            floorNumber,
-                            apartmentNumber,
-                            landmark: landmark || null,
-                            latitude,
-                            longitude,
-                            base
-                        })
-                    });
-                    ui.showToast(isAr ? 'تم تحديث الفرع بنجاح' : 'Branch updated successfully', 'success');
-                    await refreshBranches();
-                    if (getActiveTab() === 'branches') renderActiveTab();
-                } catch (err) {
-                    console.error('Failed to update branch:', err);
-                    Object.assign(b, oldBranch);
-                    renderActiveTab();
-                    ui.showToast((isAr ? 'فشل تحديث الفرع: ' : 'Failed to update branch: ') + err.message, 'error');
-                }
-            }
-        },
-        { text: t('cancel'), type: 'secondary', onClick: ui.closeModal }
-    ]);
-}
-
 function handleDeleteBranch(b) {
     const confirmMsg = getLanguage() === 'ar'
         ? `هل أنت متأكد من حذف الفرع "${b.name}"؟`
@@ -641,5 +470,5 @@ function handleDeleteBranch(b) {
     );
 }
 
-    return { refreshBranches, renderBranchesTab, showAddBranchModal, showEditBranchModal, handleDeleteBranch };
+    return { refreshBranches, renderBranchesTab, showAddBranchModal, handleDeleteBranch };
 }

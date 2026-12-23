@@ -13,7 +13,7 @@ import { initSignalRNotificationService, stopSignalRConnection } from './signalr
 import { renderMerchantOverview, renderMerchantWallet } from './modules/merchant-financial.js?v=51.0';
 import { renderSettingsTab } from './modules/market-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/market-schedules.js?v=1.2';
-import { createBranchesModule } from './modules/market-branches.js?v=1.3';
+import { createBranchesModule } from './modules/market-branches.js?v=1.4';
 import { createCategoriesModule } from './modules/market-categories.js?v=1.0';
 import { createDiscountsModule } from './modules/market-discounts.js?v=1.0';
 import { createOffersModule } from './modules/market-offers.js?v=1.3';
@@ -42,7 +42,7 @@ let categories = [];
 let discounts = [];
 let offers = [];
 let branches = [];
-const { refreshBranches, renderBranchesTab, showAddBranchModal, showEditBranchModal, handleDeleteBranch } = createBranchesModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myMarketId, getBranches: () => branches, setBranches: (v) => { branches = v; }, getActiveTab: () => activeTab, renderActiveTab });
+const { refreshBranches, renderBranchesTab, showAddBranchModal, handleDeleteBranch } = createBranchesModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myMarketId, getBranches: () => branches, setBranches: (v) => { branches = v; }, getActiveTab: () => activeTab, renderActiveTab });
 let categoriesLoaded = false;
 let discountsLoaded = false;
 const { refreshCategories, renderCategoriesTab, showAddCategoryModal, showEditCategoryModal, handleDeleteCategory } = createCategoriesModule({ apiFetch, uploadImage, getImageUrl, ui, getLanguage, t, getOwnerId: () => myMarketId, getCategories: () => categories, setCategories: (v) => { categories = v; }, setCategoriesLoaded: (v) => { categoriesLoaded = v; }, getProducts: () => marketProducts, getActiveTab: () => activeTab, renderActiveTab });

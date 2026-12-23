@@ -12,7 +12,7 @@ import { initSignalRNotificationService, stopSignalRConnection } from './signalr
 import { renderMerchantOverview, renderMerchantWallet } from './modules/merchant-financial.js?v=51.0';
 import { renderSettingsTab } from './modules/restaurant-settings.js?v=1.1';
 import { createSchedulesModule } from './modules/restaurant-schedules.js?v=1.2';
-import { createBranchesModule } from './modules/restaurant-branches.js?v=1.3';
+import { createBranchesModule } from './modules/restaurant-branches.js?v=1.4';
 import { createCategoriesModule } from './modules/restaurant-categories.js?v=1.0';
 import { createDiscountsModule } from './modules/restaurant-discounts.js?v=1.0';
 import { createOffersModule } from './modules/restaurant-offers.js?v=1.3';
@@ -41,7 +41,7 @@ let categories = []; // In-memory categories state
 let discounts = []; // In-memory discounts state
 let offers = []; // In-memory offers state
 let branches = []; // In-memory branches state
-const { refreshBranches, renderBranchesTab, showAddBranchModal, showEditBranchModal, handleDeleteBranch } = createBranchesModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myRestaurantId, getBranches: () => branches, setBranches: (v) => { branches = v; }, getActiveTab: () => activeTab, renderActiveTab });
+const { refreshBranches, renderBranchesTab, showAddBranchModal, handleDeleteBranch } = createBranchesModule({ apiFetch, ui, getLanguage, t, getOwnerId: () => myRestaurantId, getBranches: () => branches, setBranches: (v) => { branches = v; }, getActiveTab: () => activeTab, renderActiveTab });
 let categoriesLoaded = false;
 let discountsLoaded = false;
 const { refreshCategories, renderCategoriesTab, showAddCategoryModal, showEditCategoryModal, handleDeleteCategory } = createCategoriesModule({ apiFetch, uploadImage, getImageUrl, ui, getLanguage, t, getOwnerId: () => myRestaurantId, getCategories: () => categories, setCategories: (v) => { categories = v; }, setCategoriesLoaded: (v) => { categoriesLoaded = v; }, getMenu: () => restaurantMenu, setMenu: (v) => { restaurantMenu = v; }, getActiveTab: () => activeTab, renderActiveTab });
